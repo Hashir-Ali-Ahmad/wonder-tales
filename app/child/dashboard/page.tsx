@@ -1,0 +1,96 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { Sparkles, BookOpen, Star, Play } from "lucide-react";
+
+export default async function ChildDashboard() {
+  const session = await getServerSession(authOptions);
+
+  if (!session || (session.user as any).role !== "child") {
+    redirect("/auth/signin");
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FDF9F0] p-8">
+      {/* Child Header */}
+      <header className="flex justify-between items-center mb-12">
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 bg-[#FFD93D] rounded-full flex items-center justify-center text-4xl shadow-lg border-4 border-white">
+            {(session.user as any).avatar || "🦁"}
+          </div>
+          <div>
+            <h1 className="text-3xl font-black text-[#E96479]">Hi, {session.user?.name}!</h1>
+            <div className="flex gap-2 items-center">
+              <span className="bg-[#FFD93D] text-[#E96479] text-xs font-black px-2 py-0.5 rounded-full uppercase">Level 1</span>
+              <div className="w-32 h-3 bg-gray-200 rounded-full overflow-hidden">
+                <div className="h-full bg-[#E96479] w-1/4"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div className="flex gap-4">
+          <div className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] flex items-center gap-2">
+            <Star className="text-[#FFD93D] fill-[#FFD93D]" size={20} />
+            <span className="font-black text-[#4D455D]">120</span>
+          </div>
+          <button className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#707070] font-bold">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      {/* Main Adventure Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="bg-white p-8 rounded-[40px] border-4 border-[#FFD93D] shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-[#FFD93D]/10 rounded-bl-full"></div>
+          <BookOpen size={48} className="text-[#E96479] mb-6" />
+          <h2 className="text-3xl font-black text-[#4D455D] mb-2">My Stories</h2>
+          <p className="text-[#707070] font-bold">Read magical tales made just for you!</p>
+          <div className="mt-8 flex justify-end">
+            <div className="w-12 h-12 bg-[#E96479] rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <Play fill="currentColor" size={20} />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white p-8 rounded-[40px] border-4 border-blue-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full"></div>
+          <Sparkles size={48} className="text-blue-500 mb-6" />
+          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Learning Area</h2>
+          <p className="text-[#707070] font-bold">Alphabets, Numbers and Fun Games!</p>
+          <div className="mt-8 flex justify-end">
+            <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <Play fill="currentColor" size={20} />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white p-8 rounded-[40px] border-4 border-green-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full"></div>
+          <Star size={48} className="text-green-500 mb-6" />
+          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Mastery Quiz</h2>
+          <p className="text-[#707070] font-bold">Test your knowledge and earn stars!</p>
+          <div className="mt-8 flex justify-end">
+            <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <Play fill="currentColor" size={20} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Parent Assignment Notification (Placeholder) */}
+      <div className="mt-12 bg-[#E96479] p-8 rounded-[40px] text-white flex items-center justify-between shadow-2xl relative overflow-hidden">
+         <Sparkles className="absolute left-4 top-4 opacity-20" size={64} />
+         <div>
+            <p className="text-sm font-black uppercase tracking-widest mb-1 opacity-80">Parent Message</p>
+            <h3 className="text-2xl font-black">You have a new mission!</h3>
+            <p className="font-bold">Finish "Learning Alphabets" to earn a special badge.</p>
+         </div>
+         <button className="bg-white text-[#E96479] px-8 py-4 rounded-3xl font-black text-xl hover:scale-105 transition-transform active:scale-95 shadow-lg">
+            Start Mission
+         </button>
+      </div>
+    </div>
+  );
+}
