@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Sparkles, BookOpen, Star, Play } from "lucide-react";
+import Link from "next/link";
 
 export default async function ChildDashboard() {
   const session = await getServerSession(authOptions);
@@ -34,15 +35,15 @@ export default async function ChildDashboard() {
             <Star className="text-[#FFD93D] fill-[#FFD93D]" size={20} />
             <span className="font-black text-[#4D455D]">120</span>
           </div>
-          <button className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#707070] font-bold">
+          <Link href="/api/auth/signout" className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#707070] font-bold">
             Logout
-          </button>
+          </Link>
         </div>
       </header>
 
       {/* Main Adventure Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <div className="bg-white p-8 rounded-[40px] border-4 border-[#FFD93D] shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden">
+        <Link href="/child/stories" className="bg-white p-8 rounded-[40px] border-4 border-[#FFD93D] shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
           <div className="absolute top-0 right-0 w-24 h-24 bg-[#FFD93D]/10 rounded-bl-full"></div>
           <BookOpen size={48} className="text-[#E96479] mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">My Stories</h2>
@@ -52,9 +53,9 @@ export default async function ChildDashboard() {
               <Play fill="currentColor" size={20} />
             </div>
           </div>
-        </div>
+        </Link>
 
-        <div className="bg-white p-8 rounded-[40px] border-4 border-blue-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden">
+        <Link href="/child/learn" className="bg-white p-8 rounded-[40px] border-4 border-blue-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
           <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full"></div>
           <Sparkles size={48} className="text-blue-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Learning Area</h2>
@@ -64,9 +65,9 @@ export default async function ChildDashboard() {
               <Play fill="currentColor" size={20} />
             </div>
           </div>
-        </div>
+        </Link>
 
-        <div className="bg-white p-8 rounded-[40px] border-4 border-green-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden">
+        <Link href="/child/quiz" className="bg-white p-8 rounded-[40px] border-4 border-green-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
           <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full"></div>
           <Star size={48} className="text-green-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Mastery Quiz</h2>
@@ -76,7 +77,7 @@ export default async function ChildDashboard() {
               <Play fill="currentColor" size={20} />
             </div>
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* Parent Assignment Notification (Placeholder) */}
@@ -87,9 +88,9 @@ export default async function ChildDashboard() {
             <h3 className="text-2xl font-black">You have a new mission!</h3>
             <p className="font-bold">Finish "Learning Alphabets" to earn a special badge.</p>
          </div>
-         <button className="bg-white text-[#E96479] px-8 py-4 rounded-3xl font-black text-xl hover:scale-105 transition-transform active:scale-95 shadow-lg">
+         <Link href="/child/learn/alphabets/english" className="bg-white text-[#E96479] px-8 py-4 rounded-3xl font-black text-xl hover:scale-105 transition-transform active:scale-95 shadow-lg block">
             Start Mission
-         </button>
+         </Link>
       </div>
     </div>
   );
