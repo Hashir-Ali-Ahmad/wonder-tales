@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useState, use } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Volume2, Sparkles, BookOpen, Star, RefreshCcw } from "lucide-react";
+import Link from "next/link";
+import { speak } from "@/lib/speech-utils";
+import gsap from "gsap";
+
+export default function StorybookPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const router = useRouter();
+  const [story, setStory] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [isReading, setIsReading] = useState(false);
+
+  useEffect(() => {
+    fetchStory();
+  }, [id]);
+
+  const fetchStory = async () => {
+    try {
+      const res = await fetch(`/api/child/stories?childId=all`); // Modified slightly to handle single fetch if needed or specific endpoint
+      // Actually let's just fetch all and find for now, or create a specific endpoint
+      // Better: Create a specific endpoint for single story
+      const resSingle = await fetch(`/api/child/stories/${id}`);
+      const data = await resSingle.json();
+      setStory(data);
+      
+      // Entrance animation
+      gsap.fromTo(
+        ".book-container",
+        { scale: 0.8, opacity: 0, rotateY: 90 },
+        { scale: 1, opacity: 1, rotateY: 0, duration: 1, ease: "power4.out" }
+      );
+    } catch (err) {
+      console.error("Failed to load story", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRead = () => {
+    if (!story) return;
+    setIsReading(true);
+    speak(story.content, null, "en-US"); // Defaulting to English narrations for this phase
+  };
+
+  const handleStop = () => {
+    window.speechSynthesis.cancel();
+    setIsReading(false);
+  };
+
+  if (loading) return (
+    <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center">
+        <BookOpen className="text-[#E96479] animate-bounce mb-4" size={64} />
+        <p className="text-2xl font-black text-[#4D455D]">Opening the magic book...</p>
+    </div>
+  );
+
+  if (!story) return (
+    <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
+        <h2 className="text-3xl font-black text-[#4D455D] mb-4">Oops! The magic vanished.</h2>
+        <Link href="/child/stories" className="bg-[#E96479] text-white px-8 py-4 rounded-2xl font-bold">Go Back</Link>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#FDF9F0] p-6 lg:p-12 relative overflow-hidden">
+      {/* Header */}
+      <header className="max-w-5xl mx-auto flex items-center justify-between mb-8 relative z-10">
+        <Link 
+          href="/child/stories" 
+          onClick={handleStop}
+          className="bg-white p-4 rounded-3xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#707070]"
+        >
+          <ArrowLeft size={24} />
+        </Link>
+        <div className="flex items-center gap-4">
+            <button 
+               onClick={isReading ? handleStop : handleRead}
+               className={`p-4 rounded-full shadow-lg transition-all active:scale-90 ${
+                 isReading ? "bg-red-500 text-white animate-pulse" : "bg-[#FFD93D] text-[#4D455D]"
+               }`}
+            >
+               {isReading ? <RefreshCcw size={32} /> : <Volume2 size={32} />}
+            </button>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto relative">
+        <div className="book-container bg-white rounded-[40px] shadow-2xl border-x-[15px] border-[#E96479] min-h-[600px] flex flex-col lg:flex-row divide-x-2 divide-[#F5F5F5] overflow-hidden">
+            
+            {/* Left Page (Visual/Intro) */}
+            <div className="lg:w-1/2 p-12 flex flex-col items-center justify-center text-center bg-red-50/30">
+                <div className="w-40 h-40 bg-[#FFD93D]/20 rounded-full flex items-center justify-center mb-8 text-[#E96479]">
+                   <Star size={80} className="animate-[spin_10s_linear_infinite]" />
+                </div>
+                <h1 className="text-5xl font-black text-[#4D455D] mb-6 leading-tight">
+                    {story.title}
+                </h1>
+                <div className="bg-[#E96479] text-white px-6 py-2 rounded-full font-black uppercase text-sm tracking-widest">
+                    {story.theme} Adventure
+                </div>
+            </div>
+
+            {/* Right Page (Content) */}
+            <div className="lg:w-1/2 p-12 md:p-16 flex flex-col">
+                <div className="prose prose-xl prose-stone max-w-none">
+                    <p className="text-2xl font-medium text-[#4D455D] leading-[1.8] first-letter:text-7xl first-letter:font-black first-letter:text-[#E96479] first-letter:mr-3 first-letter:float-left">
+                        {story.content}
+                    </p>
+                </div>
+
+                <div className="mt-auto pt-12">
+                   <div className="bg-green-50 p-8 rounded-[30px] border-4 border-dashed border-green-200">
+                      <h3 className="text-xl font-black text-green-700 mb-2 flex items-center gap-2">
+                         <Sparkles size={20} /> The Moral of the Story
+                      </h3>
+                      <p className="text-lg font-bold text-green-600">
+                         {story.moral}
+                      </p>
+                   </div>
+                </div>
+            </div>
+        </div>
+
+        {/* Page Decorations */}
+        <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 opacity-20 rotate-12">
+           <Star size={300} className="text-[#FFD93D]" />
+        </div>
+      </main>
+
+      <footer className="max-w-5xl mx-auto mt-12 text-center pb-12">
+         <p className="text-[#A0A0A0] font-bold uppercase tracking-widest">A WonderTales Original Magic Story</p>
+      </footer>
+    </div>
+  );
+}
