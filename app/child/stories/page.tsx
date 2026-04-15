@@ -19,7 +19,7 @@ export default function MagicBookshelf() {
 
   const fetchStories = async () => {
     try {
-      const res = await fetch(`/api/child/stories?childId=${(session?.user as any).id}`);
+      const res = await fetch(`/api/child/stories?childId=${session?.user.id}`);
       const data = await res.json();
       setStories(data);
       

@@ -2,11 +2,11 @@ import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { MongoDBAdapter } from "@auth/mongodb-adapter";
 import dbConnect from "@/lib/mongoose";
-import User from "@/models/User";
 import Child from "@/models/Child";
 import bcrypt from "bcryptjs";
 import clientPromise from "@/lib/mongodb-client";
 import { NextAuthOptions } from "next-auth";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const authOptions: NextAuthOptions = {
   adapter: MongoDBAdapter(clientPromise),
@@ -20,7 +20,7 @@ export const authOptions: NextAuthOptions = {
           name: profile.name,
           email: profile.email,
           image: profile.picture,
-          role: profile.role ?? "parent",
+          role: "parent",
         };
       },
     }),
@@ -31,11 +31,26 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        await dbConnect();
-
         if (!credentials?.username || !credentials?.password) {
           throw new Error("Missing credentials");
         }
+
+        // Brute-force protection: 5 attempts per 15 minutes per username.
+        // Keyed by username (case-insensitive) so attackers can't rotate case
+        // to bypass. We rate-limit BEFORE the DB lookup to avoid leaking
+        // whether a username exists via timing.
+        const rateLimitKey = `login:${credentials.username.toLowerCase()}`;
+        const { limited } = rateLimit(rateLimitKey, {
+          maxRequests: 5,
+          windowMs: 15 * 60_000,
+        });
+        if (limited) {
+          throw new Error(
+            "Too many login attempts. Please wait 15 minutes and try again."
+          );
+        }
+
+        await dbConnect();
 
         const child = await Child.findOne({ username: credentials.username });
 
@@ -55,30 +70,36 @@ export const authOptions: NextAuthOptions = {
         return {
           id: child._id.toString(),
           name: child.name,
-          username: child.username,
           role: "child",
           parentId: child.parentId.toString(),
-        } as any;
+          avatar: child.avatar,
+        };
       },
     }),
   ],
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.role = (user as any).role;
-        token.id = user.id;
-        if ((user as any).parentId) {
-          token.parentId = (user as any).parentId;
+        token.role = user.role || "parent";
+        token.id = user.id!;
+        if (user.parentId) {
+          token.parentId = user.parentId;
+        }
+        if (user.avatar) {
+          token.avatar = user.avatar;
         }
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).role = token.role;
-        (session.user as any).id = token.id;
+        session.user.role = token.role;
+        session.user.id = token.id;
         if (token.parentId) {
-          (session.user as any).parentId = token.parentId;
+          session.user.parentId = token.parentId;
+        }
+        if (token.avatar) {
+          session.user.avatar = token.avatar;
         }
       }
       return session;

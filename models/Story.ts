@@ -28,9 +28,11 @@ const StorySchema = new Schema(
       type: String,
       enum: ["beginner", "intermediate", "advanced"],
     },
+    // TODO(Phase 4): populated once audio pre-generation ships
     audioUrl: {
       type: String,
     },
+    // TODO(Phase 4): populated by Pollinations.AI cover image generation
     imgUrl: {
       type: String,
     },

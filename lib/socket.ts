@@ -10,3 +10,19 @@ export const getSocket = () => {
   }
   return socket;
 };
+
+export const emitChildActivity = (
+  parentId: string,
+  childName: string,
+  activity: string,
+  detail?: string
+) => {
+  const s = getSocket();
+  s.emit("child-activity", {
+    parentId,
+    childName,
+    activity,
+    detail,
+    timestamp: new Date().toISOString(),
+  });
+};

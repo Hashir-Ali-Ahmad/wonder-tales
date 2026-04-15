@@ -9,16 +9,16 @@ export async function GET() {
   await dbConnect();
   const session = await getServerSession(authOptions);
 
-  if (!session || (session.user as any).role !== "parent") {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session || session.user.role !== "parent") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const children = await Child.find({ parentId: (session.user as any).id });
+    const children = await Child.find({ parentId: session.user.id });
     return NextResponse.json(children);
   } catch (error) {
     return NextResponse.json(
-      { message: "Error fetching children" },
+      { error: "Error fetching children" },
       { status: 500 },
     );
   }
@@ -28,8 +28,8 @@ export async function POST(req: Request) {
   await dbConnect();
   const session = await getServerSession(authOptions);
 
-  if (!session || (session.user as any).role !== "parent") {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session || session.user.role !== "parent") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
 
     if (!name || !username || !password) {
       return NextResponse.json(
-        { message: "Missing required fields" },
+        { error: "Missing required fields" },
         { status: 400 },
       );
     }
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     const existingChild = await Child.findOne({ username });
     if (existingChild) {
       return NextResponse.json(
-        { message: "Username already taken" },
+        { error: "Username already taken" },
         { status: 400 },
       );
     }
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const child = await Child.create({
-      parentId: (session.user as any).id,
+      parentId: session.user.id,
       name,
       username,
       password: hashedPassword,
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("Child creation error:", error);
     return NextResponse.json(
-      { message: "Error creating child account" },
+      { error: "Error creating child account" },
       { status: 500 },
     );
   }

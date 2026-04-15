@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import Link from "next/link";
-import { LayoutDashboard, Users, BookOpen, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, LogOut } from "lucide-react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 export default async function ParentLayout({ children }: { children: ReactNode }) {
   const session = await getServerSession(authOptions);
 
-  if (!session || (session.user as any).role === "child") {
+  if (!session || session.user.role === "child") {
     redirect("/auth/signin");
   }
 
@@ -30,14 +30,8 @@ export default async function ParentLayout({ children }: { children: ReactNode }
             <Users size={20} className="text-[#E96479]" />
             Manage Kids
           </Link>
-          <Link href="/parent/history" className="flex items-center gap-3 px-4 py-3 text-[#4D455D] font-bold hover:bg-[#F5F5F5] rounded-xl transition-all group">
-            <BookOpen size={20} className="text-[#E96479]" />
-            Story History
-          </Link>
-          <Link href="/parent/settings" className="flex items-center gap-3 px-4 py-3 text-[#4D455D] font-bold hover:bg-[#F5F5F5] rounded-xl transition-all group border-t border-[#F0F0F0] mt-4 pt-4">
-            <Settings size={20} className="text-[#707070]" />
-            Settings
-          </Link>
+          {/* TODO(Phase 2): Story History page at /parent/history */}
+          {/* TODO(Phase 4): Settings page at /parent/settings */}
         </nav>
 
         <div className="p-4 border-t border-[#E5E5E5]">

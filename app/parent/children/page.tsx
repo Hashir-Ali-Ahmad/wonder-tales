@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, User, Lock, Trash2, Smile, ShieldCheck } from "lucide-react";
+import { Plus, User, Lock, Trash2, Smile, ShieldCheck, AlertTriangle } from "lucide-react";
 import axios from "axios";
 
 export default function ChildrenPage() {
   const [children, setChildren] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<any>(null);
+  const [deleting, setDeleting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     username: "",
@@ -45,6 +47,20 @@ export default function ChildrenPage() {
       setError(err.response?.data?.message || "Failed to create child account");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await axios.delete(`/api/child/${deleteTarget._id}`);
+      setDeleteTarget(null);
+      fetchChildren();
+    } catch (err) {
+      console.error("Failed to delete child", err);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -197,12 +213,46 @@ export default function ChildrenPage() {
                  </div>
               </div>
             </div>
-            <button className="p-2 text-[#707070] hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100">
+            <button
+              onClick={() => setDeleteTarget(child)}
+              className="p-2 text-[#707070] hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
+            >
               <Trash2 size={20} />
             </button>
           </div>
         ))}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl text-center">
+            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle size={32} className="text-red-500" />
+            </div>
+            <h3 className="text-xl font-bold text-[#4D455D] mb-2">Remove {deleteTarget.name}?</h3>
+            <p className="text-[#707070] mb-6">
+              This will permanently delete <strong>{deleteTarget.name}&apos;s</strong> profile and all their stories. This action cannot be undone.
+            </p>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="px-6 py-3 rounded-2xl font-bold text-[#707070] hover:bg-gray-100 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold shadow-lg hover:bg-red-600 transition-all active:scale-95 disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : "Yes, Remove"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

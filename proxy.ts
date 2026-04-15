@@ -2,9 +2,8 @@ import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
 export default withAuth(
-  function middleware(req) {
+  function proxy(req) {
     const token = req.nextauth.token;
-    const isAuth = !!token;
     const isParentPage = req.nextUrl.pathname.startsWith("/parent");
     const isChildPage = req.nextUrl.pathname.startsWith("/child");
 
@@ -24,5 +23,7 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/parent/:path*", "/child/:path*", "/api/protected/:path*"],
+  // API routes enforce auth in-handler via getServerSession + role checks.
+  // This proxy only gates page routes.
+  matcher: ["/parent/:path*", "/child/:path*"],
 };

@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.claude
+_create_docx.mjs
+_create_chapter2_docx.mjs
+*.docx

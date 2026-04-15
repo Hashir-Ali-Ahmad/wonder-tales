@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Sparkles, Wand2, Rocket, TreePine, Fish, Candy, Smile, Shield, Heart } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import gsap from "gsap";
+import { emitChildActivity } from "@/lib/socket";
 
 export default function CreateStoryPage() {
   const { data: session } = useSession();
@@ -32,6 +32,12 @@ export default function CreateStoryPage() {
     { name: "Sharing", icon: <Smile size={20} /> },
   ];
 
+  const levels = [
+    { name: "beginner", label: "Easy", emoji: "🌱", desc: "Simple words & short sentences" },
+    { name: "intermediate", label: "Medium", emoji: "🌟", desc: "Longer story with more detail" },
+    { name: "advanced", label: "Challenge", emoji: "🚀", desc: "Rich vocabulary & complex plot" },
+  ];
+
   const handleGenerate = async () => {
     if (!session?.user) return;
     setLoading(true);
@@ -42,12 +48,18 @@ export default function CreateStoryPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
-          childId: (session.user as any).id,
+          childId: session.user.id,
         }),
       });
 
       const data = await res.json();
       if (data._id) {
+        emitChildActivity(
+          session.user.parentId || "",
+          session.user.name || "Your child",
+          "created a new story!",
+          `"${data.title}" — ${formData.theme} adventure`
+        );
         router.push(`/child/stories/${data._id}`);
       }
     } catch (err) {
@@ -139,6 +151,30 @@ export default function CreateStoryPage() {
                   }`}
                 >
                   {m.icon} {m.name}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Level Section */}
+          <section>
+            <h2 className="text-2xl font-black text-[#4D455D] mb-6 flex items-center gap-2">
+              <Rocket className="text-[#4D96FF]" /> Story Difficulty
+            </h2>
+            <div className="flex flex-wrap gap-6">
+              {levels.map((l) => (
+                <button
+                  key={l.name}
+                  onClick={() => setFormData({ ...formData, level: l.name })}
+                  className={`flex flex-col items-center gap-2 px-8 py-6 rounded-3xl font-black border-4 transition-all active:scale-90 min-w-[140px] ${
+                    formData.level === l.name
+                    ? "bg-blue-50 text-[#4D96FF] border-[#4D96FF] shadow-md"
+                    : "bg-white text-[#707070] border-transparent hover:border-blue-200"
+                  }`}
+                >
+                  <span className="text-3xl">{l.emoji}</span>
+                  <span className="text-lg">{l.label}</span>
+                  <span className="text-xs font-medium text-[#A0A0A0]">{l.desc}</span>
                 </button>
               ))}
             </div>

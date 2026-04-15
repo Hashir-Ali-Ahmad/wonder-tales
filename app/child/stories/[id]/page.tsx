@@ -20,11 +20,8 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
 
   const fetchStory = async () => {
     try {
-      const res = await fetch(`/api/child/stories?childId=all`); // Modified slightly to handle single fetch if needed or specific endpoint
-      // Actually let's just fetch all and find for now, or create a specific endpoint
-      // Better: Create a specific endpoint for single story
-      const resSingle = await fetch(`/api/child/stories/${id}`);
-      const data = await resSingle.json();
+      const res = await fetch(`/api/child/stories/${id}`);
+      const data = await res.json();
       setStory(data);
       
       // Entrance animation

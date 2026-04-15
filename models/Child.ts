@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import { Schema, model, models } from "mongoose";
 
 const ChildSchema = new Schema(
   {
@@ -43,22 +43,14 @@ const ChildSchema = new Schema(
     learningHistory: [
       {
         module: { type: String },
+        itemId: { type: String },  // e.g. "A", "ب", "5" — for XP deduplication
         score: { type: Number },
         accuracy: { type: Number },
         completedAt: { type: Date, default: Date.now },
       },
     ],
-    storyHistory: [
-      {
-        storyId: { type: Schema.Types.ObjectId, ref: "Story" },
-        title: { type: String },
-        content: { type: String },
-        imgUrl: { type: String },
-        createdAt: { type: Date, default: Date.now },
-      },
-    ],
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 const Child = models.Child || model("Child", ChildSchema);

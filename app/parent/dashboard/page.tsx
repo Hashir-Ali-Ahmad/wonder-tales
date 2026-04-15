@@ -2,14 +2,33 @@ import { Plus, Users, BookOpen, Star, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
+import Story from "@/models/Story";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import LiveActivityFeed from "@/components/LiveActivityFeed";
+import type { LearningHistoryEntry } from "@/types/models";
 
 export default async function ParentDashboard() {
   const session = await getServerSession(authOptions);
   await dbConnect();
 
-  const children = await Child.find({ parentId: (session?.user as any).id });
+  const children = await Child.find({ parentId: session?.user?.id! });
+  const childIds = children.map((c) => c._id);
+
+  // Compute real stats
+  const totalStories = childIds.length > 0
+    ? await Story.countDocuments({ childId: { $in: childIds } })
+    : 0;
+
+  const avgXp = children.length > 0
+    ? Math.round(children.reduce((sum, c) => sum + (c.progress?.xp || 0), 0) / children.length)
+    : 0;
+
+  const totalQuizzes = children.reduce((sum, c) => {
+    const history = (c.learningHistory || []) as LearningHistoryEntry[];
+    const quizEntries = history.filter((h) => h.module === "quiz");
+    return sum + quizEntries.length;
+  }, 0);
 
   return (
     <div className="space-y-8">
@@ -30,7 +49,7 @@ export default async function ParentDashboard() {
           </div>
           <div>
             <p className="text-sm font-medium text-[#707070]">Avg. XP</p>
-            <p className="text-2xl font-bold text-[#4D455D]">1,240</p>
+            <p className="text-2xl font-bold text-[#4D455D]">{avgXp.toLocaleString()}</p>
           </div>
         </div>
         <div className="bg-white p-6 rounded-3xl border border-[#E5E5E5] flex items-center gap-4 hover:shadow-md transition-shadow">
@@ -38,8 +57,8 @@ export default async function ParentDashboard() {
             <BookOpen size={24} />
           </div>
           <div>
-            <p className="text-sm font-medium text-[#707070]">Stories Read</p>
-            <p className="text-2xl font-bold text-[#4D455D]">42</p>
+            <p className="text-sm font-medium text-[#707070]">Stories</p>
+            <p className="text-2xl font-bold text-[#4D455D]">{totalStories}</p>
           </div>
         </div>
         <div className="bg-white p-6 rounded-3xl border border-[#E5E5E5] flex items-center gap-4 hover:shadow-md transition-shadow">
@@ -48,7 +67,7 @@ export default async function ParentDashboard() {
           </div>
           <div>
             <p className="text-sm font-medium text-[#707070]">Quizzes done</p>
-            <p className="text-2xl font-bold text-[#4D455D]">18</p>
+            <p className="text-2xl font-bold text-[#4D455D]">{totalQuizzes}</p>
           </div>
         </div>
       </div>
@@ -95,23 +114,8 @@ export default async function ParentDashboard() {
           )}
         </div>
 
-        {/* Live Activity (Placeholder for Socket.io) */}
-        <div className="bg-white p-6 rounded-3xl border border-[#E5E5E5]">
-          <h2 className="text-xl font-bold text-[#4D455D] mb-6 flex items-center gap-2">
-            <span className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
-            Live Activity
-          </h2>
-          <div className="space-y-6">
-            <div className="flex gap-4">
-              <div className="w-2 bg-[#E96479] rounded-full"></div>
-              <div>
-                <p className="text-sm font-bold text-[#4D455D]">System initialized</p>
-                <p className="text-xs text-[#707070]">WonderTales is ready for stories.</p>
-                <p className="text-[10px] text-[#A0A0A0] mt-1 uppercase font-bold tracking-tighter">Just now</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Live Activity (Socket.IO) */}
+        <LiveActivityFeed parentId={session?.user?.id!} />
       </div>
     </div>
   );

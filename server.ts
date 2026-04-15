@@ -1,7 +1,17 @@
 import { createServer } from "http";
 import { parse } from "url";
+import { loadEnvConfig } from "@next/env";
 import next from "next";
 import { Server } from "socket.io";
+import { validateEnv } from "./lib/env";
+
+// Load .env / .env.local / .env.development before anything else reads process.env.
+// Next.js loads these automatically inside its runtime, but our custom server
+// boots before app.prepare(), so we load them explicitly here.
+loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
+
+// Fail fast if any required env var is missing.
+validateEnv();
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = "localhost";
@@ -17,9 +27,13 @@ app.prepare().then(() => {
     handle(req, res, parsedUrl);
   });
 
+  const allowedOrigins = dev
+    ? [`http://${hostname}:${port}`, `http://localhost:${port}`]
+    : [process.env.NEXTAUTH_URL || `http://localhost:${port}`];
+
   const io = new Server(httpServer, {
     cors: {
-      origin: "*", // Adjust for production
+      origin: allowedOrigins,
       methods: ["GET", "POST"],
     },
   });
