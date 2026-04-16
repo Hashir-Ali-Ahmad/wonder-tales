@@ -2,10 +2,12 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Sparkles, BookOpen, Star, Play, Trophy, Library, Film, Music } from "lucide-react";
+import LogoutButton from "@/components/LogoutButton";
 import Link from "next/link";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import type { Assignment } from "@/types/models";
+import { getTodaysChallenge } from "@/lib/daily-challenge";
 
 export default async function ChildDashboard() {
   const session = await getServerSession(authOptions);
@@ -24,8 +26,10 @@ export default async function ChildDashboard() {
   const xp = child.progress?.xp || 0;
   const level = child.progress?.level || 1;
   const xpProgress = xp % 100;
+  const streak = child.progress?.streak?.current || 0;
   const assignments = (child.assignments || []) as Assignment[];
   const pendingAssignment = assignments.find((a) => a.status === "pending");
+  const dailyChallenge = getTodaysChallenge(session.user.id);
 
   // Map assignment module token to the correct child-portal route.
   function missionHref(module: string): string {
@@ -62,6 +66,12 @@ export default async function ChildDashboard() {
         </div>
 
         <div className="flex gap-4">
+          {streak > 0 && (
+            <div className="bg-orange-50 p-3 rounded-2xl shadow-sm border-2 border-orange-200 flex items-center gap-2" title={`${streak}-day streak!`}>
+              <span className="text-lg">🔥</span>
+              <span className="font-black text-orange-500">{streak}</span>
+            </div>
+          )}
           <div className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] flex items-center gap-2">
             <Star className="text-[#FFD93D] fill-[#FFD93D]" size={20} />
             <span className="font-black text-[#4D455D]">{xp}</span>
@@ -73,9 +83,10 @@ export default async function ChildDashboard() {
           >
             <Trophy size={20} />
           </Link>
-          <Link href="/api/auth/signout" className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#707070] font-bold">
-            Logout
-          </Link>
+          <LogoutButton
+            variant="child"
+            className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#707070] font-bold"
+          />
         </div>
       </header>
 
@@ -151,6 +162,24 @@ export default async function ChildDashboard() {
               <Play fill="currentColor" size={20} />
             </div>
           </div>
+        </Link>
+      </div>
+
+      {/* Daily Challenge Card */}
+      <div className="mt-8 bg-gradient-to-r from-[#FFD93D] to-[#FF8F56] p-6 rounded-[30px] text-[#4D455D] flex items-center justify-between shadow-xl">
+        <div className="flex items-center gap-4">
+          <span className="text-5xl">{dailyChallenge.emoji}</span>
+          <div>
+            <p className="text-xs font-black uppercase tracking-widest opacity-70">Today&apos;s Challenge</p>
+            <h3 className="text-xl font-black">{dailyChallenge.title}</h3>
+            <p className="font-bold opacity-80">{dailyChallenge.description} — earn {dailyChallenge.xpReward} bonus XP!</p>
+          </div>
+        </div>
+        <Link
+          href={dailyChallenge.href}
+          className="bg-white text-[#E96479] px-6 py-3 rounded-2xl font-black text-lg hover:scale-105 transition-transform active:scale-95 shadow-lg whitespace-nowrap"
+        >
+          Let&apos;s Go!
         </Link>
       </div>
 

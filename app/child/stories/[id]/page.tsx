@@ -92,9 +92,17 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
             
             {/* Left Page (Visual/Intro) */}
             <div className="lg:w-1/2 p-12 flex flex-col items-center justify-center text-center bg-red-50/30">
-                <div className="w-40 h-40 bg-[#FFD93D]/20 rounded-full flex items-center justify-center mb-8 text-[#E96479]">
-                   <Star size={80} className="animate-[spin_10s_linear_infinite]" />
-                </div>
+                {story.imgUrl ? (
+                  <img
+                    src={story.imgUrl}
+                    alt={story.title}
+                    className="w-64 h-64 rounded-3xl object-cover mb-8 shadow-lg border-4 border-white"
+                  />
+                ) : (
+                  <div className="w-40 h-40 bg-[#FFD93D]/20 rounded-full flex items-center justify-center mb-8 text-[#E96479]">
+                    <Star size={80} className="animate-[spin_10s_linear_infinite]" />
+                  </div>
+                )}
                 <h1
                   className={`text-5xl font-black text-[#4D455D] mb-6 leading-tight ${isUrdu ? "font-urdu" : ""}`}
                   dir={isUrdu ? "rtl" : "ltr"}

@@ -105,6 +105,12 @@ Use simple Urdu vocabulary that a Pakistani child aged 3-8 would understand.`
       );
     }
 
+    // Generate cover image via Pollinations.AI (free, no API key needed).
+    const imagePrompt = encodeURIComponent(
+      `children's book illustration, ${theme}, ${character}, bright colors, cute, safe for kids, simple, no text`
+    );
+    const imgUrl = `https://image.pollinations.ai/prompt/${imagePrompt}?width=512&height=512&nologo=true`;
+
     const newStory = await Story.create({
       childId,
       title: response.title,
@@ -112,6 +118,7 @@ Use simple Urdu vocabulary that a Pakistani child aged 3-8 would understand.`
       moral: response.moralSummary,
       theme,
       character,
+      imgUrl,
       level,
       language,
     });

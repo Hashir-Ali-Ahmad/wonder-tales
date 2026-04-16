@@ -27,6 +27,11 @@ const ChildSchema = new Schema(
       xp: { type: Number, default: 0 },
       level: { type: Number, default: 1 },
       badges: [String],
+      streak: {
+        current: { type: Number, default: 0 },
+        longest: { type: Number, default: 0 },
+        lastActiveDate: { type: String },  // "YYYY-MM-DD" for easy comparison
+      },
     },
     assignments: [
       {

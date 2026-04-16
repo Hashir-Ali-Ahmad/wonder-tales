@@ -6,6 +6,7 @@ import Child from "@/models/Child";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
 import type { LearningHistoryEntry } from "@/types/models";
 import { checkAndAwardBadges } from "@/lib/badges";
+import { updateStreak } from "@/lib/streak";
 
 export async function POST(req: Request) {
   await dbConnect();
@@ -79,12 +80,16 @@ export async function POST(req: Request) {
       },
     });
 
-    const newBadges = await checkAndAwardBadges(childId);
+    const [newBadges, streak] = await Promise.all([
+      checkAndAwardBadges(childId),
+      updateStreak(childId),
+    ]);
 
     return NextResponse.json({
       success: true,
       xp: currentXp,
       level: currentLevel,
+      streak: streak.current,
       newBadges: newBadges.map((b) => ({ id: b.id, name: b.name, emoji: b.emoji })),
     });
   } catch (error) {

@@ -66,6 +66,13 @@ export const BADGES: BadgeDefinition[] = [
     description: "Reached Level 5",
     category: "milestone",
   },
+  {
+    id: "streak_7",
+    name: "Streak Champion",
+    emoji: "🔥",
+    description: "Learned 7 days in a row",
+    category: "milestone",
+  },
 ];
 
 export function getBadgeById(id: string): BadgeDefinition | undefined {
@@ -74,7 +81,12 @@ export function getBadgeById(id: string): BadgeDefinition | undefined {
 
 interface ChildSnapshot {
   _id: unknown;
-  progress?: { xp?: number; level?: number; badges?: string[] };
+  progress?: {
+    xp?: number;
+    level?: number;
+    badges?: string[];
+    streak?: { current?: number; longest?: number; lastActiveDate?: string };
+  };
   learningHistory?: LearningHistoryEntry[];
 }
 
@@ -108,6 +120,8 @@ export async function checkAndAwardBadges(childId: string): Promise<BadgeDefinit
     (h) => h.module === "quiz" && h.accuracy === 100
   );
 
+  const streakCurrent = child.progress?.streak?.current || 0;
+
   const checks: Array<[string, boolean]> = [
     ["first_story", storyCount >= 1],
     ["bookworm", storyCount >= 5],
@@ -115,6 +129,7 @@ export async function checkAndAwardBadges(childId: string): Promise<BadgeDefinit
     ["urdu_star", uniqueByModule("urdu_alphabet") >= 36],
     ["number_ninja", uniqueByModule("numbers") >= 10],
     ["quiz_champion", has100PercentQuiz],
+    ["streak_7", streakCurrent >= 7],
     ["level_5", (child.progress?.level || 1) >= 5],
   ];
 

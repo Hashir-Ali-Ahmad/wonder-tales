@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Sparkles, Wand2, Rocket, TreePine, Fish, Candy, Smile, Shield, Heart } from "lucide-react";
+import { ArrowLeft, Sparkles, Wand2, Rocket, TreePine, Fish, Candy, Smile, Shield, Heart, Mic, MicOff } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
@@ -11,6 +11,8 @@ export default function CreateStoryPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceHint, setVoiceHint] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     theme: "Magic Forest",
     character: "Brave Lion",
@@ -38,6 +40,48 @@ export default function CreateStoryPage() {
     { name: "intermediate", label: "Medium", emoji: "🌟", desc: "Longer story with more detail" },
     { name: "advanced", label: "Challenge", emoji: "🚀", desc: "Rich vocabulary & complex plot" },
   ];
+
+  const handleVoiceInput = () => {
+    if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+      setVoiceHint("Voice input is not supported in this browser.");
+      return;
+    }
+
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    setListening(true);
+    setVoiceHint("Listening... say your story idea!");
+
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript.toLowerCase();
+      setVoiceHint(`You said: "${transcript}"`);
+      setListening(false);
+
+      // Try to match spoken words to available options.
+      const themeMatch = themes.find((t) => transcript.includes(t.name.toLowerCase()));
+      const charMatch = characters.find((c) => transcript.toLowerCase().includes(c.toLowerCase()));
+      const moralMatch = morals.find((m) => transcript.includes(m.name.toLowerCase()));
+
+      setFormData((prev) => ({
+        ...prev,
+        ...(themeMatch ? { theme: themeMatch.name } : {}),
+        ...(charMatch ? { character: charMatch } : {}),
+        ...(moralMatch ? { moral: moralMatch.name } : {}),
+      }));
+    };
+
+    recognition.onerror = () => {
+      setVoiceHint("Couldn't hear you. Try again!");
+      setListening(false);
+    };
+
+    recognition.onend = () => setListening(false);
+    recognition.start();
+  };
 
   const handleGenerate = async () => {
     if (!session?.user) return;
@@ -75,17 +119,35 @@ export default function CreateStoryPage() {
     <div className="min-h-screen bg-[#FDF9F0] p-6 lg:p-12">
       <div className="max-w-4xl mx-auto">
         <header className="flex items-center gap-6 mb-12">
-          <Link 
-            href="/child/stories" 
+          <Link
+            href="/child/stories"
             className="bg-white p-4 rounded-3xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#E96479]"
           >
             <ArrowLeft size={24} />
           </Link>
-          <div>
+          <div className="flex-1">
             <h1 className="text-4xl font-black text-[#4D455D]">Start an Adventure</h1>
             <p className="text-[#707070] font-bold">What magic shall we create today?</p>
           </div>
+          <button
+            onClick={handleVoiceInput}
+            disabled={listening}
+            className={`p-4 rounded-3xl shadow-sm hover:shadow-md transition-all active:scale-90 ${
+              listening
+                ? "bg-red-500 text-white animate-pulse"
+                : "bg-white text-[#4D455D] hover:text-[#E96479]"
+            }`}
+            title="Speak your story idea"
+          >
+            {listening ? <MicOff size={24} /> : <Mic size={24} />}
+          </button>
         </header>
+
+        {voiceHint && (
+          <div className="bg-blue-50 border-2 border-blue-200 p-4 rounded-2xl mb-8 text-center font-bold text-blue-700">
+            {voiceHint}
+          </div>
+        )}
 
         <div className="space-y-12">
           {/* Theme Section */}

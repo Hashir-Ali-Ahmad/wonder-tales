@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import Link from "next/link";
-import { LayoutDashboard, Users, BookOpen, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, BarChart3, Settings } from "lucide-react";
+import LogoutButton from "@/components/LogoutButton";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -34,7 +35,14 @@ export default async function ParentLayout({ children }: { children: ReactNode }
             <BookOpen size={20} className="text-[#E96479]" />
             Story History
           </Link>
-          {/* TODO(Phase 4): Settings page at /parent/settings */}
+          <Link href="/parent/analytics" className="flex items-center gap-3 px-4 py-3 text-[#4D455D] font-bold hover:bg-[#F5F5F5] rounded-xl transition-all group">
+            <BarChart3 size={20} className="text-[#E96479]" />
+            Analytics
+          </Link>
+          <Link href="/parent/settings" className="flex items-center gap-3 px-4 py-3 text-[#4D455D] font-bold hover:bg-[#F5F5F5] rounded-xl transition-all group border-t border-[#F0F0F0] mt-4 pt-4">
+            <Settings size={20} className="text-[#707070]" />
+            Settings
+          </Link>
         </nav>
 
         <div className="p-4 border-t border-[#E5E5E5]">
@@ -45,10 +53,7 @@ export default async function ParentLayout({ children }: { children: ReactNode }
               <p className="text-xs text-[#707070] truncate">{session.user?.email}</p>
             </div>
           </div>
-          <Link href="/api/auth/signout" className="flex items-center gap-3 px-4 py-3 text-[#E96479] font-bold hover:bg-red-50 rounded-xl transition-all">
-            <LogOut size={20} />
-            Logout
-          </Link>
+          <LogoutButton variant="parent" />
         </div>
       </aside>
 
