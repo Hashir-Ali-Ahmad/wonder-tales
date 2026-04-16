@@ -37,10 +37,12 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
     }
   };
 
+  const isUrdu = story?.language === "urdu";
+
   const handleRead = () => {
     if (!story) return;
     setIsReading(true);
-    speak(story.content, null, "en-US"); // Defaulting to English narrations for this phase
+    speak(story.content, null, isUrdu ? "ur-PK" : "en-US");
   };
 
   const handleStop = () => {
@@ -93,7 +95,10 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
                 <div className="w-40 h-40 bg-[#FFD93D]/20 rounded-full flex items-center justify-center mb-8 text-[#E96479]">
                    <Star size={80} className="animate-[spin_10s_linear_infinite]" />
                 </div>
-                <h1 className="text-5xl font-black text-[#4D455D] mb-6 leading-tight">
+                <h1
+                  className={`text-5xl font-black text-[#4D455D] mb-6 leading-tight ${isUrdu ? "font-urdu" : ""}`}
+                  dir={isUrdu ? "rtl" : "ltr"}
+                >
                     {story.title}
                 </h1>
                 <div className="bg-[#E96479] text-white px-6 py-2 rounded-full font-black uppercase text-sm tracking-widest">
@@ -102,9 +107,16 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
             </div>
 
             {/* Right Page (Content) */}
-            <div className="lg:w-1/2 p-12 md:p-16 flex flex-col">
+            <div
+              className={`lg:w-1/2 p-12 md:p-16 flex flex-col ${isUrdu ? "font-urdu" : ""}`}
+              dir={isUrdu ? "rtl" : "ltr"}
+            >
                 <div className="prose prose-xl prose-stone max-w-none">
-                    <p className="text-2xl font-medium text-[#4D455D] leading-[1.8] first-letter:text-7xl first-letter:font-black first-letter:text-[#E96479] first-letter:mr-3 first-letter:float-left">
+                    <p className={`text-2xl font-medium text-[#4D455D] leading-[2] first-letter:text-7xl first-letter:font-black first-letter:text-[#E96479] ${
+                      isUrdu
+                        ? "first-letter:float-right first-letter:ml-3"
+                        : "first-letter:float-left first-letter:mr-3"
+                    }`}>
                         {story.content}
                     </p>
                 </div>
@@ -112,7 +124,7 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
                 <div className="mt-auto pt-12">
                    <div className="bg-green-50 p-8 rounded-[30px] border-4 border-dashed border-green-200">
                       <h3 className="text-xl font-black text-green-700 mb-2 flex items-center gap-2">
-                         <Sparkles size={20} /> The Moral of the Story
+                         <Sparkles size={20} /> {isUrdu ? "سبق" : "The Moral of the Story"}
                       </h3>
                       <p className="text-lg font-bold text-green-600">
                          {story.moral}

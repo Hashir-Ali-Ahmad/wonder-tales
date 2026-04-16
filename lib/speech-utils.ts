@@ -1,53 +1,96 @@
 /**
  * Robust Text-to-Speech utility for WonderTales.
  * Uses server-side proxy for Urdu audio to bypass CORS restrictions.
+ * Long text is chunked into ~180-char sentences to stay within
+ * Google Translate TTS's per-request limit.
  */
 
 const audioCache = new Map<string, HTMLAudioElement>();
 
 /**
- * Play audio using server-side TTS proxy
+ * Split text into chunks small enough for Google Translate TTS (~200 char limit).
+ * Splits on sentence boundaries (Urdu full stop ۔, period ., newline) first,
+ * then falls back to comma/space if a sentence is still too long.
  */
-const playUrduTTS = (text: string): void => {
-  try {
-    const cacheKey = `ur-${text}`;
+function chunkText(text: string, maxLen = 180): string[] {
+  // Split on sentence-ending punctuation.
+  const raw = text.split(/(?<=[۔\.!\?؟\n])\s*/);
+  const chunks: string[] = [];
 
-    // Use cached audio if available
+  for (const sentence of raw) {
+    const trimmed = sentence.trim();
+    if (!trimmed) continue;
+
+    if (trimmed.length <= maxLen) {
+      chunks.push(trimmed);
+    } else {
+      // Sentence too long — split further on commas / conjunctions.
+      const subParts = trimmed.split(/(?<=[،,])\s*/);
+      let buffer = "";
+      for (const part of subParts) {
+        if ((buffer + " " + part).trim().length > maxLen && buffer) {
+          chunks.push(buffer.trim());
+          buffer = part;
+        } else {
+          buffer = buffer ? buffer + " " + part : part;
+        }
+      }
+      if (buffer.trim()) chunks.push(buffer.trim());
+    }
+  }
+
+  return chunks;
+}
+
+/**
+ * Play a single short chunk via the TTS proxy. Returns a promise
+ * that resolves when the audio finishes playing.
+ */
+function playChunk(text: string, lang: string): Promise<void> {
+  return new Promise((resolve) => {
+    const cacheKey = `${lang}-${text}`;
+
     if (audioCache.has(cacheKey)) {
       const audio = audioCache.get(cacheKey)!;
       audio.currentTime = 0;
-      audio.play().catch((err) => console.error("❌ Audio play error:", err));
-      console.log("🔊 Playing cached Urdu audio:", text);
+      audio.onended = () => resolve();
+      audio.onerror = () => resolve(); // Don't block the queue on one bad chunk.
+      audio.play().catch(() => resolve());
       return;
     }
 
-    // Create new audio element with our API proxy
     const audio = new Audio();
-    audio.src = `/api/tts?text=${encodeURIComponent(text)}&lang=ur`;
-
-    // Cache for future use
+    audio.src = `/api/tts?text=${encodeURIComponent(text)}&lang=${lang}`;
     audioCache.set(cacheKey, audio);
 
-    audio.onloadeddata = () => {
-      console.log("✅ Urdu audio loaded:", text);
+    audio.onended = () => resolve();
+    audio.onerror = () => {
+      console.warn("TTS chunk failed, skipping:", text.slice(0, 40));
+      resolve();
     };
 
-    audio.onerror = (err) => {
-      console.error("❌ Urdu audio error:", err);
-    };
+    audio.play().catch(() => resolve());
+  });
+}
 
-    audio.play().catch((err) => {
-      console.error("❌ Playback failed:", err);
-    });
-
-    console.log("🎤 Loading Urdu audio:", text);
-  } catch (error) {
-    console.error("❌ Failed to create Urdu audio:", error);
-  }
-};
+// Track whether a long narration is in progress so `speak()` can cancel it.
+let narrationAbort = false;
 
 /**
- * Primary speak function with guaranteed Urdu support
+ * Play Urdu (or any proxy-based) TTS. Handles long text by chunking.
+ */
+async function playProxyTTS(text: string, lang = "ur"): Promise<void> {
+  narrationAbort = false;
+  const chunks = chunkText(text);
+
+  for (const chunk of chunks) {
+    if (narrationAbort) break;
+    await playChunk(chunk, lang);
+  }
+}
+
+/**
+ * Primary speak function with guaranteed Urdu support.
  */
 export const speak = async (
   text: string,
@@ -56,13 +99,13 @@ export const speak = async (
 ) => {
   if (typeof window === "undefined") return;
 
-  // FOR URDU: Use server-side TTS proxy
+  // FOR URDU: Use server-side TTS proxy with chunking.
   if (lang === "ur" || lang === "ur-PK") {
-    playUrduTTS(text);
+    playProxyTTS(text, "ur");
     return;
   }
 
-  // For other languages, use browser speech synthesis
+  // For other languages, use browser speech synthesis.
   if (!window.speechSynthesis) return;
 
   window.speechSynthesis.cancel();
@@ -75,6 +118,16 @@ export const speak = async (
   setTimeout(() => {
     window.speechSynthesis.speak(utterance);
   }, 50);
+};
+
+/**
+ * Stop any ongoing speech (browser or proxy-based).
+ */
+export const stopSpeaking = () => {
+  narrationAbort = true;
+  if (typeof window !== "undefined" && window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
 };
 
 export const getAvailableVoices = (): Promise<SpeechSynthesisVoice[]> => {

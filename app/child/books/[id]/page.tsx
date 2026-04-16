@@ -1,0 +1,219 @@
+"use client";
+
+import { useEffect, useState, use } from "react";
+import Link from "next/link";
+import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, BookOpen, CheckCircle2 } from "lucide-react";
+import { speak } from "@/lib/speech-utils";
+import { useSession } from "next-auth/react";
+import { emitChildActivity } from "@/lib/socket";
+
+interface BookPage {
+  pageNumber: number;
+  text: string;
+  imgUrl?: string;
+}
+
+interface BookData {
+  _id: string;
+  title: string;
+  author: string;
+  language: string;
+  topic: string;
+  pages: BookPage[];
+}
+
+export default function BookReader({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { data: session } = useSession();
+  const [book, setBook] = useState<BookData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [completed, setCompleted] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`/api/child/books/${id}`);
+        if (res.ok) setBook(await res.json());
+      } catch {
+        // handled by null check
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [id]);
+
+  const saveProgress = async (page: number) => {
+    await fetch(`/api/child/books/${id}/progress`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPage: page + 1 }),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.firstCompletion) {
+          setCompleted(true);
+          if (session?.user) {
+            emitChildActivity(
+              session.user.parentId || "",
+              session.user.name || "Your child",
+              "finished reading a book!",
+              `"${book?.title}"`
+            );
+          }
+        }
+      })
+      .catch(() => {});
+  };
+
+  const goNext = () => {
+    if (!book) return;
+    const next = Math.min(currentPage + 1, book.pages.length - 1);
+    setCurrentPage(next);
+    saveProgress(next);
+  };
+
+  const goPrev = () => {
+    setCurrentPage((p) => Math.max(p - 1, 0));
+  };
+
+  const readAloud = () => {
+    if (!book) return;
+    const page = book.pages[currentPage];
+    const lang = book.language === "urdu" ? "ur-PK" : "en-US";
+    speak(page.text, null, lang);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center">
+        <BookOpen className="text-[#E96479] animate-bounce mb-4" size={64} />
+        <p className="text-2xl font-black text-[#4D455D]">Opening book...</p>
+      </div>
+    );
+  }
+
+  if (!book) {
+    return (
+      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
+        <h2 className="text-3xl font-black text-[#4D455D] mb-4">Book not found</h2>
+        <Link href="/child/books" className="bg-[#E96479] text-white px-8 py-4 rounded-2xl font-bold">
+          Back to Library
+        </Link>
+      </div>
+    );
+  }
+
+  const page = book.pages[currentPage];
+  const totalPages = book.pages.length;
+  const isLast = currentPage === totalPages - 1;
+  const isUrdu = book.language === "urdu";
+
+  if (completed) {
+    return (
+      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6">
+        <div className="max-w-lg bg-white p-12 rounded-[50px] border-8 border-[#FFD93D] shadow-2xl text-center">
+          <div className="text-8xl mb-6 animate-bounce">🎉</div>
+          <h1 className="text-4xl font-black text-[#4D455D] mb-4">Book Complete!</h1>
+          <p className="text-xl font-bold text-[#707070] mb-4" dir={isUrdu ? "rtl" : "ltr"}>
+            You finished &quot;{book.title}&quot;!
+          </p>
+          <div className="bg-green-50 p-4 rounded-3xl mb-8 flex items-center justify-center gap-2 text-green-600 font-black text-xl">
+            <CheckCircle2 size={24} /> +10 XP
+          </div>
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={() => {
+                setCurrentPage(0);
+                setCompleted(false);
+              }}
+              className="bg-[#FFD93D] text-[#4D455D] px-6 py-4 rounded-2xl font-black text-lg"
+            >
+              Read Again
+            </button>
+            <Link
+              href="/child/books"
+              className="bg-[#E96479] text-white px-6 py-4 rounded-2xl font-black text-lg text-center"
+            >
+              More Books
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
+      <header className="max-w-4xl mx-auto flex items-center justify-between mb-6">
+        <Link
+          href="/child/books"
+          className="bg-white p-3 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#707070]"
+        >
+          <ArrowLeft size={24} />
+        </Link>
+        <div className="text-center">
+          <h1
+            className={`text-xl font-black text-[#4D455D] ${isUrdu ? "font-urdu" : ""}`}
+            dir={isUrdu ? "rtl" : "ltr"}
+          >
+            {book.title}
+          </h1>
+          <p className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
+            Page {currentPage + 1} of {totalPages}
+          </p>
+        </div>
+        <button
+          onClick={readAloud}
+          className="bg-[#FFD93D] p-3 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#4D455D]"
+          title="Read aloud"
+        >
+          <Volume2 size={24} />
+        </button>
+      </header>
+
+      {/* Progress bar */}
+      <div className="max-w-4xl mx-auto mb-8">
+        <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#E96479] transition-all duration-300"
+            style={{ width: `${((currentPage + 1) / totalPages) * 100}%` }}
+          ></div>
+        </div>
+      </div>
+
+      {/* Book content */}
+      <div className="max-w-4xl mx-auto bg-white rounded-[40px] shadow-xl border-x-[12px] border-[#FFD93D] min-h-[400px] p-10 md:p-16 flex flex-col justify-between">
+        <div
+          className={`flex-1 flex items-center ${isUrdu ? "text-right font-urdu" : ""}`}
+          dir={isUrdu ? "rtl" : "ltr"}
+        >
+          <p className={`text-2xl md:text-3xl font-medium text-[#4D455D] leading-[2] first-letter:text-6xl first-letter:font-black first-letter:text-[#E96479] ${
+              isUrdu
+                ? "first-letter:float-right first-letter:ml-2"
+                : "first-letter:float-left first-letter:mr-2"
+            }`}>
+            {page.text}
+          </p>
+        </div>
+
+        {/* Navigation */}
+        <div className="flex items-center justify-between mt-10 pt-6 border-t border-[#F5F5F5]">
+          <button
+            onClick={goPrev}
+            disabled={currentPage === 0}
+            className="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-[#707070] hover:bg-[#F5F5F5] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <ChevronLeft size={20} /> Previous
+          </button>
+          <button
+            onClick={goNext}
+            className="flex items-center gap-2 bg-[#E96479] text-white px-6 py-3 rounded-2xl font-black shadow-lg hover:scale-105 transition-transform active:scale-95"
+          >
+            {isLast ? "Finish" : "Next"} <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

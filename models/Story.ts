@@ -28,6 +28,11 @@ const StorySchema = new Schema(
       type: String,
       enum: ["beginner", "intermediate", "advanced"],
     },
+    language: {
+      type: String,
+      enum: ["english", "urdu"],
+      default: "english",
+    },
     // TODO(Phase 4): populated once audio pre-generation ships
     audioUrl: {
       type: String,

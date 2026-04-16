@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Hash, Languages, Sparkles } from "lucide-react";
+import { ArrowLeft, BookOpen, Hash, Languages, Sparkles, Palette } from "lucide-react";
 import gsap from "gsap";
 
 export default function LearningHub() {
@@ -42,6 +42,14 @@ export default function LearningHub() {
       link: "/child/learn/numbers",
       color: "border-green-400",
       bg: "bg-green-50",
+    },
+    {
+      title: "Colors & Shapes",
+      desc: "Red, Blue, Circles, Squares!",
+      icon: <Palette size={48} className="text-purple-500" />,
+      link: "/child/learn/colors-shapes",
+      color: "border-purple-400",
+      bg: "bg-purple-50",
     },
   ];
 

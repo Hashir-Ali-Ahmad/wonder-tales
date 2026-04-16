@@ -6,6 +6,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
 import { checkAndAwardBadges } from "@/lib/badges";
+import { moderateContent, logModerationFailure } from "@/lib/content-moderation";
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
@@ -15,6 +16,7 @@ const ALLOWED_THEMES = ["Space", "Jungle", "Undersea", "Candy Land"];
 const ALLOWED_CHARACTERS = ["Brave Lion", "Clever Robot", "Magic Fairy", "Friendly Dragon"];
 const ALLOWED_MORALS = ["Kindness", "Bravery", "Sharing"];
 const ALLOWED_LEVELS = ["beginner", "intermediate", "advanced"];
+const ALLOWED_LANGUAGES = ["english", "urdu"];
 
 export async function POST(req: Request) {
   try {
@@ -36,7 +38,8 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { theme, character, moral, level, childId } = body;
+    const { theme, character, moral, level, childId, language: storyLang } = body;
+    const language = ALLOWED_LANGUAGES.includes(storyLang) ? storyLang : "english";
 
     // Input validation
     if (!childId || typeof childId !== "string") {
@@ -57,6 +60,12 @@ export async function POST(req: Request) {
 
     await dbConnect();
 
+    const langInstruction = language === "urdu"
+      ? `Write the ENTIRE story in Pakistani Urdu using ONLY Urdu/Arabic script (نستعلیق). The title, content, and moralSummary must ALL be in Urdu.
+STRICTLY FORBIDDEN: Do NOT use Hindi, Devanagari, or any non-Arabic script characters. Every character must be from the Urdu alphabet.
+Use simple Urdu vocabulary that a Pakistani child aged 3-8 would understand.`
+      : "Write the story in simple English suitable for children.";
+
     const systemPrompt = `You are a children's storyteller for WonderTales.
     Design a short, engaging, and age-appropriate story for a child.
     The story should be at a ${level} level.
@@ -64,12 +73,14 @@ export async function POST(req: Request) {
     Main Character: ${character}
     Moral: ${moral}
 
+    ${langInstruction}
+
     Structure the response as a JSON object with:
     - title: A catchy title
     - content: The story text (length: 150-300 words)
     - moralSummary: A one-sentence summary of the moral
 
-    Ensure the language is simple, vibrant, and safe. Avoid any scary or inappropriate themes.`;
+    Ensure the content is simple, vibrant, and safe. Avoid any scary or inappropriate themes.`;
 
     const completion = await groq.chat.completions.create({
       messages: [
@@ -83,6 +94,17 @@ export async function POST(req: Request) {
 
     const response = JSON.parse(completion.choices[0].message.content || "{}");
 
+    // Content moderation: score the generated story before saving.
+    const storyText = `${response.title || ""} ${response.content || ""} ${response.moralSummary || ""}`;
+    const modResult = await moderateContent(storyText);
+    if (!modResult.safe) {
+      await logModerationFailure("story", storyText, modResult.score, modResult.reason || "Low safety score");
+      return NextResponse.json(
+        { error: "The story didn't pass our safety check. Please try again with different options." },
+        { status: 422 }
+      );
+    }
+
     const newStory = await Story.create({
       childId,
       title: response.title,
@@ -91,6 +113,7 @@ export async function POST(req: Request) {
       theme,
       character,
       level,
+      language,
     });
 
     // Fire-and-forget badge check — don't block story response on it.

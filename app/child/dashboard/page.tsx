@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Sparkles, BookOpen, Star, Play, Trophy } from "lucide-react";
+import { Sparkles, BookOpen, Star, Play, Trophy, Library, Film, Music } from "lucide-react";
 import Link from "next/link";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
@@ -112,6 +112,42 @@ export default async function ChildDashboard() {
           <p className="text-[#707070] font-bold">Test your knowledge and earn stars!</p>
           <div className="mt-8 flex justify-end">
             <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <Play fill="currentColor" size={20} />
+            </div>
+          </div>
+        </Link>
+
+        <Link href="/child/books" className="bg-white p-8 rounded-[40px] border-4 border-orange-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-orange-50 rounded-bl-full"></div>
+          <Library size={48} className="text-orange-500 mb-6" />
+          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Books</h2>
+          <p className="text-[#707070] font-bold">Read amazing stories and learn!</p>
+          <div className="mt-8 flex justify-end">
+            <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <Play fill="currentColor" size={20} />
+            </div>
+          </div>
+        </Link>
+
+        <Link href="/child/cartoons" className="bg-white p-8 rounded-[40px] border-4 border-purple-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-purple-50 rounded-bl-full"></div>
+          <Film size={48} className="text-purple-500 mb-6" />
+          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Cartoons</h2>
+          <p className="text-[#707070] font-bold">Watch fun educational videos!</p>
+          <div className="mt-8 flex justify-end">
+            <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <Play fill="currentColor" size={20} />
+            </div>
+          </div>
+        </Link>
+
+        <Link href="/child/poems" className="bg-white p-8 rounded-[40px] border-4 border-pink-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-pink-50 rounded-bl-full"></div>
+          <Music size={48} className="text-pink-500 mb-6" />
+          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Poems & Rhymes</h2>
+          <p className="text-[#707070] font-bold">AI creates rhymes just for you!</p>
+          <div className="mt-8 flex justify-end">
+            <div className="w-12 h-12 bg-pink-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
               <Play fill="currentColor" size={20} />
             </div>
           </div>

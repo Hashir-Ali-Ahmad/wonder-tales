@@ -16,6 +16,7 @@ export default function CreateStoryPage() {
     character: "Brave Lion",
     moral: "Kindness",
     level: "beginner",
+    language: "english",
   });
 
   const themes = [
@@ -175,6 +176,32 @@ export default function CreateStoryPage() {
                   <span className="text-3xl">{l.emoji}</span>
                   <span className="text-lg">{l.label}</span>
                   <span className="text-xs font-medium text-[#A0A0A0]">{l.desc}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Language Section */}
+          <section>
+            <h2 className="text-2xl font-black text-[#4D455D] mb-6 flex items-center gap-2">
+              <Heart className="text-[#E96479]" /> Story Language
+            </h2>
+            <div className="flex gap-6">
+              {[
+                { value: "english", label: "English", emoji: "🇬🇧" },
+                { value: "urdu", label: "اردو", emoji: "🇵🇰" },
+              ].map((lang) => (
+                <button
+                  key={lang.value}
+                  onClick={() => setFormData({ ...formData, language: lang.value })}
+                  className={`flex items-center gap-3 px-8 py-5 rounded-3xl font-black border-4 transition-all active:scale-90 text-xl ${
+                    formData.language === lang.value
+                      ? "bg-[#E96479] text-white border-[#E96479] shadow-lg"
+                      : "bg-white text-[#707070] border-transparent hover:border-[#E96479]/30"
+                  }`}
+                >
+                  <span className="text-3xl">{lang.emoji}</span>
+                  {lang.label}
                 </button>
               ))}
             </div>
