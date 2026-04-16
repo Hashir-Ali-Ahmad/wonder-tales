@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import Link from "next/link";
-import { LayoutDashboard, Users, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, LogOut } from "lucide-react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -30,7 +30,10 @@ export default async function ParentLayout({ children }: { children: ReactNode }
             <Users size={20} className="text-[#E96479]" />
             Manage Kids
           </Link>
-          {/* TODO(Phase 2): Story History page at /parent/history */}
+          <Link href="/parent/history" className="flex items-center gap-3 px-4 py-3 text-[#4D455D] font-bold hover:bg-[#F5F5F5] rounded-xl transition-all group">
+            <BookOpen size={20} className="text-[#E96479]" />
+            Story History
+          </Link>
           {/* TODO(Phase 4): Settings page at /parent/settings */}
         </nav>
 

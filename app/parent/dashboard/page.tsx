@@ -1,5 +1,6 @@
 import { Plus, Users, BookOpen, Star, TrendingUp } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import Story from "@/models/Story";
@@ -13,6 +14,12 @@ export default async function ParentDashboard() {
   await dbConnect();
 
   const children = await Child.find({ parentId: session?.user?.id! });
+
+  // First-time parent? Send them through onboarding.
+  if (children.length === 0) {
+    redirect("/parent/onboard");
+  }
+
   const childIds = children.map((c) => c._id);
 
   // Compute real stats

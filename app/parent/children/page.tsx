@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, User, Lock, Trash2, Smile, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Plus, User, Lock, Trash2, Smile, ShieldCheck, AlertTriangle, Target } from "lucide-react";
 import axios from "axios";
+import Link from "next/link";
 
 export default function ChildrenPage() {
   const [children, setChildren] = useState<any[]>([]);
@@ -213,12 +214,22 @@ export default function ChildrenPage() {
                  </div>
               </div>
             </div>
-            <button
-              onClick={() => setDeleteTarget(child)}
-              className="p-2 text-[#707070] hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
-            >
-              <Trash2 size={20} />
-            </button>
+            <div className="flex flex-col gap-2">
+              <Link
+                href={`/parent/children/${child._id}`}
+                className="p-2 text-[#707070] hover:text-[#E96479] transition-colors"
+                title="Assign mission & view details"
+              >
+                <Target size={20} />
+              </Link>
+              <button
+                onClick={() => setDeleteTarget(child)}
+                className="p-2 text-[#707070] hover:text-red-500 transition-colors"
+                title="Remove child"
+              >
+                <Trash2 size={20} />
+              </button>
+            </div>
           </div>
         ))}
       </div>

@@ -5,6 +5,7 @@ import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
 import type { LearningHistoryEntry } from "@/types/models";
+import { checkAndAwardBadges } from "@/lib/badges";
 
 export async function POST(req: Request) {
   await dbConnect();
@@ -78,10 +79,13 @@ export async function POST(req: Request) {
       },
     });
 
+    const newBadges = await checkAndAwardBadges(childId);
+
     return NextResponse.json({
       success: true,
       xp: currentXp,
       level: currentLevel,
+      newBadges: newBadges.map((b) => ({ id: b.id, name: b.name, emoji: b.emoji })),
     });
   } catch (error) {
     console.error("Progress update error:", error);

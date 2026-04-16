@@ -63,4 +63,5 @@ export const URDU_ALPHABETS = [
   { letter: "و", word: "ورق", color: "#A8E6CF" },
   { letter: "ہ", word: "ہاتھی", color: "#FF8C94" },
   { letter: "ی", word: "یقین", color: "#95E1D3" },
+  { letter: "ے", word: "چائے", color: "#FFC312" },
 ];

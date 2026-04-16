@@ -1,0 +1,264 @@
+"use client";
+
+import { useEffect, useState, use } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, Check, X, Sparkles, Star, RefreshCcw } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { emitChildActivity } from "@/lib/socket";
+
+interface Question {
+  id: string;
+  prompt: string;
+  options: string[];
+}
+
+interface QuizPayload {
+  module: string;
+  title: string;
+  emoji: string;
+  questions: Question[];
+}
+
+interface QuizResult {
+  correct: number;
+  total: number;
+  accuracy: number;
+  xpEarned: number;
+  xp: number;
+  level: number;
+}
+
+export default function QuizRunner({
+  params,
+}: {
+  params: Promise<{ module: string }>;
+}) {
+  const { module } = use(params);
+  const { data: session } = useSession();
+  const router = useRouter();
+
+  const [quiz, setQuiz] = useState<QuizPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<QuizResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`/api/child/quiz/${module}`);
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.error || "Failed to load quiz");
+        }
+        setQuiz(await res.json());
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Something went wrong");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [module]);
+
+  const handleAnswer = (questionId: string, optionIdx: number) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: optionIdx }));
+  };
+
+  const handleNext = () => {
+    if (!quiz) return;
+    if (currentIdx < quiz.questions.length - 1) {
+      setCurrentIdx((i) => i + 1);
+    } else {
+      handleSubmit();
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!quiz) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/child/quiz/${module}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || "Submission failed");
+      setResult(body);
+
+      if (session?.user) {
+        emitChildActivity(
+          session.user.parentId || "",
+          session.user.name || "Your child",
+          "completed a quiz!",
+          `${quiz.title} — ${body.correct}/${body.total} correct (${body.accuracy}%)`
+        );
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Submission failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center">
+        <Sparkles className="text-[#FFD93D] animate-spin mb-4" size={64} />
+        <p className="text-2xl font-black text-[#4D455D]">Loading quiz...</p>
+      </div>
+    );
+  }
+
+  if (error && !quiz) {
+    return (
+      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
+        <h2 className="text-3xl font-black text-[#4D455D] mb-4">Oops!</h2>
+        <p className="text-lg font-bold text-[#707070] mb-6">{error}</p>
+        <Link href="/child/quiz" className="bg-[#E96479] text-white px-8 py-4 rounded-2xl font-bold">
+          Back to Quizzes
+        </Link>
+      </div>
+    );
+  }
+
+  if (!quiz) return null;
+
+  // Results screen
+  if (result) {
+    const allCorrect = result.correct === result.total;
+    return (
+      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6">
+        <div className="max-w-lg bg-white p-12 rounded-[50px] border-8 border-green-400 shadow-2xl text-center">
+          <div className="text-8xl mb-6 animate-bounce">
+            {allCorrect ? "🏆" : result.accuracy >= 60 ? "⭐" : "💪"}
+          </div>
+          <h1 className="text-4xl font-black text-[#4D455D] mb-4">
+            {allCorrect ? "Perfect!" : result.accuracy >= 60 ? "Well done!" : "Keep practicing!"}
+          </h1>
+          <p className="text-2xl font-bold text-[#707070] mb-6">
+            You got <span className="text-green-600">{result.correct}</span> out of{" "}
+            <span className="text-green-600">{result.total}</span>
+          </p>
+          <div className="bg-green-50 p-6 rounded-3xl mb-8">
+            <div className="flex items-center justify-center gap-3 text-[#E96479]">
+              <Star size={28} fill="currentColor" />
+              <span className="text-3xl font-black">+{result.xpEarned} XP</span>
+            </div>
+            <p className="text-sm font-bold text-[#707070] mt-2">
+              You're now Level {result.level} with {result.xp} total XP
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={() => {
+                setAnswers({});
+                setCurrentIdx(0);
+                setResult(null);
+                setLoading(true);
+                fetch(`/api/child/quiz/${module}`)
+                  .then((r) => r.json())
+                  .then((q) => {
+                    setQuiz(q);
+                    setLoading(false);
+                  });
+              }}
+              className="flex items-center justify-center gap-2 bg-[#FFD93D] text-[#4D455D] px-6 py-4 rounded-2xl font-black text-xl hover:scale-105 transition-transform active:scale-95"
+            >
+              <RefreshCcw size={20} /> Try Again
+            </button>
+            <button
+              onClick={() => router.push("/child/quiz")}
+              className="bg-[#E96479] text-white px-6 py-4 rounded-2xl font-black text-xl hover:scale-105 transition-transform active:scale-95"
+            >
+              Pick Another Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const question = quiz.questions[currentIdx];
+  const selected = answers[question.id];
+  const total = quiz.questions.length;
+  const progress = Math.round(((currentIdx + 1) / total) * 100);
+
+  return (
+    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
+      <header className="max-w-3xl mx-auto flex items-center justify-between mb-8">
+        <Link
+          href="/child/quiz"
+          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-[#707070] shadow-sm hover:shadow-md transition-all active:scale-95"
+        >
+          <ArrowLeft size={20} /> Exit
+        </Link>
+        <div className="text-sm font-black text-[#4D455D] uppercase tracking-widest">
+          Question {currentIdx + 1} of {total}
+        </div>
+        <div className="w-16"></div>
+      </header>
+
+      {/* Progress bar */}
+      <div className="max-w-3xl mx-auto mb-12">
+        <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-green-500 transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          ></div>
+        </div>
+      </div>
+
+      <div className="max-w-3xl mx-auto bg-white p-10 md:p-16 rounded-[50px] shadow-xl border-4 border-white">
+        <div className="text-6xl text-center mb-6">{quiz.emoji}</div>
+        <h2 className="text-3xl md:text-4xl font-black text-[#4D455D] text-center mb-10 leading-tight">
+          {question.prompt}
+        </h2>
+
+        <div className="flex flex-col gap-4">
+          {question.options.map((opt, idx) => {
+            const isSelected = selected === idx;
+            return (
+              <button
+                key={idx}
+                onClick={() => handleAnswer(question.id, idx)}
+                className={`p-6 rounded-3xl font-black text-xl text-left transition-all active:scale-95 flex items-center justify-between border-4 ${
+                  isSelected
+                    ? "bg-green-500 text-white border-green-600 shadow-lg"
+                    : "bg-[#F8F9FA] text-[#4D455D] border-transparent hover:border-green-200 hover:bg-green-50"
+                }`}
+              >
+                <span>{opt}</span>
+                {isSelected && <Check size={28} />}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-10 flex justify-end">
+          <button
+            onClick={handleNext}
+            disabled={selected === undefined || submitting}
+            className="bg-[#E96479] text-white px-10 py-4 rounded-3xl font-black text-xl shadow-lg hover:scale-105 transition-transform active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+          >
+            {submitting
+              ? "Submitting..."
+              : currentIdx === total - 1
+              ? "Finish Quiz"
+              : "Next Question"}
+          </button>
+        </div>
+
+        {error && (
+          <p className="mt-4 text-center text-red-600 font-bold flex items-center justify-center gap-2">
+            <X size={18} /> {error}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

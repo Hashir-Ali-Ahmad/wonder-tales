@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Sparkles, BookOpen, Star, Play } from "lucide-react";
+import { Sparkles, BookOpen, Star, Play, Trophy } from "lucide-react";
 import Link from "next/link";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
@@ -26,6 +26,13 @@ export default async function ChildDashboard() {
   const xpProgress = xp % 100;
   const assignments = (child.assignments || []) as Assignment[];
   const pendingAssignment = assignments.find((a) => a.status === "pending");
+
+  // Map assignment module token to the correct child-portal route.
+  function missionHref(module: string): string {
+    if (module.startsWith("quiz/")) return `/child/${module}`;
+    if (module === "stories") return "/child/stories/create";
+    return `/child/learn/${module}`;
+  }
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-8">
@@ -59,6 +66,13 @@ export default async function ChildDashboard() {
             <Star className="text-[#FFD93D] fill-[#FFD93D]" size={20} />
             <span className="font-black text-[#4D455D]">{xp}</span>
           </div>
+          <Link
+            href="/child/achievements"
+            className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#E96479] font-bold flex items-center gap-2 hover:shadow-md transition-all"
+            title="My Achievements"
+          >
+            <Trophy size={20} />
+          </Link>
           <Link href="/api/auth/signout" className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#707070] font-bold">
             Logout
           </Link>
@@ -114,7 +128,7 @@ export default async function ChildDashboard() {
             <p className="font-bold">{pendingAssignment.title || "Complete your assigned mission to earn a badge."}</p>
           </div>
           <Link
-            href={`/child/learn/${pendingAssignment.module || "alphabets/english"}`}
+            href={missionHref(pendingAssignment.module)}
             className="bg-white text-[#E96479] px-8 py-4 rounded-3xl font-black text-xl hover:scale-105 transition-transform active:scale-95 shadow-lg block"
           >
             Start Mission

@@ -5,6 +5,7 @@ import Story from "@/models/Story";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
+import { checkAndAwardBadges } from "@/lib/badges";
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
@@ -91,6 +92,12 @@ export async function POST(req: Request) {
       character,
       level,
     });
+
+    // Fire-and-forget badge check — don't block story response on it.
+    // We still await so any write races settle before the client re-renders.
+    if (session.user.role === "child") {
+      await checkAndAwardBadges(session.user.id);
+    }
 
     return NextResponse.json(newStory);
   } catch (error) {
