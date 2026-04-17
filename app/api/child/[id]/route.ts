@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import Story from "@/models/Story";
+import { isParentOrAdmin } from "@/lib/auth-helpers";
 
 export async function DELETE(
   req: Request,
@@ -12,7 +13,7 @@ export async function DELETE(
   await dbConnect();
   const session = await getServerSession(authOptions);
 
-  if (!session?.user || session.user.role !== "parent") {
+  if (!session?.user || !isParentOrAdmin(session.user.role)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -57,7 +57,7 @@ export async function DELETE(
   { params }: { params: Promise<{ assignmentId: string }> }
 ) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "parent") {
+  if (!session?.user || (session.user.role !== "parent" && session.user.role !== "admin")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

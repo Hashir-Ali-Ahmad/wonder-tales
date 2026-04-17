@@ -4,12 +4,13 @@ import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import bcrypt from "bcryptjs";
+import { isParentOrAdmin } from "@/lib/auth-helpers";
 
 export async function GET() {
   await dbConnect();
   const session = await getServerSession(authOptions);
 
-  if (!session || session.user.role !== "parent") {
+  if (!session || !isParentOrAdmin(session.user.role)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   await dbConnect();
   const session = await getServerSession(authOptions);
 
-  if (!session || session.user.role !== "parent") {
+  if (!session || !isParentOrAdmin(session.user.role)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -42,7 +43,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Check if username already exists
     const existingChild = await Child.findOne({ username });
     if (existingChild) {
       return NextResponse.json(
@@ -51,7 +51,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const child = await Child.create({

@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { Plus, User, Lock, Trash2, Smile, ShieldCheck, AlertTriangle, Target } from "lucide-react";
 import axios from "axios";
 import Link from "next/link";
+import AvatarBuilder from "@/components/AvatarBuilder";
+import AvatarDisplay from "@/components/AvatarDisplay";
 
 export default function ChildrenPage() {
   const [children, setChildren] = useState<any[]>([]);
@@ -141,22 +143,12 @@ export default function ChildrenPage() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-bold text-[#707070] ml-1">Kid's Avatar</label>
-              <div className="flex gap-2 p-1 bg-[#F8F9FA] rounded-2xl border-2 border-transparent">
-                {avatars.map((av) => (
-                  <button
-                    key={av}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, avatar: av })}
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                      formData.avatar === av ? "bg-white shadow-md text-xl" : "opacity-40 hover:opacity-100 text-lg"
-                    }`}
-                  >
-                    {av}
-                  </button>
-                ))}
-              </div>
+            <div className="md:col-span-2 space-y-2">
+              <label className="text-sm font-bold text-[#707070] ml-1">Kid&apos;s Avatar</label>
+              <AvatarBuilder
+                initialValue={formData.avatar}
+                onSelect={(val) => setFormData({ ...formData, avatar: val })}
+              />
             </div>
 
             <div className="md:col-span-2 flex justify-end gap-3 mt-4">
@@ -193,9 +185,7 @@ export default function ChildrenPage() {
 
         {children.map((child) => (
           <div key={child._id} className="bg-white p-6 rounded-3xl border border-[#E5E5E5] flex items-center gap-5 hover:border-[#FFD93D] transition-all relative group shadow-sm">
-            <div className="w-20 h-20 bg-[#FFD93D]/20 rounded-full border-4 border-white shadow-inner flex items-center justify-center text-4xl group-hover:rotate-12 transition-transform">
-              {child.avatar || "👶"}
-            </div>
+            <AvatarDisplay avatar={child.avatar} size="lg" className="group-hover:rotate-12 transition-transform" />
             <div className="flex-1">
               <h3 className="text-xl font-bold text-[#4D455D]">{child.name}</h3>
               <p className="text-sm font-bold text-[#E96479] mt-1">@{child.username}</p>

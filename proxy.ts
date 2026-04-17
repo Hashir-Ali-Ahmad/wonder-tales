@@ -14,6 +14,11 @@ export default withAuth(
     if (isChildPage && token?.role !== "child") {
       return NextResponse.redirect(new URL("/auth/signin", req.url));
     }
+
+    const isAdminPage = req.nextUrl.pathname.startsWith("/admin");
+    if (isAdminPage && token?.role !== "admin") {
+      return NextResponse.redirect(new URL("/auth/signin", req.url));
+    }
   },
   {
     callbacks: {
@@ -25,5 +30,5 @@ export default withAuth(
 export const config = {
   // API routes enforce auth in-handler via getServerSession + role checks.
   // This proxy only gates page routes.
-  matcher: ["/parent/:path*", "/child/:path*"],
+  matcher: ["/parent/:path*", "/child/:path*", "/admin/:path*"],
 };

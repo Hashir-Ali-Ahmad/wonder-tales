@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Sparkles, BookOpen, Star, Play, Trophy, Library, Film, Music } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
+import AvatarDisplay from "@/components/AvatarDisplay";
 import Link from "next/link";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
@@ -43,9 +44,7 @@ export default async function ChildDashboard() {
       {/* Child Header */}
       <header className="flex justify-between items-center mb-12">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 bg-[#FFD93D] rounded-full flex items-center justify-center text-4xl shadow-lg border-4 border-white">
-            {session.user.avatar || child.avatar || "🦁"}
-          </div>
+          <AvatarDisplay avatar={child.avatar || session.user.avatar} size="lg" />
           <div>
             <h1 className="text-3xl font-black text-[#E96479]">Hi, {session.user?.name}!</h1>
             <div className="flex gap-2 items-center">
