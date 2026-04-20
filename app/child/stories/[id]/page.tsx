@@ -2,9 +2,10 @@
 
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Volume2, Sparkles, BookOpen, Star, RefreshCcw } from "lucide-react";
+import { ArrowLeft, Volume2, Sparkles, BookOpen, Star, RefreshCcw, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { speak } from "@/lib/speech-utils";
+import { getCachedStory, cacheStory } from "@/lib/offline-storage";
 import gsap from "gsap";
 
 export default function StorybookPage({ params }: { params: Promise<{ id: string }> }) {
@@ -13,6 +14,7 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
   const [story, setStory] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isReading, setIsReading] = useState(false);
+  const [fromCache, setFromCache] = useState(false);
 
   useEffect(() => {
     fetchStory();
@@ -23,15 +25,23 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
       const res = await fetch(`/api/child/stories/${id}`);
       const data = await res.json();
       setStory(data);
-      
-      // Entrance animation
+      setFromCache(false);
+
+      // Cache for offline.
+      cacheStory(data);
+
       gsap.fromTo(
         ".book-container",
         { scale: 0.8, opacity: 0, rotateY: 90 },
         { scale: 1, opacity: 1, rotateY: 0, duration: 1, ease: "power4.out" }
       );
-    } catch (err) {
-      console.error("Failed to load story", err);
+    } catch {
+      // Network failed — try IndexedDB.
+      const cached = await getCachedStory(id);
+      if (cached) {
+        setStory(cached);
+        setFromCache(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -76,7 +86,12 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
           <ArrowLeft size={24} />
         </Link>
         <div className="flex items-center gap-4">
-            <button 
+            {fromCache && (
+              <div className="flex items-center gap-1 bg-orange-50 text-orange-600 px-3 py-2 rounded-xl font-bold text-xs border border-orange-200">
+                <WifiOff size={14} /> Offline
+              </div>
+            )}
+            <button
                onClick={isReading ? handleStop : handleRead}
                className={`p-4 rounded-full shadow-lg transition-all active:scale-90 ${
                  isReading ? "bg-red-500 text-white animate-pulse" : "bg-[#FFD93D] text-[#4D455D]"
