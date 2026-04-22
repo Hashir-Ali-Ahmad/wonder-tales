@@ -3,6 +3,7 @@
 import { useEffect, useState, use, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, Film, Play } from "lucide-react";
+import MascotLoader from "@/components/MascotLoader";
 
 interface CartoonData {
   _id: string;
@@ -71,12 +72,7 @@ export default function CartoonPlayer({ params }: { params: Promise<{ id: string
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center">
-        <Film className="text-purple-500 animate-bounce mb-4" size={64} />
-        <p className="text-2xl font-black text-[#4D455D]">Loading cartoon...</p>
-      </div>
-    );
+    return <MascotLoader size="md" message="Loading cartoon" />;
   }
 
   if (!cartoon) {

@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Star, Sparkles } from "lucide-react";
+import { WonderOwl } from "@/components/Mascot";
+import AmbientBackground from "@/components/AmbientBackground";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
+    <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+      <AmbientBackground variant="stars" density="high" />
       <div className="max-w-2xl space-y-8 animate-in fade-in zoom-in duration-700">
+        <div className="flex justify-center mb-2">
+          <WonderOwl size={140} />
+        </div>
         <div className="relative inline-block">
           <Sparkles className="absolute -top-8 -right-8 text-[#FFD93D] animate-bounce" size={48} />
           <h1 className="text-6xl md:text-8xl font-black text-[#E96479] tracking-tight mb-4 drop-shadow-sm">

@@ -2,10 +2,12 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, BookOpen, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, CheckCircle2 } from "lucide-react";
 import { speak } from "@/lib/speech-utils";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
+import MascotLoader from "@/components/MascotLoader";
+import { playPageTurn, playFanfare } from "@/lib/sounds";
 
 interface BookPage {
   pageNumber: number;
@@ -52,6 +54,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
       .then((r) => r.json())
       .then((data) => {
         if (data.firstCompletion) {
+          playFanfare();
           setCompleted(true);
           if (session?.user) {
             emitChildActivity(
@@ -68,12 +71,14 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
 
   const goNext = () => {
     if (!book) return;
+    playPageTurn();
     const next = Math.min(currentPage + 1, book.pages.length - 1);
     setCurrentPage(next);
     saveProgress(next);
   };
 
   const goPrev = () => {
+    playPageTurn();
     setCurrentPage((p) => Math.max(p - 1, 0));
   };
 
@@ -85,12 +90,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center">
-        <BookOpen className="text-[#E96479] animate-bounce mb-4" size={64} />
-        <p className="text-2xl font-black text-[#4D455D]">Opening book...</p>
-      </div>
-    );
+    return <MascotLoader size="md" message="Opening book" />;
   }
 
   if (!book) {

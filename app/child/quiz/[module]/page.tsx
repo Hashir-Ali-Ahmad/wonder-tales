@@ -6,6 +6,9 @@ import Link from "next/link";
 import { ArrowLeft, Check, X, Sparkles, Star, RefreshCcw } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
+import { ConfettiBurst, RibbonUnfurl } from "@/components/Celebration";
+import MascotLoader from "@/components/MascotLoader";
+import { playChime, playFanfare, playClick } from "@/lib/sounds";
 
 interface Question {
   id: string;
@@ -64,6 +67,7 @@ export default function QuizRunner({
   }, [module]);
 
   const handleAnswer = (questionId: string, optionIdx: number) => {
+    playClick();
     setAnswers((prev) => ({ ...prev, [questionId]: optionIdx }));
   };
 
@@ -90,6 +94,13 @@ export default function QuizRunner({
       if (!res.ok) throw new Error(body.error || "Submission failed");
       setResult(body);
 
+      // Celebrate based on score
+      if (body.correct === body.total) {
+        playFanfare();
+      } else if (body.accuracy >= 60) {
+        playChime();
+      }
+
       if (session?.user) {
         emitChildActivity(
           session.user.parentId || "",
@@ -106,12 +117,7 @@ export default function QuizRunner({
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center">
-        <Sparkles className="text-[#FFD93D] animate-spin mb-4" size={64} />
-        <p className="text-2xl font-black text-[#4D455D]">Loading quiz...</p>
-      </div>
-    );
+    return <MascotLoader size="md" message="Loading quiz" />;
   }
 
   if (error && !quiz) {
@@ -133,6 +139,8 @@ export default function QuizRunner({
     const allCorrect = result.correct === result.total;
     return (
       <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6">
+        <ConfettiBurst trigger={allCorrect} />
+        <RibbonUnfurl trigger={allCorrect} text="PERFECT!" />
         <div className="max-w-lg bg-white p-12 rounded-[50px] border-8 border-green-400 shadow-2xl text-center">
           <div className="text-8xl mb-6 animate-bounce">
             {allCorrect ? "🏆" : result.accuracy >= 60 ? "⭐" : "💪"}

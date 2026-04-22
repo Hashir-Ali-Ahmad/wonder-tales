@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { Sparkles, BookOpen, Star, Play, Trophy, Library, Film, Music } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
 import AvatarDisplay from "@/components/AvatarDisplay";
+import FloatingMascot from "@/components/Mascot";
+import AmbientBackground from "@/components/AmbientBackground";
 import Link from "next/link";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
@@ -40,7 +42,8 @@ export default async function ChildDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-8">
+    <div className="min-h-screen bg-[#FDF9F0] p-8 relative overflow-hidden">
+      <AmbientBackground variant="stars" density="medium" />
       {/* Child Header */}
       <header className="flex justify-between items-center mb-12">
         <div className="flex items-center gap-4">
@@ -89,21 +92,34 @@ export default async function ChildDashboard() {
         </div>
       </header>
 
-      {/* Main Adventure Grid */}
+      {/* Main Adventure Grid — My Stories is the hero (spans 2 cols) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <Link href="/child/stories" className="bg-white p-8 rounded-[40px] border-4 border-[#FFD93D] shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#FFD93D]/10 rounded-bl-full"></div>
-          <BookOpen size={48} className="text-[#E96479] mb-6" />
-          <h2 className="text-3xl font-black text-[#4D455D] mb-2">My Stories</h2>
-          <p className="text-[#707070] font-bold">Read magical tales made just for you!</p>
-          <div className="mt-8 flex justify-end">
-            <div className="w-12 h-12 bg-[#E96479] rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <Play fill="currentColor" size={20} />
+        <Link
+          href="/child/stories"
+          className="md:col-span-2 bg-gradient-to-br from-[#FFD93D] to-[#E96479] p-10 rounded-[50px] border-4 border-white shadow-2xl hover:-translate-y-2 transition-all cursor-pointer group relative overflow-hidden block min-h-[240px]"
+        >
+          <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-bl-full"></div>
+          <div className="absolute -bottom-6 -right-6 text-white/20 text-[180px] font-black leading-none select-none pointer-events-none">
+            ✦
+          </div>
+          <div className="relative z-10 flex flex-col h-full">
+            <div className="bg-white/20 backdrop-blur-sm rounded-2xl w-fit p-3 mb-6">
+              <BookOpen size={40} className="text-white" />
+            </div>
+            <h2 className="text-5xl font-black text-white mb-3 drop-shadow-sm">My Stories</h2>
+            <p className="text-white/90 font-bold text-lg max-w-md">
+              Read magical tales made just for you — or create a brand new one!
+            </p>
+            <div className="mt-auto pt-8 flex items-center gap-3">
+              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-[#E96479] group-hover:scale-110 transition-transform shadow-lg">
+                <Play fill="currentColor" size={22} />
+              </div>
+              <span className="text-white font-black text-lg uppercase tracking-wider">Start Reading</span>
             </div>
           </div>
         </Link>
 
-        <Link href="/child/learn" className="bg-white p-8 rounded-[40px] border-4 border-blue-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
+        <Link href="/child/learn" className="bg-white p-8 rounded-[40px] border-4 border-blue-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
           <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full"></div>
           <Sparkles size={48} className="text-blue-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Learning Area</h2>
@@ -115,7 +131,7 @@ export default async function ChildDashboard() {
           </div>
         </Link>
 
-        <Link href="/child/quiz" className="bg-white p-8 rounded-[40px] border-4 border-green-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
+        <Link href="/child/quiz" className="bg-white p-8 rounded-[40px] border-4 border-green-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
           <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full"></div>
           <Star size={48} className="text-green-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Mastery Quiz</h2>
@@ -127,7 +143,7 @@ export default async function ChildDashboard() {
           </div>
         </Link>
 
-        <Link href="/child/books" className="bg-white p-8 rounded-[40px] border-4 border-orange-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
+        <Link href="/child/books" className="bg-white p-8 rounded-[40px] border-4 border-orange-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
           <div className="absolute top-0 right-0 w-24 h-24 bg-orange-50 rounded-bl-full"></div>
           <Library size={48} className="text-orange-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Books</h2>
@@ -139,7 +155,7 @@ export default async function ChildDashboard() {
           </div>
         </Link>
 
-        <Link href="/child/cartoons" className="bg-white p-8 rounded-[40px] border-4 border-purple-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
+        <Link href="/child/cartoons" className="bg-white p-8 rounded-[40px] border-4 border-purple-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
           <div className="absolute top-0 right-0 w-24 h-24 bg-purple-50 rounded-bl-full"></div>
           <Film size={48} className="text-purple-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Cartoons</h2>
@@ -151,7 +167,7 @@ export default async function ChildDashboard() {
           </div>
         </Link>
 
-        <Link href="/child/poems" className="bg-white p-8 rounded-[40px] border-4 border-pink-400 shadow-xl hover:-translate-y-2 transition-transform cursor-pointer group relative overflow-hidden block">
+        <Link href="/child/poems" className="bg-white p-8 rounded-[40px] border-4 border-pink-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
           <div className="absolute top-0 right-0 w-24 h-24 bg-pink-50 rounded-bl-full"></div>
           <Music size={48} className="text-pink-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Poems & Rhymes</h2>
@@ -199,6 +215,12 @@ export default async function ChildDashboard() {
           </Link>
         </div>
       )}
+
+      <FloatingMascot
+        position="bottom-right"
+        size={100}
+        message={`Hi ${session.user?.name}! Ready for an adventure?`}
+      />
     </div>
   );
 }

@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Volume2, Sparkles, BookOpen, Star, RefreshCcw, WifiOff } from "lucide-react";
+import { ArrowLeft, Volume2, Sparkles, Star, RefreshCcw, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { speak } from "@/lib/speech-utils";
 import { getCachedStory, cacheStory } from "@/lib/offline-storage";
+import ThemedBackground from "@/components/ThemedBackground";
+import StoryCover from "@/components/StoryCover";
+import MascotLoader from "@/components/MascotLoader";
 import gsap from "gsap";
 
 export default function StorybookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const router = useRouter();
   const [story, setStory] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isReading, setIsReading] = useState(false);
@@ -60,12 +61,7 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
     setIsReading(false);
   };
 
-  if (loading) return (
-    <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center">
-        <BookOpen className="text-[#E96479] animate-bounce mb-4" size={64} />
-        <p className="text-2xl font-black text-[#4D455D]">Opening the magic book...</p>
-    </div>
-  );
+  if (loading) return <MascotLoader size="md" message="Opening the magic book" />;
 
   if (!story) return (
     <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
@@ -76,6 +72,7 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6 lg:p-12 relative overflow-hidden">
+      <ThemedBackground theme={story.theme} />
       {/* Header */}
       <header className="max-w-5xl mx-auto flex items-center justify-between mb-8 relative z-10">
         <Link 
@@ -107,17 +104,12 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
             
             {/* Left Page (Visual/Intro) */}
             <div className="lg:w-1/2 p-12 flex flex-col items-center justify-center text-center bg-red-50/30">
-                {story.imgUrl ? (
-                  <img
-                    src={story.imgUrl}
-                    alt={story.title}
-                    className="w-64 h-64 rounded-3xl object-cover mb-8 shadow-lg border-4 border-white"
-                  />
-                ) : (
-                  <div className="w-40 h-40 bg-[#FFD93D]/20 rounded-full flex items-center justify-center mb-8 text-[#E96479]">
-                    <Star size={80} className="animate-[spin_10s_linear_infinite]" />
-                  </div>
-                )}
+                <StoryCover
+                  theme={story.theme}
+                  imageUrl={story.imgUrl}
+                  title={story.title}
+                  className="w-64 h-64 rounded-3xl mb-8 shadow-lg border-4 border-white"
+                />
                 <h1
                   className={`text-5xl font-black text-[#4D455D] mb-6 leading-tight ${isUrdu ? "font-urdu" : ""}`}
                   dir={isUrdu ? "rtl" : "ltr"}

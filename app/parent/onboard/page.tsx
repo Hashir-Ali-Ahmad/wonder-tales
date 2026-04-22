@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, User, Lock, Smile, ChevronRight, CheckCircle2 } from "lucide-react";
 import axios from "axios";
+import { WonderOwl, type OwlMood } from "@/components/Mascot";
+import AmbientBackground from "@/components/AmbientBackground";
 
 const AVATARS = ["🎨", "🚀", "🐱", "🦁", "🦖", "🦄", "⚽", "🍦"];
 
@@ -63,9 +65,29 @@ export default function ParentOnboarding() {
     }
   };
 
+  const mascotMood: OwlMood = step === 1 ? "waving" : step === 2 ? "thinking" : "celebrating";
+  const mascotMessage =
+    step === 1
+      ? "Hi! I'm Wonder — let's set up your child's account!"
+      : step === 2
+      ? "Great! Pick a first mission so they know what to try."
+      : "All done! You're ready to watch them learn.";
+
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12 flex items-center justify-center">
-      <div className="max-w-2xl w-full">
+    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12 flex items-center justify-center relative overflow-hidden">
+      <AmbientBackground variant="stars" density="low" />
+
+      {/* Mascot companion (left side on desktop) */}
+      <div className="hidden md:block absolute left-8 bottom-20 z-10 pointer-events-none">
+        <div className="flex items-end gap-3">
+          <WonderOwl size={120} mood={mascotMood} />
+          <div className="bg-white rounded-2xl rounded-bl-sm px-4 py-3 shadow-xl border-2 border-[#FFD93D] max-w-[220px] mb-6">
+            <p className="text-sm font-bold text-[#4D455D]">{mascotMessage}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-2xl w-full relative z-10">
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-4 mb-10">
           {[1, 2, 3].map((n) => (

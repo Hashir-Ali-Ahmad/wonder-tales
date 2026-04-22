@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Play, Film } from "lucide-react";
+import { getCartoonThumbnailUrl } from "@/lib/thumbnails";
+import EmptyState from "@/components/EmptyState";
 
 interface CartoonItem {
   _id: string;
   title: string;
   category: string;
+  videoUrl: string;
   thumbnailUrl?: string;
   ageGroup: string;
   duration: number;
@@ -87,11 +90,12 @@ export default function CartoonsGallery() {
           Loading cartoons...
         </div>
       ) : cartoons.length === 0 ? (
-        <div className="text-center py-20">
-          <Film className="mx-auto text-[#A0A0A0] mb-4" size={64} />
-          <p className="text-xl font-bold text-[#707070]">No cartoons available yet.</p>
-          <p className="text-[#A0A0A0] mt-2">Check back soon — new cartoons are coming!</p>
-        </div>
+        <EmptyState
+          size="md"
+          mood="sleeping"
+          title="No cartoons here yet!"
+          description="Wonder is taking a nap while new cartoons get ready. Check back soon!"
+        />
       ) : (
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {cartoons.map((c) => (
@@ -100,9 +104,17 @@ export default function CartoonsGallery() {
               href={`/child/cartoons/${c._id}`}
               className="bg-white rounded-3xl shadow-lg overflow-hidden border-4 border-transparent hover:border-purple-300 transition-all group hover:-translate-y-2"
             >
-              <div className="h-40 bg-gradient-to-br from-purple-100 to-purple-50 flex items-center justify-center relative">
-                <span className="text-6xl">{CATEGORY_EMOJI[c.category] || "🎬"}</span>
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20">
+              <div className="h-40 bg-black relative overflow-hidden">
+                <img
+                  src={getCartoonThumbnailUrl(c)}
+                  alt={c.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] font-black text-purple-700 uppercase tracking-wider">
+                  {CATEGORY_EMOJI[c.category] || "🎬"} {c.category}
+                </div>
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
                   <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-xl">
                     <Play size={28} className="text-purple-600 ml-1" fill="currentColor" />
                   </div>

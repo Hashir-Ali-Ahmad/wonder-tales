@@ -2,10 +2,28 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Plus, Sparkles, Clock, Star, WifiOff } from "lucide-react";
+import { ArrowLeft, BookOpen, Plus, Sparkles, Clock, WifiOff } from "lucide-react";
 import { useSession } from "next-auth/react";
 import gsap from "gsap";
 import { cacheStories, getAllCachedStories, getCachedStoryIds } from "@/lib/offline-storage";
+import EmptyState from "@/components/EmptyState";
+import StoryCardArt from "@/components/StoryCardArt";
+
+const THEME_EMOJI: Record<string, string> = {
+  Space: "🚀",
+  Jungle: "🌴",
+  Undersea: "🐟",
+  "Candy Land": "🍭",
+  "Magic Forest": "🌟",
+};
+
+const THEME_BADGE_COLORS: Record<string, { bg: string; text: string }> = {
+  Space: { bg: "#FFD93D", text: "#4D455D" },
+  Jungle: { bg: "#FFD93D", text: "#2d5a3a" },
+  Undersea: { bg: "#FFD93D", text: "#2D4356" },
+  "Candy Land": { bg: "#FFFFFF", text: "#E96479" },
+  "Magic Forest": { bg: "#FFD93D", text: "#E96479" },
+};
 
 export default function MagicBookshelf() {
   const { data: session } = useSession();
@@ -104,72 +122,90 @@ export default function MagicBookshelf() {
           <p className="text-2xl font-bold text-[#707070]">Summoning stories...</p>
         </div>
       ) : stories.length === 0 ? (
-        <div className="max-w-2xl mx-auto bg-white p-16 rounded-[60px] border-8 border-dashed border-[#E5E5E5] text-center">
-          <div className="w-32 h-32 bg-[#F5F5F5] rounded-full flex items-center justify-center mx-auto mb-8 text-[#A0A0A0]">
-            <BookOpen size={64} />
-          </div>
-          <h2 className="text-3xl font-black text-[#4D455D] mb-4">Your shelf is empty!</h2>
-          <p className="text-xl font-bold text-[#707070] mb-10">
-            Every great adventurer needs a story. Create your first one today!
-          </p>
-          <Link
-            href="/child/stories/create"
-            className="inline-flex items-center gap-2 bg-[#FFD93D] text-[#4D455D] px-10 py-5 rounded-[40px] font-black text-2xl shadow-xl hover:-translate-y-2 transition-all active:scale-95"
-          >
-            Start Your First Quest <Plus size={28} />
-          </Link>
-        </div>
+        <EmptyState
+          size="lg"
+          mood="reading"
+          title="Your shelf is empty!"
+          description="Every great adventurer needs a story. Wonder the Owl is ready to help you create your first one!"
+          action={
+            <Link
+              href="/child/stories/create"
+              className="inline-flex items-center gap-2 bg-[#FFD93D] text-[#4D455D] px-10 py-5 rounded-[40px] font-black text-2xl shadow-xl hover:-translate-y-2 transition-all active:scale-95 sparkle-click"
+            >
+              Start Your First Quest <Plus size={28} />
+            </Link>
+          }
+        />
       ) : (
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {stories.map((story) => (
-            <Link
-              key={story._id}
-              href={`/child/stories/${story._id}`}
-              className="story-card group bg-white rounded-[40px] border-4 border-transparent hover:border-[#E96479] shadow-lg hover:shadow-2xl transition-all overflow-hidden relative"
-            >
-              {/* Fake Book Spine/Edge */}
-              <div className="absolute left-0 top-0 bottom-0 w-4 bg-[#E96479] opacity-20"></div>
+          {stories.map((story) => {
+            const badgeColor = THEME_BADGE_COLORS[story.theme] || THEME_BADGE_COLORS["Magic Forest"];
+            const themeEmoji = THEME_EMOJI[story.theme] || "✨";
+            const isUrdu = story.language === "urdu";
+            return (
+              <Link
+                key={story._id}
+                href={`/child/stories/${story._id}`}
+                className="story-card group relative h-[420px] rounded-[32px] overflow-hidden shadow-xl hover:shadow-2xl transition-all card-tilt sparkle-click bg-[#4D455D]"
+              >
+                {/* Themed SVG pattern — instant render */}
+                <StoryCardArt theme={story.theme} />
 
-              {/* Offline badge */}
-              {cachedIds.has(story._id) && (
-                <div className="absolute top-3 right-3 bg-green-500 text-white px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase flex items-center gap-1 z-10">
-                  <WifiOff size={10} /> Saved
-                </div>
-              )}
+                {/* Dark gradient overlay for text legibility */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 pointer-events-none z-[1]" />
 
-              <div className="p-8 pt-10">
-                {story.imgUrl ? (
-                  <img
-                    src={story.imgUrl}
-                    alt=""
-                    className="w-16 h-16 rounded-2xl object-cover mb-6"
-                  />
-                ) : (
-                  <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mb-6 text-[#E96479]">
-                    <Star size={32} />
+                {/* Book spine left edge */}
+                <div
+                  className="absolute left-0 top-0 bottom-0 w-2 z-[2]"
+                  style={{ background: badgeColor.bg, opacity: 0.9 }}
+                />
+
+                {/* Top badges row */}
+                <div className="absolute top-4 left-4 right-4 flex items-start justify-between z-10">
+                  <div
+                    className="px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md"
+                    style={{ backgroundColor: badgeColor.bg, color: badgeColor.text }}
+                  >
+                    <span>{themeEmoji}</span>
+                    {story.theme || "Story"}
                   </div>
-                )}
-                <h3 className="text-2xl font-black text-[#4D455D] mb-4 line-clamp-2 leading-tight">
-                  {story.title}
-                </h3>
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#707070] uppercase tracking-wider">
-                    <Clock size={16} /> {new Date(story.createdAt).toLocaleDateString()}
-                  </div>
-                  {story.theme && (
-                    <div className="bg-[#FDF9F0] px-4 py-2 rounded-xl inline-block self-start text-xs font-black text-[#E96479] uppercase">
-                      {story.theme}
+                  {cachedIds.has(story._id) && (
+                    <div className="bg-green-500 text-white px-2 py-1 rounded-full text-[10px] font-black uppercase flex items-center gap-1 shadow-md">
+                      <WifiOff size={10} /> Saved
                     </div>
                   )}
                 </div>
-              </div>
 
-              <div className="bg-[#E96479] p-4 flex items-center justify-between text-white font-black group-hover:bg-[#D85368] transition-colors">
-                <span>READ NOW</span>
-                <Sparkles size={20} className="animate-pulse" />
-              </div>
-            </Link>
-          ))}
+                {/* Title + footer — flex anchored to bottom */}
+                <div className="absolute bottom-0 left-0 right-0 p-6 z-10 flex flex-col gap-3">
+                  <h3
+                    className={`text-2xl font-black text-white line-clamp-3 leading-tight drop-shadow-lg ${
+                      isUrdu ? "font-urdu text-right" : ""
+                    }`}
+                    dir={isUrdu ? "rtl" : "ltr"}
+                  >
+                    {story.title}
+                  </h3>
+
+                  <div className="flex items-center justify-between text-xs font-bold text-white/90">
+                    <span className="flex items-center gap-1.5">
+                      <Clock size={12} />
+                      {new Date(story.createdAt).toLocaleDateString()}
+                    </span>
+                    <span
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black uppercase tracking-wider text-xs group-hover:gap-2 transition-all shadow-md"
+                      style={{ backgroundColor: badgeColor.bg, color: badgeColor.text }}
+                    >
+                      Read <Sparkles size={12} className="group-hover:animate-spin" />
+                    </span>
+                  </div>
+                </div>
+
+                {/* Subtle shine effect on hover */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/0 via-white/0 to-white/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+              </Link>
+            );
+          })}
         </div>
       )}
 

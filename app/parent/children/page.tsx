@@ -188,7 +188,7 @@ export default function ChildrenPage() {
             <AvatarDisplay avatar={child.avatar} size="lg" className="group-hover:rotate-12 transition-transform" />
             <div className="flex-1">
               <h3 className="text-xl font-bold text-[#4D455D]">{child.name}</h3>
-              <p className="text-sm font-bold text-[#E96479] mt-1">@{child.username}</p>
+              <p className="text-sm font-bold text-red-ink mt-1">@{child.username}</p>
               <div className="flex gap-4 mt-3">
                  <div className="text-center">
                     <p className="text-[10px] font-bold text-[#A0A0A0] uppercase">Level</p>

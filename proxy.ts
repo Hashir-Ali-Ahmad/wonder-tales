@@ -4,8 +4,10 @@ import { NextResponse } from "next/server";
 export default withAuth(
   function proxy(req) {
     const token = req.nextauth.token;
-    const isParentPage = req.nextUrl.pathname.startsWith("/parent");
-    const isChildPage = req.nextUrl.pathname.startsWith("/child");
+    const pathname = req.nextUrl.pathname;
+    const isParentPage = pathname.startsWith("/parent");
+    const isChildPage = pathname.startsWith("/child");
+    const isAdminSubPage = pathname.startsWith("/admin/");
 
     if (isParentPage && token?.role !== "parent" && token?.role !== "admin") {
       return NextResponse.redirect(new URL("/auth/signin", req.url));
@@ -15,14 +17,15 @@ export default withAuth(
       return NextResponse.redirect(new URL("/auth/signin", req.url));
     }
 
-    const isAdminPage = req.nextUrl.pathname.startsWith("/admin");
-    if (isAdminPage && token?.role !== "admin") {
-      return NextResponse.redirect(new URL("/auth/signin", req.url));
+    if (isAdminSubPage && token?.role !== "admin") {
+      return NextResponse.redirect(new URL("/admin", req.url));
     }
   },
   {
     callbacks: {
-      authorized: ({ token }) => !!token,
+      // /admin is the admin login page — allow unauthenticated access.
+      authorized: ({ token, req }) =>
+        req.nextUrl.pathname === "/admin" || !!token,
     },
   },
 );

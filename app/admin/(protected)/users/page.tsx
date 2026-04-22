@@ -8,7 +8,7 @@ import Child from "@/models/Child";
 
 export default async function AdminUsersPage() {
   const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "admin") redirect("/auth/signin");
+  if (!session || session.user.role !== "admin") redirect("/admin");
 
   await dbConnect();
 

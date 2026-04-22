@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Mail, Users, User, ArrowRight } from "lucide-react";
+import { WonderOwl } from "@/components/Mascot";
 
 export default function SignIn() {
   const router = useRouter();
@@ -40,8 +41,11 @@ export default function SignIn() {
   return (
     <div className="min-h-screen bg-[#FDF9F0] flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden border-4 border-[#FFD93D]">
-        <div className="p-8 text-center bg-[#FFD93D]">
-          <h1 className="text-4xl font-bold text-[#E96479] mb-2 font-display">WonderTales</h1>
+        <div className="p-8 text-center bg-[#FFD93D] relative">
+          <div className="absolute -top-8 left-1/2 -translate-x-1/2">
+            <WonderOwl size={80} />
+          </div>
+          <h1 className="text-4xl font-bold text-[#E96479] mb-2 mt-10">WonderTales</h1>
           <p className="text-[#4D455D] font-medium italic">Magical stories and learning for kids!</p>
         </div>
 

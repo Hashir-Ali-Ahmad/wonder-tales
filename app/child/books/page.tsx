@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Filter } from "lucide-react";
+import { getBookCoverUrl } from "@/lib/thumbnails";
+import EmptyState from "@/components/EmptyState";
 
 interface BookMeta {
   _id: string;
@@ -12,6 +14,7 @@ interface BookMeta {
   ageGroup: string;
   topic: string;
   pageCount: number;
+  coverImgUrl?: string;
 }
 
 const TOPICS = [
@@ -101,10 +104,12 @@ export default function BooksLibrary() {
           Loading books...
         </div>
       ) : books.length === 0 ? (
-        <div className="text-center py-20">
-          <BookOpen className="mx-auto text-[#A0A0A0] mb-4" size={64} />
-          <p className="text-xl font-bold text-[#707070]">No books found for this filter.</p>
-        </div>
+        <EmptyState
+          size="md"
+          mood="thinking"
+          title="Hmm, no books found!"
+          description="Try a different filter — there might be something you'll love under another topic."
+        />
       ) : (
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {books.map((book) => (
@@ -113,8 +118,16 @@ export default function BooksLibrary() {
               href={`/child/books/${book._id}`}
               className="bg-white rounded-3xl shadow-lg border-4 border-transparent hover:border-[#FFD93D] transition-all overflow-hidden group hover:-translate-y-2"
             >
-              <div className="h-32 bg-gradient-to-br from-[#FFD93D]/30 to-[#E96479]/20 flex items-center justify-center text-6xl">
-                {TOPIC_EMOJI[book.topic] || "📖"}
+              <div className="h-48 bg-gradient-to-br from-[#FFD93D]/30 to-[#E96479]/20 relative overflow-hidden">
+                <img
+                  src={getBookCoverUrl(book)}
+                  alt={book.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute bottom-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] font-black text-[#4D455D] uppercase tracking-wider">
+                  {TOPIC_EMOJI[book.topic] || "📖"} {book.topic}
+                </div>
               </div>
               <div className="p-6">
                 <h3
