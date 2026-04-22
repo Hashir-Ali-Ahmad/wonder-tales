@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Sparkles, BookOpen, Star, Play, Trophy, Library, Film, Music } from "lucide-react";
+import { Sparkles, BookOpen, Star, Play, Trophy, Library, Film, Music, Gamepad2 } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
 import AvatarDisplay from "@/components/AvatarDisplay";
 import FloatingMascot from "@/components/Mascot";
@@ -92,6 +92,42 @@ export default async function ChildDashboard() {
         </div>
       </header>
 
+      {/* Daily Challenge Card */}
+      <div className="mb-6 bg-gradient-to-r from-[#FFD93D] to-[#FF8F56] p-6 rounded-[30px] text-[#4D455D] flex items-center justify-between shadow-xl">
+        <div className="flex items-center gap-4">
+          <span className="text-5xl">{dailyChallenge.emoji}</span>
+          <div>
+            <p className="text-xs font-black uppercase tracking-widest opacity-70">Today&apos;s Challenge</p>
+            <h3 className="text-xl font-black">{dailyChallenge.title}</h3>
+            <p className="font-bold opacity-80">{dailyChallenge.description} — earn {dailyChallenge.xpReward} bonus XP!</p>
+          </div>
+        </div>
+        <Link
+          href={dailyChallenge.href}
+          className="bg-white text-[#E96479] px-6 py-3 rounded-2xl font-black text-lg hover:scale-105 transition-transform active:scale-95 shadow-lg whitespace-nowrap"
+        >
+          Let&apos;s Go!
+        </Link>
+      </div>
+
+      {/* Parent Assignment Banner — only shows when a real assignment is pending */}
+      {pendingAssignment && (
+        <div className="mb-10 bg-[#E96479] p-8 rounded-[40px] text-white flex items-center justify-between shadow-2xl relative overflow-hidden">
+          <Sparkles className="absolute left-4 top-4 opacity-20" size={64} />
+          <div>
+            <p className="text-sm font-black uppercase tracking-widest mb-1 opacity-80">Parent Message</p>
+            <h3 className="text-2xl font-black">You have a new mission!</h3>
+            <p className="font-bold">{pendingAssignment.title || "Complete your assigned mission to earn a badge."}</p>
+          </div>
+          <Link
+            href={missionHref(pendingAssignment.module)}
+            className="bg-white text-[#E96479] px-8 py-4 rounded-3xl font-black text-xl hover:scale-105 transition-transform active:scale-95 shadow-lg block"
+          >
+            Start Mission
+          </Link>
+        </div>
+      )}
+
       {/* Main Adventure Grid — My Stories is the hero (spans 2 cols) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <Link
@@ -120,7 +156,7 @@ export default async function ChildDashboard() {
         </Link>
 
         <Link href="/child/learn" className="bg-white p-8 rounded-[40px] border-4 border-blue-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full"></div>
+          <div className="absolute -top-6 -right-6 w-28 h-28 bg-blue-50 rounded-full"></div>
           <Sparkles size={48} className="text-blue-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Learning Area</h2>
           <p className="text-[#707070] font-bold">Alphabets, Numbers and Fun Games!</p>
@@ -132,7 +168,7 @@ export default async function ChildDashboard() {
         </Link>
 
         <Link href="/child/quiz" className="bg-white p-8 rounded-[40px] border-4 border-green-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full"></div>
+          <div className="absolute -top-6 -right-6 w-28 h-28 bg-green-50 rounded-full"></div>
           <Star size={48} className="text-green-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Mastery Quiz</h2>
           <p className="text-[#707070] font-bold">Test your knowledge and earn stars!</p>
@@ -144,7 +180,7 @@ export default async function ChildDashboard() {
         </Link>
 
         <Link href="/child/books" className="bg-white p-8 rounded-[40px] border-4 border-orange-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-orange-50 rounded-bl-full"></div>
+          <div className="absolute -top-6 -right-6 w-28 h-28 bg-orange-50 rounded-full"></div>
           <Library size={48} className="text-orange-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Books</h2>
           <p className="text-[#707070] font-bold">Read amazing stories and learn!</p>
@@ -156,7 +192,7 @@ export default async function ChildDashboard() {
         </Link>
 
         <Link href="/child/cartoons" className="bg-white p-8 rounded-[40px] border-4 border-purple-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-purple-50 rounded-bl-full"></div>
+          <div className="absolute -top-6 -right-6 w-28 h-28 bg-purple-50 rounded-full"></div>
           <Film size={48} className="text-purple-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Cartoons</h2>
           <p className="text-[#707070] font-bold">Watch fun educational videos!</p>
@@ -168,7 +204,7 @@ export default async function ChildDashboard() {
         </Link>
 
         <Link href="/child/poems" className="bg-white p-8 rounded-[40px] border-4 border-pink-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-pink-50 rounded-bl-full"></div>
+          <div className="absolute -top-6 -right-6 w-28 h-28 bg-pink-50 rounded-full"></div>
           <Music size={48} className="text-pink-500 mb-6" />
           <h2 className="text-3xl font-black text-[#4D455D] mb-2">Poems & Rhymes</h2>
           <p className="text-[#707070] font-bold">AI creates rhymes just for you!</p>
@@ -178,43 +214,19 @@ export default async function ChildDashboard() {
             </div>
           </div>
         </Link>
-      </div>
 
-      {/* Daily Challenge Card */}
-      <div className="mt-8 bg-gradient-to-r from-[#FFD93D] to-[#FF8F56] p-6 rounded-[30px] text-[#4D455D] flex items-center justify-between shadow-xl">
-        <div className="flex items-center gap-4">
-          <span className="text-5xl">{dailyChallenge.emoji}</span>
-          <div>
-            <p className="text-xs font-black uppercase tracking-widest opacity-70">Today&apos;s Challenge</p>
-            <h3 className="text-xl font-black">{dailyChallenge.title}</h3>
-            <p className="font-bold opacity-80">{dailyChallenge.description} — earn {dailyChallenge.xpReward} bonus XP!</p>
+        <Link href="/child/games" className="bg-white p-8 rounded-[40px] border-4 border-indigo-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
+          <div className="absolute -top-6 -right-6 w-28 h-28 bg-indigo-50 rounded-full"></div>
+          <Gamepad2 size={48} className="text-indigo-500 mb-6" />
+          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Games</h2>
+          <p className="text-[#707070] font-bold">Play fun arcade games!</p>
+          <div className="mt-8 flex justify-end">
+            <div className="w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+              <Play fill="currentColor" size={20} />
+            </div>
           </div>
-        </div>
-        <Link
-          href={dailyChallenge.href}
-          className="bg-white text-[#E96479] px-6 py-3 rounded-2xl font-black text-lg hover:scale-105 transition-transform active:scale-95 shadow-lg whitespace-nowrap"
-        >
-          Let&apos;s Go!
         </Link>
       </div>
-
-      {/* Parent Assignment Banner — only shows when a real assignment is pending */}
-      {pendingAssignment && (
-        <div className="mt-12 bg-[#E96479] p-8 rounded-[40px] text-white flex items-center justify-between shadow-2xl relative overflow-hidden">
-          <Sparkles className="absolute left-4 top-4 opacity-20" size={64} />
-          <div>
-            <p className="text-sm font-black uppercase tracking-widest mb-1 opacity-80">Parent Message</p>
-            <h3 className="text-2xl font-black">You have a new mission!</h3>
-            <p className="font-bold">{pendingAssignment.title || "Complete your assigned mission to earn a badge."}</p>
-          </div>
-          <Link
-            href={missionHref(pendingAssignment.module)}
-            className="bg-white text-[#E96479] px-8 py-4 rounded-3xl font-black text-xl hover:scale-105 transition-transform active:scale-95 shadow-lg block"
-          >
-            Start Mission
-          </Link>
-        </div>
-      )}
 
       <FloatingMascot
         position="bottom-right"
