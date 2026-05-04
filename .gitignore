@@ -47,4 +47,4 @@ _create_chapter2_docx.mjs
 *_diagrams.mjs
 *.drawio
 *.docx
-
+*.drawio.bkp

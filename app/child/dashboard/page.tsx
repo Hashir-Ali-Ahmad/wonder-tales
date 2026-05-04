@@ -35,10 +35,15 @@ export default async function ChildDashboard() {
   const dailyChallenge = getTodaysChallenge(session.user.id);
 
   // Map assignment module token to the correct child-portal route.
-  function missionHref(module: string): string {
-    if (module.startsWith("quiz/")) return `/child/${module}`;
-    if (module === "stories") return "/child/stories/create";
-    return `/child/learn/${module}`;
+  // Appends ?assignment=<id> so the FinishBar can mark the mission complete.
+  function missionHref(module: string, assignmentId: string): string {
+    const base =
+      module.startsWith("quiz/")
+        ? `/child/${module}`
+        : module === "stories"
+          ? "/child/stories/create"
+          : `/child/learn/${module}`;
+    return `${base}?assignment=${assignmentId}`;
   }
 
   return (
@@ -120,7 +125,7 @@ export default async function ChildDashboard() {
             <p className="font-bold">{pendingAssignment.title || "Complete your assigned mission to earn a badge."}</p>
           </div>
           <Link
-            href={missionHref(pendingAssignment.module)}
+            href={missionHref(pendingAssignment.module, String(pendingAssignment._id))}
             className="bg-white text-[#E96479] px-8 py-4 rounded-3xl font-black text-xl hover:scale-105 transition-transform active:scale-95 shadow-lg block"
           >
             Start Mission
@@ -155,77 +160,129 @@ export default async function ChildDashboard() {
           </div>
         </Link>
 
-        <Link href="/child/learn" className="bg-white p-8 rounded-[40px] border-4 border-blue-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute -top-6 -right-6 w-28 h-28 bg-blue-50 rounded-full"></div>
-          <Sparkles size={48} className="text-blue-500 mb-6" />
-          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Learning Area</h2>
-          <p className="text-[#707070] font-bold">Alphabets, Numbers and Fun Games!</p>
-          <div className="mt-8 flex justify-end">
-            <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <Play fill="currentColor" size={20} />
+        {[
+          {
+            href: "/child/learn",
+            gradient: "linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)",
+            solid: "#2563EB",
+            title: "Learning Area",
+            desc: "Alphabets, Numbers & Fun Games!",
+            emoji: "🔤",
+            Icon: Sparkles,
+            pattern: "dots",
+            tilt: "-1",
+          },
+          {
+            href: "/child/quiz",
+            gradient: "linear-gradient(135deg, #34D399 0%, #059669 100%)",
+            solid: "#059669",
+            title: "Mastery Quiz",
+            desc: "Test your knowledge & earn stars!",
+            emoji: "⭐",
+            Icon: Star,
+            pattern: "none",
+            tilt: "1",
+          },
+          {
+            href: "/child/books",
+            gradient: "linear-gradient(135deg, #FDBA74 0%, #EA580C 100%)",
+            solid: "#EA580C",
+            title: "Books",
+            desc: "Read amazing stories & learn!",
+            emoji: "📚",
+            Icon: Library,
+            pattern: "stripes",
+            tilt: "-1",
+          },
+          {
+            href: "/child/cartoons",
+            gradient: "linear-gradient(135deg, #C084FC 0%, #7C3AED 100%)",
+            solid: "#7C3AED",
+            title: "Cartoons",
+            desc: "Watch fun educational videos!",
+            emoji: "🎬",
+            Icon: Film,
+            pattern: "none",
+            tilt: "1",
+          },
+          {
+            href: "/child/poems",
+            gradient: "linear-gradient(135deg, #F9A8D4 0%, #DB2777 100%)",
+            solid: "#DB2777",
+            title: "Poems & Rhymes",
+            desc: "AI creates rhymes just for you!",
+            emoji: "🎵",
+            Icon: Music,
+            pattern: "none",
+            tilt: "-1",
+          },
+          {
+            href: "/child/games",
+            gradient: "linear-gradient(135deg, #818CF8 0%, #4338CA 100%)",
+            solid: "#4338CA",
+            title: "Games",
+            desc: "Play fun arcade games!",
+            emoji: "🕹️",
+            Icon: Gamepad2,
+            pattern: "dots",
+            tilt: "1",
+          },
+        ].map((card) => (
+          <Link
+            key={card.href}
+            href={card.href}
+            className={`group relative rounded-[40px] shadow-xl hover:-translate-y-2 ${card.tilt === "-1" ? "hover:-rotate-1" : "hover:rotate-1"} transition-all cursor-pointer block min-h-[220px]`}
+          >
+            {/* Big raised emoji sticker, half-hanging off the top-right rounded corner */}
+            <div
+              style={{ top: "-20px", right: "-14px", transform: "rotate(18deg)", fontSize: "72px" }}
+              className="absolute z-20 leading-none drop-shadow-[0_8px_10px_rgba(0,0,0,0.4)] group-hover:scale-110 group-hover:rotate-[25deg] transition-transform pointer-events-none select-none"
+            >
+              {card.emoji}
             </div>
-          </div>
-        </Link>
 
-        <Link href="/child/quiz" className="bg-white p-8 rounded-[40px] border-4 border-green-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute -top-6 -right-6 w-28 h-28 bg-green-50 rounded-full"></div>
-          <Star size={48} className="text-green-500 mb-6" />
-          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Mastery Quiz</h2>
-          <p className="text-[#707070] font-bold">Test your knowledge and earn stars!</p>
-          <div className="mt-8 flex justify-end">
-            <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <Play fill="currentColor" size={20} />
-            </div>
-          </div>
-        </Link>
+            {/* Clipped card body carrying the gradient + pattern */}
+            <div
+              style={{ background: card.gradient }}
+              className="relative h-full rounded-[40px] overflow-hidden p-8 text-white"
+            >
+              {card.pattern === "dots" && (
+                <div
+                  className="absolute inset-0 opacity-20 pointer-events-none"
+                  style={{
+                    backgroundImage: "radial-gradient(circle, white 1.5px, transparent 1.5px)",
+                    backgroundSize: "22px 22px",
+                  }}
+                />
+              )}
+              {card.pattern === "stripes" && (
+                <div
+                  className="absolute inset-0 opacity-10 pointer-events-none"
+                  style={{
+                    backgroundImage: "repeating-linear-gradient(45deg, white 0 2px, transparent 2px 16px)",
+                  }}
+                />
+              )}
 
-        <Link href="/child/books" className="bg-white p-8 rounded-[40px] border-4 border-orange-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute -top-6 -right-6 w-28 h-28 bg-orange-50 rounded-full"></div>
-          <Library size={48} className="text-orange-500 mb-6" />
-          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Books</h2>
-          <p className="text-[#707070] font-bold">Read amazing stories and learn!</p>
-          <div className="mt-8 flex justify-end">
-            <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <Play fill="currentColor" size={20} />
-            </div>
-          </div>
-        </Link>
+              <div className="relative z-10 flex flex-col h-full">
+                <div className="bg-white/25 backdrop-blur-sm rounded-2xl w-fit p-3 mb-5 -rotate-6 group-hover:rotate-6 transition-transform">
+                  <card.Icon size={36} className="text-white" />
+                </div>
+                <h2 className="text-3xl font-black mb-2 drop-shadow-sm">{card.title}</h2>
+                <p className="text-white/90 font-bold">{card.desc}</p>
 
-        <Link href="/child/cartoons" className="bg-white p-8 rounded-[40px] border-4 border-purple-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute -top-6 -right-6 w-28 h-28 bg-purple-50 rounded-full"></div>
-          <Film size={48} className="text-purple-500 mb-6" />
-          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Cartoons</h2>
-          <p className="text-[#707070] font-bold">Watch fun educational videos!</p>
-          <div className="mt-8 flex justify-end">
-            <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <Play fill="currentColor" size={20} />
+                <div className="mt-auto pt-6">
+                  <span
+                    style={{ color: card.solid }}
+                    className="inline-flex items-center gap-2 bg-white px-5 py-2.5 rounded-full font-black text-sm uppercase tracking-wider shadow-lg group-hover:scale-105 transition-transform"
+                  >
+                    Let&apos;s Go <Play fill="currentColor" size={14} />
+                  </span>
+                </div>
+              </div>
             </div>
-          </div>
-        </Link>
-
-        <Link href="/child/poems" className="bg-white p-8 rounded-[40px] border-4 border-pink-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute -top-6 -right-6 w-28 h-28 bg-pink-50 rounded-full"></div>
-          <Music size={48} className="text-pink-500 mb-6" />
-          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Poems & Rhymes</h2>
-          <p className="text-[#707070] font-bold">AI creates rhymes just for you!</p>
-          <div className="mt-8 flex justify-end">
-            <div className="w-12 h-12 bg-pink-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <Play fill="currentColor" size={20} />
-            </div>
-          </div>
-        </Link>
-
-        <Link href="/child/games" className="bg-white p-8 rounded-[40px] border-4 border-indigo-400 shadow-xl card-tilt sparkle-click cursor-pointer group relative overflow-hidden block">
-          <div className="absolute -top-6 -right-6 w-28 h-28 bg-indigo-50 rounded-full"></div>
-          <Gamepad2 size={48} className="text-indigo-500 mb-6" />
-          <h2 className="text-3xl font-black text-[#4D455D] mb-2">Games</h2>
-          <p className="text-[#707070] font-bold">Play fun arcade games!</p>
-          <div className="mt-8 flex justify-end">
-            <div className="w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <Play fill="currentColor" size={20} />
-            </div>
-          </div>
-        </Link>
+          </Link>
+        ))}
       </div>
 
       <FloatingMascot

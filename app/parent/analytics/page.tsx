@@ -11,7 +11,7 @@ import type { LearningHistoryEntry } from "@/types/models";
 
 export default async function AnalyticsPage() {
   const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "parent") {
+  if (!session || session.user.role === "child") {
     redirect("/auth/signin");
   }
 

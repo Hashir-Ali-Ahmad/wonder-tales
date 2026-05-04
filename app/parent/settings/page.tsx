@@ -5,7 +5,7 @@ import { Settings, User, Mail, Shield } from "lucide-react";
 
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "parent") {
+  if (!session || session.user.role === "child") {
     redirect("/auth/signin");
   }
 

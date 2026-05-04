@@ -22,7 +22,7 @@ export default async function StoryHistoryPage({
   searchParams: Promise<{ child?: string }>;
 }) {
   const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "parent") {
+  if (!session || session.user.role === "child") {
     redirect("/auth/signin");
   }
 

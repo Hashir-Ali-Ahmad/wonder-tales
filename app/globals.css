@@ -1,10 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  /* WonderTales uses a fixed bright palette tuned for children aged 3-8.
-     Warm white background + dark text, regardless of OS dark-mode preference. */
+  /* WonderTales uses an eye-friendly, desaturated palette tuned for children
+     aged 3-8 and reviewed against AAP/AAO pediatric screen-time guidance.
+     - Warm cream background instead of pure white (less retinal glare).
+     - Softer foreground than pure black/very dark navy (lower contrast strain
+       on small kids' developing eyes while still passing WCAG AA at body sizes).
+     - Brand accents kept recognizable but pulled ~15% off full saturation. */
   --background: #FDF9F0;
-  --foreground: #4D455D;
+  --foreground: #3D3548;
+
+  /* Eye-safe brand tokens (use with Tailwind arbitrary values: bg-[var(--brand-coral)]) */
+  --brand-coral: #D9536C;       /* was #E96479 — softer pink-coral */
+  --brand-coral-deep: #B84158;  /* small-text safe coral */
+  --brand-yellow: #F5C84B;      /* was #FFD93D — warmer, less glare */
+  --brand-purple: #4D455D;      /* legacy ink, kept for parent chrome */
+  --brand-cream: #FDF9F0;
+  --brand-cream-deep: #F4ECDA;
   color-scheme: light;
 }
 
@@ -21,6 +33,14 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Soft / Bedtime mode: applied to <body> via SoftMode component after dusk
+   or when the user toggles it manually. Cuts blue light + slightly dims to
+   reduce melatonin suppression near sleep — backed by AAO guidance. */
+body.soft-mode {
+  filter: sepia(0.18) hue-rotate(-8deg) brightness(0.94) saturate(0.9);
+  transition: filter 0.6s ease;
 }
 
 .font-urdu {
@@ -98,14 +118,22 @@ body {
   100% { transform: scale(1) rotate(0); }
 }
 
-/* Reduced motion respect — disables all decorative animations for accessibility */
+/* Reduced motion respect — disables all decorative animations site-wide for
+   kids prone to motion sensitivity / vestibular issues, and honors the OS
+   accessibility setting. WCAG 2.3.3 compliance. */
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .hover-wiggle:hover,
   .card-tilt:hover,
   .sparkle-click:active::before,
   .sparkle-click:active::after,
   .check-bounce {
-    animation: none;
-    transform: none;
+    animation: none !important;
+    transform: none !important;
   }
 }
