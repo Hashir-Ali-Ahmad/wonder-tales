@@ -30,6 +30,7 @@ export default async function ScreenTimePage() {
       blinkReminderEnabled: c.screenSafety?.blinkReminderEnabled ?? true,
       calmMode: c.screenSafety?.calmMode ?? false,
       colorBlindMode: c.screenSafety?.colorBlindMode ?? false,
+      distanceWarningEnabled: c.screenSafety?.distanceWarningEnabled ?? false,
     },
   }));
 

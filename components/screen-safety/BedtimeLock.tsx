@@ -39,7 +39,7 @@ export default function BedtimeLock() {
       setLocked(isInsideWindow(cfg.bedtimeStart, cfg.bedtimeEnd, new Date()));
     }
     check();
-    const id = setInterval(check, 30_000);
+    const id = setInterval(check, 10_000);
     return () => clearInterval(id);
   }, [cfg.bedtimeStart, cfg.bedtimeEnd]);
 

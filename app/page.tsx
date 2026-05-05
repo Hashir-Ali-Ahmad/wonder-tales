@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Star, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Star, Sparkles, Heart } from "lucide-react";
 import { WonderOwl } from "@/components/Mascot";
 import AmbientBackground from "@/components/AmbientBackground";
 
@@ -60,7 +60,15 @@ export default function Home() {
         </div>
       </div>
       
-      <footer className="mt-20 text-[#A0A0A0] font-bold text-sm tracking-widest uppercase">
+      <Link
+        href="/safety"
+        className="mt-16 inline-flex items-center gap-2 bg-white border-2 border-[#F5C84B] hover:border-[#D9536C] text-[#3D3548] px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-widest shadow-sm hover:shadow-md transition-all relative z-10"
+      >
+        <Heart size={14} className="text-[#D9536C]" />
+        Designed for Eye Health — see how
+      </Link>
+
+      <footer className="mt-12 text-[#A0A0A0] font-bold text-sm tracking-widest uppercase">
         Built with magic for little explorers
       </footer>
     </div>

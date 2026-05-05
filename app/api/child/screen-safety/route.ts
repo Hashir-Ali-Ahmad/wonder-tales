@@ -13,6 +13,7 @@ const DEFAULTS = {
   blinkReminderEnabled: true,
   calmMode: false,
   colorBlindMode: false,
+  distanceWarningEnabled: false,
 };
 
 /**
@@ -97,7 +98,7 @@ export async function PATCH(req: Request) {
   }
 
   const update: Record<string, unknown> = {};
-  if (typeof body.maxSessionMinutes === "number" && body.maxSessionMinutes >= 5 && body.maxSessionMinutes <= 240) {
+  if (typeof body.maxSessionMinutes === "number" && body.maxSessionMinutes >= 1 && body.maxSessionMinutes <= 240) {
     update["screenSafety.maxSessionMinutes"] = body.maxSessionMinutes;
   }
   if (typeof body.cooldownMinutes === "number" && body.cooldownMinutes >= 1 && body.cooldownMinutes <= 60) {
@@ -120,6 +121,9 @@ export async function PATCH(req: Request) {
   }
   if (typeof body.colorBlindMode === "boolean") {
     update["screenSafety.colorBlindMode"] = body.colorBlindMode;
+  }
+  if (typeof body.distanceWarningEnabled === "boolean") {
+    update["screenSafety.distanceWarningEnabled"] = body.distanceWarningEnabled;
   }
 
   await dbConnect();

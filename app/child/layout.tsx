@@ -7,6 +7,7 @@ import SessionLimiter from "@/components/screen-safety/SessionLimiter";
 import BedtimeLock from "@/components/screen-safety/BedtimeLock";
 import PreferencesApplier from "@/components/screen-safety/PreferencesApplier";
 import CalmModeToggle from "@/components/screen-safety/CalmModeToggle";
+import DistanceWarning from "@/components/screen-safety/DistanceWarning";
 
 export default function ChildLayout({
   children,
@@ -27,6 +28,7 @@ export default function ChildLayout({
           (z-300) covers everything; SessionLimiter (z-200) covers content
           but not bedtime; EyeBreakReminder (z-100) is a transient modal. */}
       <EyeBreakReminder />
+      <DistanceWarning />
       <SessionLimiter />
       <BedtimeLock />
     </PageTransition>

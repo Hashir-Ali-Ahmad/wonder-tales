@@ -125,6 +125,15 @@ export default function ParentOnboarding() {
                 <p className="text-[#707070] font-medium">
                   Let&apos;s set up your first child&apos;s account. Takes 30 seconds.
                 </p>
+                <a
+                  href="/safety"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 mt-4 bg-[#FDF9F0] border-2 border-[#F5C84B] hover:border-[#D9536C] text-[#3D3548] px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest transition-colors"
+                >
+                  <span className="text-[#D9536C]">♥</span>
+                  15 eye-health features included
+                </a>
               </div>
 
               <form onSubmit={submitChild} className="space-y-5">

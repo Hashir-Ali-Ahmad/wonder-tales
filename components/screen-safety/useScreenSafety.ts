@@ -11,6 +11,7 @@ export interface ScreenSafety {
   blinkReminderEnabled: boolean;
   calmMode: boolean;
   colorBlindMode: boolean;
+  distanceWarningEnabled: boolean;
 }
 
 const DEFAULTS: ScreenSafety = {
@@ -22,6 +23,7 @@ const DEFAULTS: ScreenSafety = {
   blinkReminderEnabled: true,
   calmMode: false,
   colorBlindMode: false,
+  distanceWarningEnabled: false,
 };
 
 const LS_KEY = "wt-screen-safety";
@@ -45,6 +47,26 @@ function broadcast() {
   listeners.forEach((l) => l(current));
 }
 
+async function refreshFromServer() {
+  if (typeof window === "undefined") return;
+  try {
+    const r = await fetch("/api/child/screen-safety", {
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (r.ok) {
+      const data = await r.json();
+      const merged = { ...DEFAULTS, ...data };
+      // Skip the broadcast if nothing actually changed.
+      if (JSON.stringify(merged) !== JSON.stringify(current)) {
+        current = merged;
+        persistLocal();
+        broadcast();
+      }
+    }
+  } catch {}
+}
+
 async function ensureLoaded() {
   if (loaded || typeof window === "undefined") return;
   if (loadPromise) return loadPromise;
@@ -59,18 +81,8 @@ async function ensureLoaded() {
       }
     } catch {}
 
-    // 2. Then refresh from the server. This wins because the parent may
-    //    have changed something since the last visit.
-    try {
-      const r = await fetch("/api/child/screen-safety", { credentials: "include" });
-      if (r.ok) {
-        const data = await r.json();
-        current = { ...DEFAULTS, ...data };
-        persistLocal();
-        broadcast();
-      }
-    } catch {}
-
+    // 2. Then refresh from the server.
+    await refreshFromServer();
     loaded = true;
   })();
   return loadPromise;
@@ -98,8 +110,23 @@ export function useScreenSafety(): ScreenSafety {
     ensureLoaded();
     const l: Listener = () => force((n) => n + 1);
     listeners.add(l);
+
+    // Re-poll the server every 30s so changes the parent makes in
+    // another tab / window are picked up without a manual refresh.
+    const pollId = setInterval(refreshFromServer, 30_000);
+
+    // Also refresh whenever the tab regains focus.
+    const onVis = () => {
+      if (document.visibilityState === "visible") refreshFromServer();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", refreshFromServer);
+
     return () => {
       listeners.delete(l);
+      clearInterval(pollId);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", refreshFromServer);
     };
   }, []);
 

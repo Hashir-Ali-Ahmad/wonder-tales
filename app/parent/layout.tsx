@@ -55,18 +55,21 @@ export default async function ParentLayout({ children }: { children: ReactNode }
           </Link>
           <Link
             href="/parent/settings/screen-time"
-            className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all border-t border-white/10 mt-4 pt-4"
-          >
-            <Heart size={18} className="text-[#FFD93D]" />
-            Screen Time
-          </Link>
-          <Link
-            href="/parent/settings"
             className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
           >
-            <Settings size={18} className="text-white/60" />
-            Settings
+            <Heart size={18} className="text-[#D9536C]" fill="#D9536C" />
+            Screen Time
           </Link>
+
+          <div className="border-t border-white/10 mt-4 pt-4">
+            <Link
+              href="/parent/settings"
+              className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
+            >
+              <Settings size={18} className="text-white/60" />
+              Settings
+            </Link>
+          </div>
         </nav>
 
         <div className="p-4 border-t border-white/10">

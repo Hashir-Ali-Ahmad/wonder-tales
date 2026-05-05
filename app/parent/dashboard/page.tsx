@@ -7,6 +7,7 @@ import Story from "@/models/Story";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import LiveActivityFeed from "@/components/LiveActivityFeed";
+import HealthyHabitsWidget from "@/components/HealthyHabitsWidget";
 import type { LearningHistoryEntry } from "@/types/models";
 
 export default async function ParentDashboard() {
@@ -143,6 +144,15 @@ export default async function ParentDashboard() {
             </div>
           </div>
         )}
+
+        {/* Healthy Habits — screen-time bar chart per child */}
+        <HealthyHabitsWidget
+          children={children.map((c: any) => ({
+            _id: String(c._id),
+            name: c.name,
+            avatar: c.avatar || "👶",
+          }))}
+        />
 
         {/* Live Activity (Socket.IO) */}
         <LiveActivityFeed parentId={session?.user?.id!} />

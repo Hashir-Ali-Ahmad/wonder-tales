@@ -37,6 +37,9 @@ export default function EyeBreakReminder() {
         setShow(true);
         setSecondsLeft(COUNTDOWN_SEC);
         localStorage.setItem(KEY, String(now));
+        // Bump the running daily counter — uploaded by SessionLimiter.
+        const cnt = parseInt(localStorage.getItem("wt-eyebreak-count") || "0", 10);
+        localStorage.setItem("wt-eyebreak-count", String(cnt + 1));
       }
     }
 

@@ -66,6 +66,10 @@ const ChildSchema = new Schema(
       // Sensory / inclusivity
       calmMode: { type: Boolean, default: false },
       colorBlindMode: { type: Boolean, default: false },
+      // Posture / distance reminder — opt-in by parent. Periodic nudges
+      // tell the kid to sit a bit further from the screen. We deliberately
+      // do not use the camera by default; it is a time-based reminder.
+      distanceWarningEnabled: { type: Boolean, default: false },
     },
   },
   { timestamps: true }

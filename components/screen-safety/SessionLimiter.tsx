@@ -18,9 +18,35 @@ import { useScreenSafety } from "./useScreenSafety";
 const ACTIVE_KEY = "wt-session-active-min";
 const ACTIVE_DATE_KEY = "wt-session-date";
 const COOLDOWN_KEY = "wt-session-cooldown-until";
+const BREAKS_KEY = "wt-session-breaks";
+const LAST_SYNC_KEY = "wt-session-last-sync";
 
 function todayStr() {
   return new Date().toISOString().slice(0, 10);
+}
+
+/** Fire-and-forget upload of today's stats. Server upserts max values. */
+async function syncToServer() {
+  try {
+    const activeMinutes = parseFloat(localStorage.getItem(ACTIVE_KEY) || "0");
+    const breaksTaken = parseInt(localStorage.getItem(BREAKS_KEY) || "0", 10);
+    const eyeBreaksTaken = parseInt(
+      localStorage.getItem("wt-eyebreak-count") || "0",
+      10
+    );
+    await fetch("/api/child/session-log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        activeMinutes: Math.round(activeMinutes),
+        breaksTaken,
+        eyeBreaksTaken,
+        sessionsCount: 1,
+      }),
+    });
+    localStorage.setItem(LAST_SYNC_KEY, String(Date.now()));
+  } catch {}
 }
 
 export default function SessionLimiter() {
@@ -34,6 +60,8 @@ export default function SessionLimiter() {
     if (stored !== todayStr()) {
       localStorage.setItem(ACTIVE_DATE_KEY, todayStr());
       localStorage.setItem(ACTIVE_KEY, "0");
+      localStorage.setItem(BREAKS_KEY, "0");
+      localStorage.setItem("wt-eyebreak-count", "0");
     }
   }, []);
 
@@ -54,22 +82,42 @@ export default function SessionLimiter() {
 
     function tickActive() {
       if (document.visibilityState !== "visible") return;
+      // While the lock screen is showing, do NOT accumulate active time.
+      // Otherwise tickActive keeps incrementing ACTIVE_KEY and re-fires the
+      // cap, extending the cooldown indefinitely.
+      const cooldownUntil = parseInt(
+        localStorage.getItem(COOLDOWN_KEY) || "0",
+        10
+      );
+      if (cooldownUntil && Date.now() < cooldownUntil) return;
+
       const cur = parseFloat(localStorage.getItem(ACTIVE_KEY) || "0");
       const next = cur + 0.5; // 30s = 0.5 min
       localStorage.setItem(ACTIVE_KEY, String(next));
       if (next >= cfg.maxSessionMinutes) {
+        // Cap reached → record one break taken before locking.
+        const breaks = parseInt(localStorage.getItem(BREAKS_KEY) || "0", 10);
+        localStorage.setItem(BREAKS_KEY, String(breaks + 1));
         const until = Date.now() + cfg.cooldownMinutes * 60_000;
         localStorage.setItem(COOLDOWN_KEY, String(until));
+        syncToServer();
         check();
       }
     }
 
     check();
     const tickId = setInterval(tickActive, 30_000);
-    const checkId = setInterval(check, 5_000);
+    // Cool-down countdown should update every second so the timer ticks
+    // smoothly (00:42 → 00:41 → 00:40 …) instead of jumping by 5 seconds.
+    const checkId = setInterval(check, 1_000);
+    // Periodic upload to the server every 2 minutes so the parent
+    // dashboard stays accurate even if the kid never hits the cap.
+    const syncId = setInterval(syncToServer, 120_000);
+    syncToServer(); // initial upload on mount
     return () => {
       clearInterval(tickId);
       clearInterval(checkId);
+      clearInterval(syncId);
     };
   }, [cfg.maxSessionMinutes, cfg.cooldownMinutes]);
 
@@ -86,8 +134,9 @@ export default function SessionLimiter() {
           Time for a break!
         </h1>
         <p className="text-[#3D3548]/80 font-bold mb-6">
-          You&apos;ve been playing for {cfg.maxSessionMinutes} minutes. Let your
-          eyes and body rest. Stretch, drink some water, and play outside!
+          You&apos;ve been playing for {cfg.maxSessionMinutes}{" "}
+          {cfg.maxSessionMinutes === 1 ? "minute" : "minutes"}. Let your eyes
+          and body rest. Stretch, drink some water, and play outside!
         </p>
         <div className="bg-[#F4ECDA] rounded-2xl py-4 px-6 inline-flex items-center gap-3 mb-6">
           <Coffee size={22} className="text-[#D9536C]" />

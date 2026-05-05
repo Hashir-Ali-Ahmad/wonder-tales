@@ -16,6 +16,7 @@ interface ChildConfig {
     blinkReminderEnabled: boolean;
     calmMode: boolean;
     colorBlindMode: boolean;
+    distanceWarningEnabled: boolean;
   };
 }
 
@@ -61,23 +62,23 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
         <Field label={`Max session: ${cfg.maxSessionMinutes} min`}>
           <input
             type="range"
-            min={10}
+            min={1}
             max={120}
-            step={5}
+            step={1}
             value={cfg.maxSessionMinutes}
             onChange={(e) => update("maxSessionMinutes", parseInt(e.target.value, 10))}
             className="w-full accent-[#D9536C]"
           />
           <p className="text-xs text-[#A0A0A0] mt-1">
-            AAP: ≤60 min for ages 3-5, ≤120 min for 6-8.
+            AAP: ≤60 min for ages 3-5, ≤120 min for 6-8. (1 min available for testing.)
           </p>
         </Field>
         <Field label={`Cool-down: ${cfg.cooldownMinutes} min`}>
           <input
             type="range"
-            min={5}
+            min={1}
             max={60}
-            step={5}
+            step={1}
             value={cfg.cooldownMinutes}
             onChange={(e) => update("cooldownMinutes", parseInt(e.target.value, 10))}
             className="w-full accent-[#D9536C]"
@@ -130,6 +131,11 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
           checked={cfg.colorBlindMode}
           onChange={(v) => update("colorBlindMode", v)}
         />
+        <Toggle
+          label="Sit-back / distance reminder"
+          checked={cfg.distanceWarningEnabled}
+          onChange={(v) => update("distanceWarningEnabled", v)}
+        />
       </div>
 
       <div className="flex justify-end pt-3">
@@ -167,20 +173,51 @@ function Toggle({
   return (
     <label className="flex items-center justify-between gap-4 cursor-pointer">
       <span className="font-bold text-[#2D4356] text-sm">{label}</span>
-      <button
-        type="button"
+      <span
+        role="switch"
+        tabIndex={0}
+        aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative w-12 h-6 rounded-full transition-colors ${
-          checked ? "bg-[#D9536C]" : "bg-[#E5E5E5]"
-        }`}
-        aria-pressed={checked}
+        onKeyDown={(e) => {
+          if (e.key === " " || e.key === "Enter") {
+            e.preventDefault();
+            onChange(!checked);
+          }
+        }}
+        style={{
+          position: "relative",
+          display: "inline-block",
+          width: "48px",
+          height: "24px",
+          minWidth: "48px",
+          borderRadius: "9999px",
+          background: checked ? "#D9536C" : "#E5E5E5",
+          transition: "background 0.2s",
+          flexShrink: 0,
+          padding: 0,
+          margin: 0,
+          border: 0,
+          boxSizing: "border-box",
+          cursor: "pointer",
+          outline: "none",
+        }}
       >
         <span
-          className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-            checked ? "translate-x-6" : "translate-x-0.5"
-          }`}
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            top: "2px",
+            left: checked ? "26px" : "2px",
+            width: "20px",
+            height: "20px",
+            background: "#FFFFFF",
+            borderRadius: "9999px",
+            boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
+            transition: "left 0.2s",
+            display: "block",
+          }}
         />
-      </button>
+      </span>
     </label>
   );
 }
