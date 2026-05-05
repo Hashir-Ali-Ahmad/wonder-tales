@@ -8,6 +8,7 @@ import { getCachedStory, cacheStory } from "@/lib/offline-storage";
 import ThemedBackground from "@/components/ThemedBackground";
 import StoryCover from "@/components/StoryCover";
 import MascotLoader from "@/components/MascotLoader";
+import BlinkReminder from "@/components/screen-safety/BlinkReminder";
 import gsap from "gsap";
 
 export default function StorybookPage({ params }: { params: Promise<{ id: string }> }) {
@@ -72,6 +73,7 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6 lg:p-12 relative overflow-hidden">
+      <BlinkReminder />
       <ThemedBackground theme={story.theme} />
       {/* Header */}
       <header className="max-w-5xl mx-auto flex items-center justify-between mb-8 relative z-10">

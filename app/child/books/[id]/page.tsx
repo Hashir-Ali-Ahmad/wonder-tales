@@ -7,6 +7,7 @@ import { speak } from "@/lib/speech-utils";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
 import MascotLoader from "@/components/MascotLoader";
+import BlinkReminder from "@/components/screen-safety/BlinkReminder";
 import { playPageTurn, playFanfare } from "@/lib/sounds";
 
 interface BookPage {
@@ -145,6 +146,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
+      <BlinkReminder />
       <header className="max-w-4xl mx-auto flex items-center justify-between mb-6">
         <Link
           href="/child/books"

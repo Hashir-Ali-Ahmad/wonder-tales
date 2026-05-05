@@ -54,6 +54,16 @@ const ChildSchema = new Schema(
         completedAt: { type: Date, default: Date.now },
       },
     ],
+    // Pediatric eye-health & screen-time controls — set by the parent.
+    // Defaults align with AAP guidance (≤1h for ages 3-5, ≤2h for 6-8).
+    screenSafety: {
+      maxSessionMinutes: { type: Number, default: 45 },
+      cooldownMinutes: { type: Number, default: 15 },
+      bedtimeStart: { type: String, default: "20:00" },
+      bedtimeEnd: { type: String, default: "07:00" },
+      eyeBreakEnabled: { type: Boolean, default: true },
+      blinkReminderEnabled: { type: Boolean, default: true },
+    },
   },
   { timestamps: true }
 );
