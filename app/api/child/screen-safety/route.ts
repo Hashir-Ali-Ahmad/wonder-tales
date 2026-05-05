@@ -11,6 +11,8 @@ const DEFAULTS = {
   bedtimeEnd: "07:00",
   eyeBreakEnabled: true,
   blinkReminderEnabled: true,
+  calmMode: false,
+  colorBlindMode: false,
 };
 
 /**
@@ -53,17 +55,43 @@ export async function GET(req: Request) {
 }
 
 /**
- * PATCH /api/child/screen-safety  (parent only)
- * Updates the screen-safety config for one of the parent's children.
- * Body: { childId, maxSessionMinutes?, cooldownMinutes?, bedtimeStart?, bedtimeEnd?, eyeBreakEnabled?, blinkReminderEnabled? }
+ * PATCH /api/child/screen-safety
+ * - Parents update any of their own children's settings (childId required).
+ * - Children can toggle their personal sensory prefs (calmMode,
+ *   colorBlindMode) on their own profile — handy for the floating
+ *   Calm-Mode button in the child header.
  */
 export async function PATCH(req: Request) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role === "child") {
+  if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const body = await req.json().catch(() => null);
+  // Children can toggle their own sensory prefs without specifying childId.
+  if (session.user.role === "child") {
+    const update: Record<string, unknown> = {};
+    if (typeof body?.calmMode === "boolean") {
+      update["screenSafety.calmMode"] = body.calmMode;
+    }
+    if (typeof body?.colorBlindMode === "boolean") {
+      update["screenSafety.colorBlindMode"] = body.colorBlindMode;
+    }
+    if (Object.keys(update).length === 0) {
+      return NextResponse.json({ error: "No allowed fields" }, { status: 400 });
+    }
+    await dbConnect();
+    const updated = await Child.findByIdAndUpdate(
+      session.user.id,
+      { $set: update },
+      { new: true }
+    );
+    if (!updated) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    return NextResponse.json({ success: true, screenSafety: updated.screenSafety });
+  }
+
   if (!body?.childId) {
     return NextResponse.json({ error: "childId required" }, { status: 400 });
   }
@@ -86,6 +114,12 @@ export async function PATCH(req: Request) {
   }
   if (typeof body.blinkReminderEnabled === "boolean") {
     update["screenSafety.blinkReminderEnabled"] = body.blinkReminderEnabled;
+  }
+  if (typeof body.calmMode === "boolean") {
+    update["screenSafety.calmMode"] = body.calmMode;
+  }
+  if (typeof body.colorBlindMode === "boolean") {
+    update["screenSafety.colorBlindMode"] = body.colorBlindMode;
   }
 
   await dbConnect();

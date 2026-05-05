@@ -14,6 +14,8 @@ interface ChildConfig {
     bedtimeEnd: string;
     eyeBreakEnabled: boolean;
     blinkReminderEnabled: boolean;
+    calmMode: boolean;
+    colorBlindMode: boolean;
   };
 }
 
@@ -117,6 +119,16 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
           label="Blink reminder during reading"
           checked={cfg.blinkReminderEnabled}
           onChange={(v) => update("blinkReminderEnabled", v)}
+        />
+        <Toggle
+          label="Calm Mode (no animations / confetti)"
+          checked={cfg.calmMode}
+          onChange={(v) => update("calmMode", v)}
+        />
+        <Toggle
+          label="Color-blind-friendly palette &amp; labels"
+          checked={cfg.colorBlindMode}
+          onChange={(v) => update("colorBlindMode", v)}
         />
       </div>
 

@@ -95,11 +95,14 @@ export default function QuizRunner({
       if (!res.ok) throw new Error(body.error || "Submission failed");
       setResult(body);
 
-      // Celebrate based on score
-      if (body.correct === body.total) {
-        playFanfare();
-      } else if (body.accuracy >= 60) {
-        playChime();
+      // Celebrate based on score — suppressed when calm mode is on.
+      const calm = document.body.classList.contains("calm-mode");
+      if (!calm) {
+        if (body.correct === body.total) {
+          playFanfare();
+        } else if (body.accuracy >= 60) {
+          playChime();
+        }
       }
 
       if (session?.user) {
@@ -138,10 +141,11 @@ export default function QuizRunner({
   // Results screen
   if (result) {
     const allCorrect = result.correct === result.total;
+    const calm = typeof document !== "undefined" && document.body.classList.contains("calm-mode");
     return (
       <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6">
-        <ConfettiBurst trigger={allCorrect} />
-        <RibbonUnfurl trigger={allCorrect} text="PERFECT!" />
+        <ConfettiBurst trigger={allCorrect && !calm} />
+        <RibbonUnfurl trigger={allCorrect && !calm} text="PERFECT!" />
         <div className="max-w-lg bg-white p-12 rounded-[50px] border-8 border-green-400 shadow-2xl text-center">
           <div className="text-8xl mb-6 animate-bounce">
             {allCorrect ? "🏆" : result.accuracy >= 60 ? "⭐" : "💪"}
@@ -248,7 +252,21 @@ export default function QuizRunner({
                     : "bg-[#F8F9FA] text-[#4D455D] border-transparent hover:border-green-200 hover:bg-green-50"
                 }`}
               >
-                <span>{opt}</span>
+                <span className="flex items-center gap-3">
+                  {/* Shape badge for color-blind users — appears only when
+                      `body.color-blind` class is set; otherwise hidden via CSS. */}
+                  <span
+                    aria-hidden="true"
+                    className="cb-shape items-center justify-center w-8 h-8 rounded-lg font-black text-base"
+                    style={{
+                      background: isSelected ? "#FFFFFF" : "#E5E5E5",
+                      color: isSelected ? "#0F5D2A" : "#3D3548",
+                    }}
+                  >
+                    {String.fromCharCode(65 + idx)}
+                  </span>
+                  {opt}
+                </span>
                 {isSelected && <Check size={28} />}
               </button>
             );

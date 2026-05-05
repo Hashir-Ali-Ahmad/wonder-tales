@@ -28,6 +28,8 @@ export default async function ScreenTimePage() {
       bedtimeEnd: c.screenSafety?.bedtimeEnd ?? "07:00",
       eyeBreakEnabled: c.screenSafety?.eyeBreakEnabled ?? true,
       blinkReminderEnabled: c.screenSafety?.blinkReminderEnabled ?? true,
+      calmMode: c.screenSafety?.calmMode ?? false,
+      colorBlindMode: c.screenSafety?.colorBlindMode ?? false,
     },
   }));
 

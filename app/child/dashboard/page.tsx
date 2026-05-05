@@ -48,7 +48,9 @@ export default async function ChildDashboard() {
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-8 relative overflow-hidden">
-      <AmbientBackground variant="stars" density="medium" />
+      <div className="calm-hide" aria-hidden="true">
+        <AmbientBackground variant="stars" density="medium" />
+      </div>
       {/* Child Header */}
       <header className="flex justify-between items-center mb-12">
         <div className="flex items-center gap-4">
@@ -235,6 +237,7 @@ export default async function ChildDashboard() {
           >
             {/* Big raised emoji sticker, half-hanging off the top-right rounded corner */}
             <div
+              data-calm-hide
               style={{ top: "-20px", right: "-14px", transform: "rotate(18deg)", fontSize: "72px" }}
               className="absolute z-20 leading-none drop-shadow-[0_8px_10px_rgba(0,0,0,0.4)] group-hover:scale-110 group-hover:rotate-[25deg] transition-transform pointer-events-none select-none"
             >
@@ -285,11 +288,13 @@ export default async function ChildDashboard() {
         ))}
       </div>
 
-      <FloatingMascot
-        position="bottom-right"
-        size={100}
-        message={`Hi ${session.user?.name}! Ready for an adventure?`}
-      />
+      <div className="calm-hide" aria-hidden="true">
+        <FloatingMascot
+          position="bottom-right"
+          size={100}
+          message={`Hi ${session.user?.name}! Ready for an adventure?`}
+        />
+      </div>
     </div>
   );
 }

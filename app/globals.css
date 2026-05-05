@@ -118,6 +118,51 @@ body.soft-mode {
   100% { transform: scale(1) rotate(0); }
 }
 
+/* === Calm / low-stimulation mode ===
+   Activated by toggling `.calm-mode` on <body>. Strips animations,
+   tilt/sparkle effects, ambient backgrounds, decorative emoji stickers,
+   and hover wiggles — for kids with sensory sensitivities, autism
+   spectrum needs, or simply parents wanting a quieter experience. */
+body.calm-mode .card-tilt:hover,
+body.calm-mode .hover-wiggle:hover {
+  transform: none !important;
+  animation: none !important;
+}
+body.calm-mode .sparkle-click::before,
+body.calm-mode .sparkle-click::after {
+  display: none !important;
+}
+body.calm-mode .calm-hide,
+body.calm-mode [data-calm-hide] {
+  display: none !important;
+}
+body.calm-mode .calm-mute {
+  animation: none !important;
+  transition: none !important;
+}
+/* Tones down all dashboard card hover lifts site-wide. */
+body.calm-mode a:hover,
+body.calm-mode button:hover {
+  transform: none !important;
+}
+
+/* === Color-blind-friendly palette (deuteranopia-tuned) ===
+   Activated by `.color-blind` on <body>. Swaps the brand red/coral and
+   yellow/green tokens for hues distinguishable under red-green color
+   vision deficiency (the most common type, ~8% of boys). Also reveals
+   `.cb-shape` badges that pages render alongside color cues. */
+body.color-blind {
+  --brand-coral: #1F77B4;       /* coral → blue */
+  --brand-coral-deep: #154A78;
+  --brand-yellow: #FF9F40;      /* yellow → orange */
+}
+body.color-blind .cb-shape {
+  display: inline-flex !important;
+}
+.cb-shape {
+  display: none;
+}
+
 /* Reduced motion respect — disables all decorative animations site-wide for
    kids prone to motion sensitivity / vestibular issues, and honors the OS
    accessibility setting. WCAG 2.3.3 compliance. */

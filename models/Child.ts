@@ -63,6 +63,9 @@ const ChildSchema = new Schema(
       bedtimeEnd: { type: String, default: "07:00" },
       eyeBreakEnabled: { type: Boolean, default: true },
       blinkReminderEnabled: { type: Boolean, default: true },
+      // Sensory / inclusivity
+      calmMode: { type: Boolean, default: false },
+      colorBlindMode: { type: Boolean, default: false },
     },
   },
   { timestamps: true }

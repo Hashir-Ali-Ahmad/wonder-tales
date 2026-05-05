@@ -5,6 +5,8 @@ import SoftMode from "@/components/SoftMode";
 import EyeBreakReminder from "@/components/screen-safety/EyeBreakReminder";
 import SessionLimiter from "@/components/screen-safety/SessionLimiter";
 import BedtimeLock from "@/components/screen-safety/BedtimeLock";
+import PreferencesApplier from "@/components/screen-safety/PreferencesApplier";
+import CalmModeToggle from "@/components/screen-safety/CalmModeToggle";
 
 export default function ChildLayout({
   children,
@@ -13,11 +15,13 @@ export default function ChildLayout({
 }) {
   return (
     <PageTransition>
+      <PreferencesApplier />
       {children}
       <Suspense fallback={null}>
         <FinishBar />
       </Suspense>
       <SoftMode />
+      <CalmModeToggle />
       {/* Eye-health & screen-time guardrails — read child-specific config
           from /api/child/screen-safety on mount. Order matters: BedtimeLock
           (z-300) covers everything; SessionLimiter (z-200) covers content
