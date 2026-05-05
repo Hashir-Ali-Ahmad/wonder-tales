@@ -9,6 +9,9 @@ import ThemedBackground from "@/components/ThemedBackground";
 import StoryCover from "@/components/StoryCover";
 import MascotLoader from "@/components/MascotLoader";
 import BlinkReminder from "@/components/screen-safety/BlinkReminder";
+import ReadingControls from "@/components/reading/ReadingControls";
+import ListenOnlyOverlay from "@/components/reading/ListenOnlyOverlay";
+import { useReadingSettings, readingStyle } from "@/components/reading/useReadingSettings";
 import gsap from "gsap";
 
 export default function StorybookPage({ params }: { params: Promise<{ id: string }> }) {
@@ -17,6 +20,8 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
   const [loading, setLoading] = useState(true);
   const [isReading, setIsReading] = useState(false);
   const [fromCache, setFromCache] = useState(false);
+  const [listenOnly, setListenOnly] = useState(false);
+  const { settings: reading } = useReadingSettings();
 
   useEffect(() => {
     fetchStory();
@@ -60,6 +65,14 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
   const handleStop = () => {
     window.speechSynthesis.cancel();
     setIsReading(false);
+    setListenOnly(false);
+  };
+
+  const handleListenOnly = () => {
+    if (!story) return;
+    setListenOnly(true);
+    setIsReading(true);
+    speak(story.content, null, isUrdu ? "ur-PK" : "en-US");
   };
 
   if (loading) return <MascotLoader size="md" message="Opening the magic book" />;
@@ -128,12 +141,15 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
               className={`lg:w-1/2 p-12 md:p-16 flex flex-col ${isUrdu ? "font-urdu" : ""}`}
               dir={isUrdu ? "rtl" : "ltr"}
             >
-                <div className="prose prose-xl prose-stone max-w-none">
-                    <p className={`text-2xl font-medium text-[#4D455D] leading-[2] first-letter:text-7xl first-letter:font-black first-letter:text-[#E96479] ${
-                      isUrdu
-                        ? "first-letter:float-right first-letter:ml-3"
-                        : "first-letter:float-left first-letter:mr-3"
-                    }`}>
+                <div className="max-w-[60ch]">
+                    <p
+                      style={readingStyle(reading)}
+                      className={`font-medium first-letter:text-7xl first-letter:font-black first-letter:text-[#D9536C] ${
+                        isUrdu
+                          ? "first-letter:float-right first-letter:ml-3 font-urdu"
+                          : "first-letter:float-left first-letter:mr-3"
+                      }`}
+                    >
                         {story.content}
                     </p>
                 </div>
@@ -160,6 +176,9 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
       <footer className="max-w-5xl mx-auto mt-12 text-center pb-12">
          <p className="text-[#A0A0A0] font-bold uppercase tracking-widest">A WonderTales Original Magic Story</p>
       </footer>
+
+      <ReadingControls onListenOnly={handleListenOnly} />
+      <ListenOnlyOverlay active={listenOnly} onStop={handleStop} />
     </div>
   );
 }

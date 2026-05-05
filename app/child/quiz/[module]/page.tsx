@@ -3,7 +3,7 @@
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Check, X, Sparkles, Star, RefreshCcw } from "lucide-react";
+import { ArrowLeft, Check, X, Sparkles, Star, RefreshCcw, Pause, Play } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
 import { ConfettiBurst, RibbonUnfurl } from "@/components/Celebration";
@@ -48,6 +48,7 @@ export default function QuizRunner({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<QuizResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -208,7 +209,14 @@ export default function QuizRunner({
         <div className="text-sm font-black text-[#4D455D] uppercase tracking-widest">
           Question {currentIdx + 1} of {total}
         </div>
-        <div className="w-16"></div>
+        <button
+          onClick={() => setPaused(true)}
+          aria-label="Pause quiz"
+          className="flex items-center gap-2 bg-[#F5C84B] text-[#3D3548] px-4 py-2 rounded-2xl font-black shadow-sm hover:shadow-md transition-all active:scale-95"
+        >
+          <Pause size={18} fill="currentColor" />
+          Pause
+        </button>
       </header>
 
       {/* Progress bar */}
@@ -267,6 +275,32 @@ export default function QuizRunner({
           </p>
         )}
       </div>
+
+      {paused && (
+        <div
+          role="dialog"
+          aria-label="Quiz paused"
+          className="fixed inset-0 z-[100] bg-[#3D3548]/70 backdrop-blur-sm flex items-center justify-center p-6"
+        >
+          <div className="bg-[#FDF9F0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-md w-full p-10 text-center">
+            <div className="text-6xl mb-3">😌</div>
+            <h2 className="text-3xl font-black text-[#3D3548] mb-3">
+              Take your time
+            </h2>
+            <p className="text-[#3D3548]/80 font-bold mb-6">
+              Your quiz is paused. Stretch, blink, or take a sip of water — your
+              progress is saved. There&apos;s no time pressure here.
+            </p>
+            <button
+              onClick={() => setPaused(false)}
+              className="inline-flex items-center gap-2 bg-[#D9536C] hover:bg-[#B84158] text-white px-8 py-4 rounded-full font-black text-lg transition-colors active:scale-95"
+            >
+              <Play size={20} fill="currentColor" />
+              Resume Quiz
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -75,17 +75,54 @@ function playChunk(text: string, lang: string): Promise<void> {
 
 // Track whether a long narration is in progress so `speak()` can cancel it.
 let narrationAbort = false;
+// The audio element currently playing (so we can pause it on stop / restart).
+let currentAudio: HTMLAudioElement | null = null;
+
+/**
+ * Play a single short chunk via the TTS proxy. Returns a promise
+ * that resolves when the audio finishes playing.
+ */
+function playChunkTracked(text: string, lang: string): Promise<void> {
+  return new Promise((resolve) => {
+    const cacheKey = `${lang}-${text}`;
+    let audio = audioCache.get(cacheKey);
+    if (!audio) {
+      audio = new Audio();
+      audio.src = `/api/tts?text=${encodeURIComponent(text)}&lang=${lang}`;
+      audioCache.set(cacheKey, audio);
+    }
+    currentAudio = audio;
+    audio.currentTime = 0;
+    audio.onended = () => {
+      if (currentAudio === audio) currentAudio = null;
+      resolve();
+    };
+    audio.onerror = () => {
+      if (currentAudio === audio) currentAudio = null;
+      resolve();
+    };
+    audio.play().catch(() => resolve());
+  });
+}
 
 /**
  * Play Urdu (or any proxy-based) TTS. Handles long text by chunking.
+ * Cancels any prior narration before starting.
  */
 async function playProxyTTS(text: string, lang = "ur"): Promise<void> {
+  // Stop anything currently playing to avoid overlapping audio streams.
+  if (currentAudio) {
+    try {
+      currentAudio.pause();
+    } catch {}
+    currentAudio = null;
+  }
   narrationAbort = false;
   const chunks = chunkText(text);
 
   for (const chunk of chunks) {
     if (narrationAbort) break;
-    await playChunk(chunk, lang);
+    await playChunkTracked(chunk, lang);
   }
 }
 
@@ -99,6 +136,17 @@ export const speak = async (
 ) => {
   if (typeof window === "undefined") return;
 
+  // Always cancel anything in flight first so a re-tap of "Listen"
+  // never causes overlapping audio streams.
+  narrationAbort = true;
+  if (currentAudio) {
+    try {
+      currentAudio.pause();
+    } catch {}
+    currentAudio = null;
+  }
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+
   // FOR URDU: Use server-side TTS proxy with chunking.
   if (lang === "ur" || lang === "ur-PK") {
     playProxyTTS(text, "ur");
@@ -107,8 +155,6 @@ export const speak = async (
 
   // For other languages, use browser speech synthesis.
   if (!window.speechSynthesis) return;
-
-  window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = lang;
@@ -125,6 +171,12 @@ export const speak = async (
  */
 export const stopSpeaking = () => {
   narrationAbort = true;
+  if (currentAudio) {
+    try {
+      currentAudio.pause();
+    } catch {}
+    currentAudio = null;
+  }
   if (typeof window !== "undefined" && window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }

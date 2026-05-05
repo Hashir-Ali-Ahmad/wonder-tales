@@ -8,6 +8,9 @@ import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
 import MascotLoader from "@/components/MascotLoader";
 import BlinkReminder from "@/components/screen-safety/BlinkReminder";
+import ReadingControls from "@/components/reading/ReadingControls";
+import ListenOnlyOverlay from "@/components/reading/ListenOnlyOverlay";
+import { useReadingSettings, readingStyle } from "@/components/reading/useReadingSettings";
 import { playPageTurn, playFanfare } from "@/lib/sounds";
 
 interface BookPage {
@@ -32,6 +35,8 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(0);
   const [completed, setCompleted] = useState(false);
+  const [listenOnly, setListenOnly] = useState(false);
+  const { settings: reading } = useReadingSettings();
 
   useEffect(() => {
     (async () => {
@@ -88,6 +93,19 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
     const page = book.pages[currentPage];
     const lang = book.language === "urdu" ? "ur-PK" : "en-US";
     speak(page.text, null, lang);
+  };
+
+  const handleListenOnly = () => {
+    if (!book) return;
+    setListenOnly(true);
+    const lang = book.language === "urdu" ? "ur-PK" : "en-US";
+    const fullText = book.pages.map((p) => p.text).join("\n\n");
+    speak(fullText, null, lang);
+  };
+
+  const stopListening = () => {
+    window.speechSynthesis.cancel();
+    setListenOnly(false);
   };
 
   if (loading) {
@@ -187,14 +205,17 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
       {/* Book content */}
       <div className="max-w-4xl mx-auto bg-white rounded-[40px] shadow-xl border-x-[12px] border-[#FFD93D] min-h-[400px] p-10 md:p-16 flex flex-col justify-between">
         <div
-          className={`flex-1 flex items-center ${isUrdu ? "text-right font-urdu" : ""}`}
+          className={`flex-1 flex items-center ${isUrdu ? "text-right" : ""}`}
           dir={isUrdu ? "rtl" : "ltr"}
         >
-          <p className={`text-2xl md:text-3xl font-medium text-[#4D455D] leading-[2] first-letter:text-6xl first-letter:font-black first-letter:text-[#E96479] ${
+          <p
+            style={readingStyle(reading)}
+            className={`max-w-[60ch] mx-auto font-medium first-letter:text-6xl first-letter:font-black first-letter:text-[#D9536C] ${
               isUrdu
-                ? "first-letter:float-right first-letter:ml-2"
+                ? "first-letter:float-right first-letter:ml-2 font-urdu"
                 : "first-letter:float-left first-letter:mr-2"
-            }`}>
+            }`}
+          >
             {page.text}
           </p>
         </div>
@@ -216,6 +237,9 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
           </button>
         </div>
       </div>
+
+      <ReadingControls onListenOnly={handleListenOnly} />
+      <ListenOnlyOverlay active={listenOnly} onStop={stopListening} />
     </div>
   );
 }
