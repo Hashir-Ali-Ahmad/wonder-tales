@@ -65,19 +65,18 @@ export default function FavoritesPage() {
     <div className="h-full overflow-y-auto bg-[#FDF9F0] p-4 sm:p-6 md:p-10">
       <div className="max-w-7xl mx-auto">
         {/* Premium hero header — gold shimmer, brand-coral title, owl. */}
-        <header className="relative overflow-hidden rounded-3xl border-2 border-white shadow-xl mb-6 sm:mb-8">
-          <div
-            className="absolute inset-0 -z-10"
-            style={{
-              background:
-                "linear-gradient(135deg, #FFD93D 0%, #FF9F66 45%, #E96479 100%)",
-            }}
-          />
+        <header
+          className="relative isolate overflow-hidden rounded-3xl border-2 border-white shadow-xl mb-6 sm:mb-8"
+          style={{
+            background:
+              "linear-gradient(135deg, #FFD93D 0%, #FF9F66 45%, #E96479 100%)",
+          }}
+        >
           {/* Sparkle field, calm-hidden. */}
           <div
             aria-hidden="true"
             data-calm-hide
-            className="absolute inset-0 -z-10 opacity-60"
+            className="absolute inset-0 pointer-events-none opacity-60"
             style={{
               background:
                 "radial-gradient(2.5px 2.5px at 12% 30%, rgba(255,255,255,0.9), transparent 60%), radial-gradient(2px 2px at 28% 75%, rgba(255,255,255,0.7), transparent 60%), radial-gradient(2.5px 2.5px at 60% 20%, rgba(255,255,255,0.85), transparent 60%), radial-gradient(2px 2px at 78% 60%, rgba(255,255,255,0.7), transparent 60%), radial-gradient(3px 3px at 90% 30%, rgba(255,255,255,0.9), transparent 60%)",

@@ -1,41 +1,64 @@
-import Link from "next/link";
-import { Star, Sparkles } from "lucide-react";
+"use client";
+
+import { Sparkles, ArrowRight } from "lucide-react";
 import { ALL_QUIZZES } from "@/lib/quiz-data";
-import PageHeader from "@/components/PageHeader";
+import PremiumHero from "@/components/premium/PremiumHero";
+import GlassCard from "@/components/premium/GlassCard";
+import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
+import EntranceStagger from "@/components/premium/EntranceStagger";
 
 export default function QuizPickerPage() {
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
-      <div className="max-w-6xl mx-auto">
-        <PageHeader
+    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-4 sm:p-6 md:p-10 relative">
+      <AnimatedSectionBg theme="quiz" density="medium" />
+
+      <div className="max-w-6xl mx-auto relative z-10">
+        <PremiumHero
           backHref="/child/dashboard"
+          eyebrow="Challenge"
           title="Mastery Quiz"
           subtitle="Pick a challenge and earn stars!"
-          icon={<Star className="text-green-500" fill="currentColor" />}
+          gradient="linear-gradient(135deg, #34D399 0%, #10B981 50%, #059669 100%)"
+          mascot="thinking"
         />
-      </div>
 
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-        {ALL_QUIZZES.map((quiz) => (
-          <Link
-            key={quiz.module}
-            href={`/child/quiz/${quiz.module}`}
-            className="bg-white p-10 rounded-[50px] border-[6px] border-green-400 shadow-xl hover:-translate-y-4 transition-all duration-300 relative overflow-hidden group"
-          >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-green-50 rounded-bl-full opacity-50 group-hover:scale-110 transition-transform"></div>
-            <div className="relative z-10">
-              <div className="text-7xl mb-6">{quiz.emoji}</div>
-              <h2 className="text-3xl font-black text-[#4D455D] mb-2">{quiz.title}</h2>
-              <p className="text-[#707070] font-bold text-lg">{quiz.description}</p>
-              <div className="mt-10 flex items-center gap-2 text-green-600 font-black group-hover:gap-4 transition-all uppercase tracking-widest text-sm">
-                Start Quiz <Sparkles size={18} />
+        <EntranceStagger
+          className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+          amount={28}
+        >
+          {ALL_QUIZZES.map((quiz) => (
+            <GlassCard
+              key={quiz.module}
+              href={`/child/quiz/${quiz.module}`}
+              tint="rgba(52, 211, 153, 0.22)"
+              className="p-6 sm:p-7"
+            >
+              <div
+                className="w-20 h-20 rounded-2xl flex items-center justify-center text-5xl mb-4"
+                style={{
+                  background:
+                    "linear-gradient(135deg, rgba(52, 211, 153, 0.18) 0%, rgba(255,255,255,0.5) 100%)",
+                  border: "1px solid rgba(52, 211, 153, 0.3)",
+                }}
+              >
+                {quiz.emoji}
               </div>
-              <p className="mt-4 text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
-                5 questions • 20 XP per correct answer
+              <h2 className="text-xl sm:text-2xl font-black text-[#3D3548] mb-1.5 leading-tight">
+                {quiz.title}
+              </h2>
+              <p className="text-[#707070] font-bold text-sm">
+                {quiz.description}
               </p>
-            </div>
-          </Link>
-        ))}
+              <div className="mt-5 flex items-center gap-2 text-green-700 font-black group-hover:gap-3 transition-all uppercase tracking-widest text-xs">
+                Start Quiz <ArrowRight size={14} />
+              </div>
+              <p className="mt-3 text-[10px] font-bold text-[#A0A0A0] uppercase tracking-wider flex items-center gap-1.5">
+                <Sparkles size={10} className="text-[#FFD93D]" />
+                5 questions · 20 XP each
+              </p>
+            </GlassCard>
+          ))}
+        </EntranceStagger>
       </div>
     </div>
   );

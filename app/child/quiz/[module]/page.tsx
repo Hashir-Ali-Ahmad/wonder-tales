@@ -168,24 +168,52 @@ export default function QuizRunner({
     const allCorrect = result.correct === result.total;
     const calm = typeof document !== "undefined" && document.body.classList.contains("calm-mode");
     return (
-      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6">
+      <div className="h-full overflow-y-auto bg-[#FDF9F0] flex flex-col items-center justify-center p-4 sm:p-6 relative">
+        <div
+          aria-hidden="true"
+          data-calm-hide
+          className="pointer-events-none fixed inset-0 -z-10"
+          style={{
+            background:
+              "radial-gradient(50% 40% at 50% 50%, rgba(52, 211, 153, 0.18) 0%, transparent 70%), radial-gradient(60% 50% at 100% 100%, rgba(255, 217, 61, 0.16) 0%, transparent 70%)",
+          }}
+        />
         <ConfettiBurst trigger={allCorrect && !calm} />
         <RibbonUnfurl trigger={allCorrect && !calm} text="PERFECT!" />
-        <div className="max-w-lg bg-white p-12 rounded-[50px] border-8 border-green-400 shadow-2xl text-center">
-          <div className="text-8xl mb-6 animate-bounce">
+        <div
+          className="max-w-lg w-full p-8 sm:p-12 text-center relative"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.55) 100%)",
+            backdropFilter: "blur(22px) saturate(180%)",
+            WebkitBackdropFilter: "blur(22px) saturate(180%)",
+            border: "1px solid rgba(255, 255, 255, 0.6)",
+            borderRadius: "40px",
+            boxShadow:
+              "0 32px 64px -16px rgba(45, 67, 86, 0.25), 0 8px 24px -6px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 2px rgba(52, 211, 153, 0.35)",
+          }}
+        >
+          <div className="text-7xl sm:text-8xl mb-5 animate-bounce" data-calm-hide>
             {allCorrect ? "🏆" : result.accuracy >= 60 ? "⭐" : "💪"}
           </div>
-          <h1 className="text-4xl font-black text-[#4D455D] mb-4">
+          <h1 className="text-3xl sm:text-4xl font-black text-[#3D3548] mb-3">
             {allCorrect ? "Perfect!" : result.accuracy >= 60 ? "Well done!" : "Keep practicing!"}
           </h1>
-          <p className="text-2xl font-bold text-[#707070] mb-6">
+          <p className="text-xl sm:text-2xl font-bold text-[#707070] mb-6">
             You got <span className="text-green-600">{result.correct}</span> out of{" "}
             <span className="text-green-600">{result.total}</span>
           </p>
-          <div className="bg-green-50 p-6 rounded-3xl mb-8">
+          <div
+            className="p-5 sm:p-6 rounded-3xl mb-7"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(255, 217, 61, 0.22) 0%, rgba(233, 100, 121, 0.18) 100%)",
+              border: "1px solid rgba(255, 217, 61, 0.4)",
+            }}
+          >
             <div className="flex items-center justify-center gap-3 text-[#E96479]">
               <Star size={28} fill="currentColor" />
-              <span className="text-3xl font-black">+{result.xpEarned} XP</span>
+              <span className="text-2xl sm:text-3xl font-black">+{result.xpEarned} XP</span>
             </div>
             <p className="text-sm font-bold text-[#707070] mt-2">
               You're now Level {result.level} with {result.xp} total XP
@@ -227,40 +255,86 @@ export default function QuizRunner({
   const progress = Math.round(((currentIdx + 1) / total) * 100);
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
-      <header className="max-w-3xl mx-auto flex items-center justify-between mb-8">
+    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-4 sm:p-6 md:p-10 relative">
+      {/* Themed animated bg behind the quiz */}
+      <div
+        aria-hidden="true"
+        data-calm-hide
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(70% 60% at 50% 0%, rgba(52, 211, 153, 0.16) 0%, transparent 70%), radial-gradient(60% 50% at 100% 100%, rgba(96, 165, 250, 0.14) 0%, transparent 70%)",
+        }}
+      />
+
+      <header className="max-w-3xl mx-auto flex items-center justify-between mb-6 sm:mb-8 relative z-10">
         <Link
           href="/child/quiz"
-          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-[#707070] shadow-sm hover:shadow-md transition-all active:scale-95"
+          className="flex items-center gap-2 bg-white/85 backdrop-blur-md border border-white/60 px-4 py-2 rounded-2xl font-bold text-[#3D3548] shadow-sm hover:shadow-md transition-all active:scale-95"
         >
           <ArrowLeft size={20} /> Exit
         </Link>
-        <div className="text-sm font-black text-[#4D455D] uppercase tracking-widest">
+        <div className="text-xs sm:text-sm font-black text-[#3D3548] uppercase tracking-widest bg-white/80 backdrop-blur-md border border-white/60 px-3 py-2 rounded-full shadow-sm">
           Question {currentIdx + 1} of {total}
         </div>
         <button
           onClick={() => setPaused(true)}
           aria-label="Pause quiz"
-          className="flex items-center gap-2 bg-[#F5C84B] text-[#3D3548] px-4 py-2 rounded-2xl font-black shadow-sm hover:shadow-md transition-all active:scale-95"
+          className="flex items-center gap-2 text-[#3D3548] px-4 py-2 rounded-2xl font-black shadow-sm hover:shadow-md transition-all active:scale-95"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(255, 217, 61, 0.92) 0%, rgba(245, 200, 75, 0.92) 100%)",
+            border: "1px solid rgba(255, 255, 255, 0.6)",
+          }}
         >
           <Pause size={18} fill="currentColor" />
           Pause
         </button>
       </header>
 
-      {/* Progress bar */}
-      <div className="max-w-3xl mx-auto mb-12">
-        <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+      {/* Progress bar — frosted */}
+      <div className="max-w-3xl mx-auto mb-8 sm:mb-12 relative z-10">
+        <div
+          className="w-full h-3 sm:h-4 rounded-full overflow-hidden border border-white/60"
+          style={{
+            background: "rgba(244, 236, 218, 0.5)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            boxShadow: "inset 0 1px 3px rgba(0,0,0,0.06)",
+          }}
+        >
           <div
-            className="h-full bg-green-500 transition-all duration-300"
-            style={{ width: `${progress}%` }}
+            className="h-full transition-all duration-500"
+            style={{
+              width: `${progress}%`,
+              background:
+                "linear-gradient(90deg, #34D399 0%, #10B981 50%, #059669 100%)",
+              boxShadow: "0 0 12px rgba(16, 185, 129, 0.5)",
+            }}
           ></div>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto bg-white p-10 md:p-16 rounded-[50px] shadow-xl border-4 border-white">
-        <div className="text-6xl text-center mb-6">{quiz.emoji}</div>
-        <h2 className="text-3xl md:text-4xl font-black text-[#4D455D] text-center mb-10 leading-tight">
+      <div
+        className="max-w-3xl mx-auto p-7 sm:p-10 md:p-14 relative z-10"
+        style={{
+          background:
+            "linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.55) 100%)",
+          backdropFilter: "blur(22px) saturate(180%)",
+          WebkitBackdropFilter: "blur(22px) saturate(180%)",
+          border: "1px solid rgba(255, 255, 255, 0.6)",
+          borderRadius: "40px",
+          boxShadow:
+            "0 32px 64px -16px rgba(45, 67, 86, 0.25), 0 8px 24px -6px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85)",
+        }}
+      >
+        <div
+          className="text-6xl text-center mb-5 drop-shadow-md"
+          data-calm-hide
+        >
+          {quiz.emoji}
+        </div>
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#3D3548] text-center mb-8 sm:mb-10 leading-tight">
           {question.prompt}
         </h2>
 

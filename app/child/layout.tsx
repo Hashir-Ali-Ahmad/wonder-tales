@@ -10,6 +10,7 @@ import DistanceWarning from "@/components/screen-safety/DistanceWarning";
 import ChromeAwareMain from "@/components/screen-safety/ChromeAwareMain";
 import OfflineBanner from "@/components/OfflineBanner";
 import SpeakingIndicator from "@/components/SpeakingIndicator";
+import ChildSocketInit from "@/components/screen-safety/ChildSocketInit";
 
 export const metadata: Metadata = {
   title: "Kids Portal",
@@ -23,6 +24,7 @@ export default function ChildLayout({
   return (
     <PageTransition>
       <PreferencesApplier />
+      <ChildSocketInit />
       <OfflineBanner />
       {/* Tablet-PWA shell: lock the kid portal to 100 viewport heights.
           Pages handle their own internal layout/scroll if absolutely

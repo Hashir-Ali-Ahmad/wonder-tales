@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Coffee } from "lucide-react";
-import { useScreenSafety } from "./useScreenSafety";
+import { useScreenSafety, refreshScreenSafetyNow } from "./useScreenSafety";
 
 /**
  * Session limiter — tracks accumulated active screen time today.
@@ -80,7 +80,7 @@ export default function SessionLimiter() {
       setLocked(false);
     }
 
-    function tickActive() {
+    async function tickActive() {
       if (document.visibilityState !== "visible") return;
       // While the lock screen is showing, do NOT accumulate active time.
       // Otherwise tickActive keeps incrementing ACTIVE_KEY and re-fires the
@@ -95,10 +95,14 @@ export default function SessionLimiter() {
       const next = cur + 0.5; // 30s = 0.5 min
       localStorage.setItem(ACTIVE_KEY, String(next));
       if (next >= cfg.maxSessionMinutes) {
-        // Cap reached → record one break taken before locking.
+        // Cap reached. Force a fresh read of the latest config from the
+        // server BEFORE computing the cool-down — otherwise a parent
+        // change made between polls would lock the kid for the old
+        // (stale) cooldown duration.
+        const fresh = await refreshScreenSafetyNow();
         const breaks = parseInt(localStorage.getItem(BREAKS_KEY) || "0", 10);
         localStorage.setItem(BREAKS_KEY, String(breaks + 1));
-        const until = Date.now() + cfg.cooldownMinutes * 60_000;
+        const until = Date.now() + fresh.cooldownMinutes * 60_000;
         localStorage.setItem(COOLDOWN_KEY, String(until));
         syncToServer();
         check();

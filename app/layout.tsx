@@ -25,14 +25,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "WonderTales",
   },
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/icons/icon-512.png", type: "image/png", sizes: "512x512" },
-    ],
-    apple: "/icons/icon-192.png",
-  },
+  // Icons come from the file-based convention (app/icon.svg + app/apple-icon.svg).
+  // Next.js auto-injects the right <link rel="icon"> / "apple-touch-icon"
+  // tags from those files at build time — no need to declare them here.
   formatDetection: {
     telephone: false,
   },

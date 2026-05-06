@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getSocket } from "@/lib/socket";
 
 export interface ScreenSafety {
   maxSessionMinutes: number;
@@ -47,8 +48,8 @@ function broadcast() {
   listeners.forEach((l) => l(current));
 }
 
-async function refreshFromServer() {
-  if (typeof window === "undefined") return;
+async function refreshFromServer(): Promise<ScreenSafety | null> {
+  if (typeof window === "undefined") return null;
   try {
     const r = await fetch("/api/child/screen-safety", {
       credentials: "include",
@@ -63,8 +64,20 @@ async function refreshFromServer() {
         persistLocal();
         broadcast();
       }
+      return merged;
     }
   } catch {}
+  return null;
+}
+
+/**
+ * Forced refresh used by safety-critical decisions (session-cap lock,
+ * bedtime check) so they always operate on the freshest server value
+ * rather than a possibly-stale React closure or local cache.
+ */
+export async function refreshScreenSafetyNow(): Promise<ScreenSafety> {
+  const fresh = await refreshFromServer();
+  return fresh ?? current;
 }
 
 async function ensureLoaded() {
@@ -111,9 +124,18 @@ export function useScreenSafety(): ScreenSafety {
     const l: Listener = () => force((n) => n + 1);
     listeners.add(l);
 
-    // Re-poll the server every 30s so changes the parent makes in
-    // another tab / window are picked up without a manual refresh.
-    const pollId = setInterval(refreshFromServer, 30_000);
+    // Live push: when the parent saves new settings, the server emits
+    // "settings-changed" to this kid's room. We refresh immediately —
+    // no 30s polling delay, no stale cooldown values at lock time.
+    const sock = getSocket();
+    const onSettingsChanged = () => {
+      refreshFromServer();
+    };
+    sock.on("settings-changed", onSettingsChanged);
+
+    // Polling fallback in case the socket disconnects. Tightened from
+    // 30s → 8s so even without sockets the lag is small.
+    const pollId = setInterval(refreshFromServer, 8_000);
 
     // Also refresh whenever the tab regains focus.
     const onVis = () => {
@@ -124,6 +146,7 @@ export function useScreenSafety(): ScreenSafety {
 
     return () => {
       listeners.delete(l);
+      sock.off("settings-changed", onSettingsChanged);
       clearInterval(pollId);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("focus", refreshFromServer);

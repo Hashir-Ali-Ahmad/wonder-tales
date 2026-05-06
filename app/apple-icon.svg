@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <!-- iOS expects opaque corners; we draw a full-bleed background. -->
+  <rect width="180" height="180" fill="#FFD93D"/>
+
+  <!-- Soft white highlight band — gives the icon depth in iOS docks -->
+  <rect width="180" height="60" fill="#FFFFFF" opacity="0.22"/>
+
+  <!-- Tufts -->
+  <path d="M 56 56 L 66 30 L 72 60 Z" fill="#7E6BA8"/>
+  <path d="M 124 56 L 114 30 L 108 60 Z" fill="#7E6BA8"/>
+
+  <!-- Owl body / head -->
+  <ellipse cx="90" cy="100" rx="62" ry="62" fill="#7E6BA8"/>
+
+  <!-- Inner face -->
+  <ellipse cx="90" cy="106" rx="46" ry="46" fill="#FDF9F0"/>
+
+  <!-- Eyes -->
+  <circle cx="71" cy="96" r="14" fill="#FFFFFF"/>
+  <circle cx="109" cy="96" r="14" fill="#FFFFFF"/>
+  <circle cx="74" cy="93" r="7.4" fill="#3D3548"/>
+  <circle cx="112" cy="93" r="7.4" fill="#3D3548"/>
+  <circle cx="76" cy="91" r="2.6" fill="#FFFFFF"/>
+  <circle cx="114" cy="91" r="2.6" fill="#FFFFFF"/>
+
+  <!-- Beak -->
+  <path d="M 80 118 L 100 118 L 90 132 Z" fill="#D9536C"/>
+
+  <!-- Cheek blush -->
+  <ellipse cx="58" cy="118" rx="7" ry="4.5" fill="#FF9FB4" opacity="0.6"/>
+  <ellipse cx="122" cy="118" rx="7" ry="4.5" fill="#FF9FB4" opacity="0.6"/>
+
+  <!-- Brand glyph in lower right — small "W" sparkle -->
+  <text x="146" y="160" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#D9536C" text-anchor="middle">W</text>
+</svg>

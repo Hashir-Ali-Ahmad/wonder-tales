@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Save, Check } from "lucide-react";
+import { emitParentSettingsUpdated } from "@/lib/socket";
 
 interface ChildConfig {
   _id: string;
@@ -29,11 +30,16 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
     setSaving(true);
     setSaved(false);
     try {
-      await fetch("/api/child/screen-safety", {
+      const res = await fetch("/api/child/screen-safety", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ childId: child._id, ...cfg }),
       });
+      if (res.ok) {
+        // Push the change to the kid's open tabs in real-time —
+        // no waiting for the next 30s poll.
+        emitParentSettingsUpdated(child._id);
+      }
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } finally {

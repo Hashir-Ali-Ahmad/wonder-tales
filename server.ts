@@ -47,11 +47,27 @@ app.prepare().then(() => {
       console.log(`Parent ${parentId} joined room`);
     });
 
+    // Child joins their own room so the parent can push live setting
+    // changes (screen-time, bedtime, sensory toggles) without waiting
+    // for the next poll cycle.
+    socket.on("join-child", (childId) => {
+      if (childId) socket.join(`child:${childId}`);
+    });
+
     // Child activity updates
     socket.on("child-activity", (data) => {
       // data: { parentId, childName, activity, score }
       if (data.parentId) {
         io.to(data.parentId).emit("activity-update", data);
+      }
+    });
+
+    // Parent saved screen-safety settings → push to the kid's tab(s).
+    // Payload: { childId }. Child listens for "settings-changed" and
+    // immediately re-fetches its config from the server.
+    socket.on("parent-settings-updated", (data) => {
+      if (data?.childId) {
+        io.to(`child:${data.childId}`).emit("settings-changed");
       }
     });
 
