@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Play, Film } from "lucide-react";
+import Image from "next/image";
+import { Play, Film } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
+import { SkeletonCard } from "@/components/Skeleton";
 import { getCartoonThumbnailUrl } from "@/lib/thumbnails";
 import EmptyState from "@/components/EmptyState";
 
@@ -49,45 +52,46 @@ export default function CartoonsGallery() {
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
-      <header className="max-w-7xl mx-auto flex items-center justify-between mb-8">
-        <Link
-          href="/child/dashboard"
-          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-[#E96479] shadow-sm hover:shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft size={20} /> Back
-        </Link>
-        <h1 className="text-3xl font-black text-[#4D455D] flex items-center gap-3">
-          <Film className="text-purple-500" /> Cartoons
-        </h1>
-        <div className="w-20"></div>
-      </header>
+      <div className="max-w-7xl mx-auto">
+        <PageHeader
+          backHref="/child/dashboard"
+          title="Cartoons"
+          subtitle="Watch fun educational videos"
+          icon={<Film className="text-purple-500" />}
+        />
+      </div>
 
-      {/* Category filter */}
-      <div className="max-w-7xl mx-auto flex flex-wrap gap-2 mb-8">
-        {[
-          { value: "", label: "All" },
-          { value: "moral", label: "Moral Stories" },
-          { value: "science", label: "Science" },
-          { value: "nature", label: "Nature" },
-          { value: "islamic", label: "Islamic" },
-        ].map((c) => (
-          <button
-            key={c.value}
-            onClick={() => setCategory(c.value)}
-            className={`px-4 py-2 rounded-xl font-bold text-sm transition-all ${
-              category === c.value
-                ? "bg-purple-500 text-white shadow-sm"
-                : "bg-white border-2 border-[#E5E5E5] text-[#707070] hover:border-purple-300"
-            }`}
-          >
-            {c.label}
-          </button>
-        ))}
+      {/* Category filter — horizontal scroll on small screens so chips
+          never wrap to multiple rows. */}
+      <div className="max-w-7xl mx-auto mb-8 -mx-6 md:mx-0 md:-mx-0">
+        <div className="flex gap-2 overflow-x-auto px-6 md:px-0 pb-2 [&::-webkit-scrollbar]:hidden">
+          {[
+            { value: "", label: "All" },
+            { value: "moral", label: "Moral Stories" },
+            { value: "science", label: "Science" },
+            { value: "nature", label: "Nature" },
+            { value: "islamic", label: "Islamic" },
+          ].map((c) => (
+            <button
+              key={c.value}
+              onClick={() => setCategory(c.value)}
+              className={`px-4 py-2 rounded-xl font-bold text-sm transition-all whitespace-nowrap flex-shrink-0 min-h-[44px] ${
+                category === c.value
+                  ? "bg-purple-500 text-white shadow-sm"
+                  : "bg-white border-2 border-[#E5E5E5] text-[#707070] hover:border-purple-300"
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-20 animate-pulse text-[#707070] font-bold text-xl">
-          Loading cartoons...
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : cartoons.length === 0 ? (
         <EmptyState
@@ -105,11 +109,13 @@ export default function CartoonsGallery() {
               className="bg-white rounded-3xl shadow-lg overflow-hidden border-4 border-transparent hover:border-purple-300 transition-all group hover:-translate-y-2"
             >
               <div className="h-40 bg-black relative overflow-hidden">
-                <img
+                <Image
                   src={getCartoonThumbnailUrl(c)}
                   alt={c.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  unoptimized={getCartoonThumbnailUrl(c).startsWith("data:")}
                 />
                 <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] font-black text-purple-700 uppercase tracking-wider">
                   {CATEGORY_EMOJI[c.category] || "🎬"} {c.category}

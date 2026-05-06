@@ -67,6 +67,7 @@ export default function EyeBreakReminder() {
     <div
       role="dialog"
       aria-label="Eye break reminder"
+      onClick={() => done && setShow(false)}
       className="fixed inset-0 z-[100] bg-[#3D3548]/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-300"
     >
       <div className="bg-[#FDF9F0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-md w-full p-8 text-center">

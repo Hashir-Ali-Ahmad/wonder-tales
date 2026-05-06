@@ -3,6 +3,8 @@ import { Baloo_2 } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/providers/SessionProvider";
 import PWAInstall from "@/components/PWAInstall";
+import { Toaster } from "@/components/Toast";
+import { I18nProvider } from "@/lib/i18n/I18nProvider";
 
 const baloo = Baloo_2({
   variable: "--font-baloo",
@@ -12,13 +14,24 @@ const baloo = Baloo_2({
 });
 
 export const metadata: Metadata = {
-  title: "WonderTales — A Magical Learning Adventure for Kids",
+  title: {
+    default: "WonderTales — A Magical Learning Adventure for Kids",
+    template: "%s — WonderTales",
+  },
   description:
     "AI-powered, child-safe educational platform for children aged 3-8. Interactive stories, bilingual learning (English & Urdu), and parent monitoring.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "WonderTales",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icons/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: "/icons/icon-192.png",
   },
   formatDetection: {
     telephone: false,
@@ -40,13 +53,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={baloo.variable}>
-      <head>
-        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-      </head>
       <body className="antialiased font-sans" suppressHydrationWarning>
         <AuthProvider>
-          {children}
-          <PWAInstall />
+          <I18nProvider>
+            {children}
+            <PWAInstall />
+            <Toaster />
+          </I18nProvider>
         </AuthProvider>
       </body>
     </html>

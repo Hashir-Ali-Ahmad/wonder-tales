@@ -33,6 +33,131 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  /* Kill the horizontal scrollbar flicker that briefly appears during
+     route changes / hydration when an animated child translates a few
+     pixels horizontally. Vertical scrollbars are still allowed for parent
+     and public pages where content can legitimately be longer than the
+     viewport. */
+  overflow-x: hidden;
+}
+
+/* === Branded premium scrollbars ===
+   Default browser scrollbars (chunky grey track + darker grey thumb) clash
+   with the warm cream + coral palette and the glassmorphism panels. Replace
+   them everywhere — html, body, and every nested scroll container — with
+   a slim coral pill. !important is used to win against any utility class
+   that might re-style the scrollbar locally. */
+
+html,
+html *,
+body,
+body * {
+  scrollbar-width: thin !important;
+  scrollbar-color: #D9536C rgba(244, 236, 218, 0.5) !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 12px !important;
+  height: 12px !important;
+  background: transparent !important;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track {
+  background: rgba(244, 236, 218, 0.45) !important;
+  border-radius: 9999px !important;
+  margin: 6px !important;
+  box-shadow: inset 0 0 4px rgba(61, 53, 72, 0.06) !important;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+  background-color: #D9536C !important;
+  background-image: linear-gradient(
+    180deg,
+    #FFD93D 0%,
+    #FF9F66 50%,
+    #D9536C 100%
+  ) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  min-height: 48px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(217, 83, 108, 0.35) !important;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #B84158 !important;
+  background-image: linear-gradient(
+    180deg,
+    #FF9F66 0%,
+    #D9536C 50%,
+    #B84158 100%
+  ) !important;
+  background-clip: padding-box !important;
+}
+
+html::-webkit-scrollbar-thumb:active,
+body::-webkit-scrollbar-thumb:active,
+*::-webkit-scrollbar-thumb:active {
+  background-color: #B84158 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+}
+
+html::-webkit-scrollbar-corner,
+body::-webkit-scrollbar-corner,
+*::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+
+/* Soft mode dampens the gradient — quieter for bedtime use. */
+body.soft-mode * {
+  scrollbar-color: #B84158 rgba(244, 236, 218, 0.3) !important;
+}
+body.soft-mode *::-webkit-scrollbar-thumb {
+  background-color: #B84158 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+}
+
+/* Calm mode goes muted sage — fits the green-grounded calm aesthetic. */
+body.calm-mode * {
+  scrollbar-color: #8AA08F rgba(244, 236, 218, 0.3) !important;
+}
+body.calm-mode *::-webkit-scrollbar-thumb {
+  background-color: #8AA08F !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+}
+
+/* === Visible focus rings (WCAG 2.4.7) ===
+   Default browser outlines are usually invisible / disabled by Tailwind.
+   Re-add a clear yellow ring on every interactive element when reached
+   via the keyboard. Mouse-clicked focus is suppressed via :focus-visible
+   so it doesn't show on every tap. */
+*:focus {
+  outline: none;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+[role="switch"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #F5C84B;
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* Soft / Bedtime mode: applied to <body> via SoftMode component after dusk

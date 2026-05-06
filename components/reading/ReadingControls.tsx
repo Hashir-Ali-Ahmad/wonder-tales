@@ -121,17 +121,30 @@ export default function ReadingControls({
               High Contrast
             </span>
             <span
-              className="relative w-10 h-5 rounded-full transition-colors"
               style={{
+                position: "relative",
+                display: "inline-block",
+                width: "44px",
+                height: "24px",
+                borderRadius: "9999px",
                 background: settings.highContrast ? ACTIVE_BG : "#E5E5E5",
+                transition: "background 0.2s",
+                flexShrink: 0,
               }}
             >
               <span
-                className="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform"
+                aria-hidden="true"
                 style={{
-                  transform: settings.highContrast
-                    ? "translateX(20px)"
-                    : "translateX(2px)",
+                  position: "absolute",
+                  top: "2px",
+                  left: settings.highContrast ? "22px" : "2px",
+                  width: "20px",
+                  height: "20px",
+                  background: "#FFFFFF",
+                  borderRadius: "9999px",
+                  boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
+                  transition: "left 0.2s",
+                  display: "block",
                 }}
               />
             </span>
@@ -157,9 +170,11 @@ export default function ReadingControls({
         onClick={() => setOpen((o) => !o)}
         title="Reading settings"
         aria-label="Reading settings"
-        className="fixed right-6 z-40 rounded-full p-3 shadow-lg border-2 transition-colors"
+        className="fixed right-6 z-40 rounded-full shadow-lg border-2 transition-colors flex items-center justify-center"
         style={{
           bottom: "120px",
+          width: 44,
+          height: 44,
           background: "#FDF9F0",
           borderColor: open ? ACTIVE_BG : "#F5C84B",
           color: INACTIVE_FG,

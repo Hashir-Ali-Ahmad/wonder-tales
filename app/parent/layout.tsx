@@ -1,10 +1,19 @@
 import { ReactNode } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { LayoutDashboard, Users, BookOpen, BarChart3, Settings, Heart } from "lucide-react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
+import ParentSidebarLink from "@/components/ParentSidebarLink";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Parent Space",
+    template: "%s — Parent · WonderTales",
+  },
+};
 
 export default async function ParentLayout({ children }: { children: ReactNode }) {
   const session = await getServerSession(authOptions);
@@ -25,50 +34,39 @@ export default async function ParentLayout({ children }: { children: ReactNode }
         </div>
 
         <nav className="flex-1 p-4 space-y-1">
-          <Link
+          <ParentSidebarLink
             href="/parent/dashboard"
-            className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
-          >
-            <LayoutDashboard size={18} className="text-[#FFD93D]" />
-            Dashboard
-          </Link>
-          <Link
+            icon={<LayoutDashboard size={18} className="text-[#FFD93D]" />}
+            label="Dashboard"
+          />
+          <ParentSidebarLink
             href="/parent/children"
-            className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
-          >
-            <Users size={18} className="text-[#FFD93D]" />
-            Manage Kids
-          </Link>
-          <Link
+            matchSubpaths
+            icon={<Users size={18} className="text-[#FFD93D]" />}
+            label="Manage Kids"
+          />
+          <ParentSidebarLink
             href="/parent/history"
-            className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
-          >
-            <BookOpen size={18} className="text-[#FFD93D]" />
-            Story History
-          </Link>
-          <Link
+            icon={<BookOpen size={18} className="text-[#FFD93D]" />}
+            label="Story History"
+          />
+          <ParentSidebarLink
             href="/parent/analytics"
-            className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
-          >
-            <BarChart3 size={18} className="text-[#FFD93D]" />
-            Analytics
-          </Link>
-          <Link
+            icon={<BarChart3 size={18} className="text-[#FFD93D]" />}
+            label="Analytics"
+          />
+          <ParentSidebarLink
             href="/parent/settings/screen-time"
-            className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
-          >
-            <Heart size={18} className="text-[#D9536C]" fill="#D9536C" />
-            Screen Time
-          </Link>
+            icon={<Heart size={18} className="text-[#D9536C]" fill="#D9536C" />}
+            label="Screen Time"
+          />
 
           <div className="border-t border-white/10 mt-4 pt-4">
-            <Link
+            <ParentSidebarLink
               href="/parent/settings"
-              className="flex items-center gap-3 px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
-            >
-              <Settings size={18} className="text-white/60" />
-              Settings
-            </Link>
+              icon={<Settings size={18} className="text-white/60" />}
+              label="Settings"
+            />
           </div>
         </nav>
 

@@ -15,6 +15,9 @@ export interface LearningHistoryEntry {
 }
 
 export interface Assignment {
+  /** Mongoose auto-adds an _id to every subdocument; expose it so the
+      dashboard can build mission URLs that reference a specific assignment. */
+  _id?: Types.ObjectId | string;
   module: string;
   title?: string;
   status: "pending" | "completed";

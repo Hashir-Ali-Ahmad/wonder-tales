@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 import dbConnect from "@/lib/mongoose";
 import Story from "@/models/Story";
+import Child from "@/models/Child";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
@@ -122,6 +123,23 @@ Use simple Urdu vocabulary that a Pakistani child aged 3-8 would understand.`
       level,
       language,
     });
+
+    // Auto-complete a pending "stories" mission if the kid had one.
+    // $elemMatch ensures the matched element has BOTH conditions on the
+    // same subdocument — without it, MongoDB can match conditions across
+    // different array elements, leaving the positional $ pointing at the
+    // wrong one (or a no-op).
+    if (session.user.role === "child") {
+      await Child.updateOne(
+        {
+          _id: session.user.id,
+          assignments: {
+            $elemMatch: { module: "stories", status: "pending" },
+          },
+        },
+        { $set: { "assignments.$.status": "completed" } }
+      );
+    }
 
     // Fire-and-forget badge check — don't block story response on it.
     // We still await so any write races settle before the client re-renders.

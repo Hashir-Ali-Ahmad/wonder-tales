@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Plus, Sparkles, Clock, WifiOff } from "lucide-react";
+import { BookOpen, Plus, Sparkles, Clock, WifiOff } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 import { useSession } from "next-auth/react";
 import gsap from "gsap";
 import { cacheStories, getAllCachedStories, getCachedStoryIds } from "@/lib/offline-storage";
@@ -87,34 +88,31 @@ export default function MagicBookshelf() {
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
-      <header className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between mb-12 gap-6">
-        <div className="flex items-center gap-4">
-          <Link
-            href="/child/dashboard"
-            className="bg-white p-3 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#E96479]"
-          >
-            <ArrowLeft size={24} />
-          </Link>
-          <h1 className="text-4xl font-black text-[#4D455D] flex items-center gap-3">
-            <BookOpen className="text-[#E96479]" size={36} />
-            Magic Bookshelf
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {isOffline && (
-            <div className="flex items-center gap-2 bg-orange-50 text-orange-600 px-4 py-2 rounded-xl font-bold text-sm border border-orange-200">
-              <WifiOff size={16} /> Offline Mode
+      <div className="max-w-7xl mx-auto">
+        <PageHeader
+          backHref="/child/dashboard"
+          title="Magic Bookshelf"
+          subtitle="Your personal library of AI stories"
+          icon={<BookOpen className="text-[#E96479]" />}
+          rightSlot={
+            <div className="flex items-center gap-2">
+              {isOffline && (
+                <div className="hidden sm:flex items-center gap-1.5 bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg font-bold text-xs border border-orange-200">
+                  <WifiOff size={14} /> Offline
+                </div>
+              )}
+              <Link
+                href="/child/stories/create"
+                className="bg-[#E96479] text-white px-3 sm:px-5 h-10 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md hover:shadow-lg active:scale-95 transition-all"
+              >
+                <Plus size={16} />
+                <span className="hidden sm:inline">Create New</span>
+                <span className="sm:hidden">New</span>
+              </Link>
             </div>
-          )}
-          <Link
-            href="/child/stories/create"
-            className="bg-[#E96479] text-white px-8 py-4 rounded-[30px] font-black text-xl flex items-center gap-2 shadow-xl hover:scale-105 active:scale-95 transition-all"
-          >
-            <Plus size={24} /> Create New Story
-          </Link>
-        </div>
-      </header>
+          }
+        />
+      </div>
 
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 animate-pulse">

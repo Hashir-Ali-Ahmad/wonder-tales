@@ -2,8 +2,10 @@
 
 import { useEffect, useState, use, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, Film, Play } from "lucide-react";
+import { Film, Play } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 import MascotLoader from "@/components/MascotLoader";
+import FavoriteButton from "@/components/FavoriteButton";
 
 interface CartoonData {
   _id: string;
@@ -90,16 +92,14 @@ export default function CartoonPlayer({ params }: { params: Promise<{ id: string
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
-      <header className="max-w-5xl mx-auto flex items-center justify-between mb-6">
-        <Link
-          href="/child/cartoons"
-          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-purple-600 shadow-sm hover:shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft size={20} /> Back
-        </Link>
-        <h1 className="text-xl font-black text-[#4D455D] truncate px-4">{cartoon.title}</h1>
-        <div className="w-16"></div>
-      </header>
+      <div className="max-w-5xl mx-auto">
+        <PageHeader
+          backHref="/child/cartoons"
+          title={cartoon.title}
+          icon={<Film className="text-purple-500" />}
+          rightSlot={<FavoriteButton type="cartoons" id={id} className="px-3 py-2 shadow-sm" label={false} />}
+        />
+      </div>
 
       <div className="max-w-5xl mx-auto bg-black rounded-3xl overflow-hidden shadow-2xl">
         {youtubeId ? (

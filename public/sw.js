@@ -6,9 +6,12 @@
  * - Uses stale-while-revalidate for most resources
  */
 
-const CACHE_NAME = "wondertales-v1";
-const STATIC_CACHE = "wondertales-static-v1";
-const API_CACHE = "wondertales-api-v1";
+const CACHE_NAME = "wondertales-v3";
+const STATIC_CACHE = "wondertales-static-v3";
+const API_CACHE = "wondertales-api-v3";
+
+// Pretty branded fallback served when both network and cache miss.
+const OFFLINE_URL = "/offline.html";
 
 // App shell — minimal files needed for offline.
 const STATIC_ASSETS = [
@@ -18,6 +21,7 @@ const STATIC_ASSETS = [
   "/child/learn",
   "/child/quiz",
   "/child/books",
+  OFFLINE_URL,
 ];
 
 // Install: pre-cache static assets.
@@ -54,11 +58,19 @@ self.addEventListener("fetch", (event) => {
   // Skip non-GET, websocket, and chrome-extension requests.
   if (request.method !== "GET") return;
   if (url.protocol === "chrome-extension:") return;
-  if (url.pathname.startsWith("/api/auth")) return; // Never cache auth.
 
-  // API requests: network-first, cache fallback.
-  if (url.pathname.startsWith("/api/child/stories") || url.pathname.startsWith("/api/child/books")) {
-    event.respondWith(networkFirstThenCache(request, API_CACHE));
+  // Hands-off for all /api/*. Some routes do session-bound work (export,
+  // delete, favorites) where the SW caching layer can mangle cookies or
+  // serve stale 401s. Pass them straight through to the browser fetch.
+  if (url.pathname.startsWith("/api/")) {
+    // Exception: kid-content reads (stories/books) we explicitly want to
+    // be available offline. These do not need session cookies in dev caches.
+    if (
+      url.pathname.startsWith("/api/child/stories") ||
+      url.pathname.startsWith("/api/child/books")
+    ) {
+      event.respondWith(networkFirstThenCache(request, API_CACHE));
+    }
     return;
   }
 
@@ -93,7 +105,8 @@ async function networkFirstThenCache(request, cacheName) {
 
 /**
  * Stale-while-revalidate: serve from cache instantly, update in background.
- * Best for app shell / static resources.
+ * Best for app shell / static resources. Falls through to the branded
+ * offline page when neither cache nor network has anything.
  */
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
@@ -108,5 +121,17 @@ async function staleWhileRevalidate(request, cacheName) {
     })
     .catch(() => null);
 
-  return cached || (await fetchPromise) || new Response("Offline", { status: 503 });
+  const result = cached || (await fetchPromise);
+  if (result) return result;
+
+  // Last resort — pull the pre-cached offline page out of any cache.
+  const offline =
+    (await caches.match(OFFLINE_URL)) ||
+    (await fetch(OFFLINE_URL).catch(() => null));
+  if (offline) return offline;
+
+  return new Response("Offline", {
+    status: 503,
+    headers: { "Content-Type": "text/plain" },
+  });
 }

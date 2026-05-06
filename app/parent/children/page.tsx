@@ -122,10 +122,23 @@ export default function ChildrenPage() {
                   placeholder="sarah_star123"
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase().replace(/\s/g, "") })}
+                  minLength={3}
+                  maxLength={20}
+                  pattern="[a-z0-9_]+"
                   className="w-full pl-12 pr-4 py-3 bg-[#F8F9FA] rounded-2xl border-2 border-transparent focus:border-[#FFD93D] outline-none font-medium text-blue-600"
                   required
+                  aria-describedby="username-hint"
                 />
               </div>
+              <p id="username-hint" className="text-xs text-[#A0A0A0] ml-1">
+                3–20 characters, lowercase letters, numbers, and underscore only
+                {formData.username.length > 0 && formData.username.length < 3 && (
+                  <span className="text-red-500 font-bold"> · too short</span>
+                )}
+                {formData.username.length >= 3 && (
+                  <span className="text-green-600 font-bold"> ✓ looks good</span>
+                )}
+              </p>
             </div>
 
             <div className="space-y-2">

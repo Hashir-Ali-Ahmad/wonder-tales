@@ -2,12 +2,26 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Settings, User, Mail, Shield } from "lucide-react";
+import dbConnect from "@/lib/mongoose";
+import Child from "@/models/Child";
+import PrivacyPanel from "@/components/parent/PrivacyPanel";
+import InstallButton from "@/components/InstallButton";
 
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
   if (!session || session.user.role === "child") {
     redirect("/auth/signin");
   }
+
+  await dbConnect();
+  const kids = await Child.find({ parentId: session.user.id })
+    .select("_id name avatar")
+    .lean();
+  const childOptions = kids.map((c) => ({
+    _id: String(c._id),
+    name: c.name,
+    avatar: c.avatar,
+  }));
 
   return (
     <div className="max-w-3xl mx-auto space-y-8">
@@ -53,6 +67,16 @@ export default async function SettingsPage() {
         </div>
       </div>
 
+      {/* Install as PWA */}
+      <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5]">
+        <h2 className="text-lg font-bold text-[#4D455D] mb-2">Install WonderTales</h2>
+        <p className="text-sm text-[#707070] mb-4">
+          Install the app on your device for full-screen, offline-friendly use.
+          Your kid&apos;s sessions stay separate from the browser tabs you have open.
+        </p>
+        <InstallButton />
+      </div>
+
       {/* Subscription */}
       <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5]">
         <h2 className="text-lg font-bold text-[#4D455D] mb-4 flex items-center gap-2">
@@ -75,25 +99,12 @@ export default async function SettingsPage() {
 
       {/* Data & Privacy */}
       <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5]">
-        <h2 className="text-lg font-bold text-[#4D455D] mb-4">Data & Privacy</h2>
-        <p className="text-sm text-[#707070] mb-4">
-          WonderTales takes your family&apos;s privacy seriously. All child data is stored
-          securely and is only accessible by you.
+        <h2 className="text-lg font-bold text-[#4D455D] mb-2">Data & Privacy</h2>
+        <p className="text-sm text-[#707070] mb-5">
+          WonderTales is built for kids — under COPPA and GDPR you have the
+          right to export your child&apos;s data and delete it at any time.
         </p>
-        <div className="flex flex-wrap gap-3">
-          <button
-            disabled
-            className="px-4 py-2 bg-[#F8F9FA] text-[#707070] rounded-xl font-bold text-sm border-2 border-[#E5E5E5] opacity-60 cursor-not-allowed"
-          >
-            Export Data (Coming Soon)
-          </button>
-          <button
-            disabled
-            className="px-4 py-2 bg-red-50 text-red-400 rounded-xl font-bold text-sm border-2 border-red-100 opacity-60 cursor-not-allowed"
-          >
-            Delete Account (Coming Soon)
-          </button>
-        </div>
+        <PrivacyPanel kids={childOptions} />
       </div>
     </div>
   );

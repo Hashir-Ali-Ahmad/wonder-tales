@@ -78,6 +78,28 @@ let narrationAbort = false;
 // The audio element currently playing (so we can pause it on stop / restart).
 let currentAudio: HTMLAudioElement | null = null;
 
+// ── speaking-state pub/sub ──────────────────────────────────────────────
+// Lets UI components show a pulsing indicator while audio is playing.
+type Listener = (speaking: boolean) => void;
+const speakingListeners = new Set<Listener>();
+let isSpeaking = false;
+
+function setSpeaking(next: boolean) {
+  if (isSpeaking === next) return;
+  isSpeaking = next;
+  speakingListeners.forEach((fn) => fn(next));
+}
+
+export function subscribeSpeaking(fn: Listener): () => void {
+  speakingListeners.add(fn);
+  fn(isSpeaking);
+  return () => speakingListeners.delete(fn);
+}
+
+export function getSpeaking(): boolean {
+  return isSpeaking;
+}
+
 /**
  * Play a single short chunk via the TTS proxy. Returns a promise
  * that resolves when the audio finishes playing.
@@ -93,6 +115,7 @@ function playChunkTracked(text: string, lang: string): Promise<void> {
     }
     currentAudio = audio;
     audio.currentTime = 0;
+    audio.onplay = () => setSpeaking(true);
     audio.onended = () => {
       if (currentAudio === audio) currentAudio = null;
       resolve();
@@ -120,9 +143,14 @@ async function playProxyTTS(text: string, lang = "ur"): Promise<void> {
   narrationAbort = false;
   const chunks = chunkText(text);
 
-  for (const chunk of chunks) {
-    if (narrationAbort) break;
-    await playChunkTracked(chunk, lang);
+  setSpeaking(true);
+  try {
+    for (const chunk of chunks) {
+      if (narrationAbort) break;
+      await playChunkTracked(chunk, lang);
+    }
+  } finally {
+    setSpeaking(false);
   }
 }
 
@@ -160,6 +188,9 @@ export const speak = async (
   utterance.lang = lang;
   utterance.rate = 0.9;
   utterance.pitch = 1.1;
+  utterance.onstart = () => setSpeaking(true);
+  utterance.onend = () => setSpeaking(false);
+  utterance.onerror = () => setSpeaking(false);
 
   setTimeout(() => {
     window.speechSynthesis.speak(utterance);
@@ -180,6 +211,7 @@ export const stopSpeaking = () => {
   if (typeof window !== "undefined" && window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }
+  setSpeaking(false);
 };
 
 export const getAvailableVoices = (): Promise<SpeechSynthesisVoice[]> => {

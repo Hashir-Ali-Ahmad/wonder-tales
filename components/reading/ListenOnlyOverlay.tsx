@@ -20,10 +20,15 @@ export default function ListenOnlyOverlay({
   useEffect(() => {
     if (!active) return;
     document.body.style.overflow = "hidden";
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onStop();
+    }
+    document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
     };
-  }, [active]);
+  }, [active, onStop]);
 
   if (!active) return null;
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Calendar, Sparkles } from "lucide-react";
+import { BookOpen, Calendar, Sparkles, Download } from "lucide-react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -125,12 +125,22 @@ export default async function StoryHistoryPage({
                     )}
                   </div>
                   <p className="text-sm text-[#707070] mb-3 line-clamp-2">{s.content}</p>
-                  <div className="flex items-center gap-4 text-xs font-bold text-[#A0A0A0]">
-                    <span>by {childMeta?.name || "Unknown"}</span>
-                    <span className="flex items-center gap-1">
-                      <Calendar size={12} />
-                      {new Date(s.createdAt).toLocaleDateString()}
-                    </span>
+                  <div className="flex items-center justify-between gap-4 text-xs font-bold text-[#A0A0A0]">
+                    <div className="flex items-center gap-4 min-w-0">
+                      <span>by {childMeta?.name || "Unknown"}</span>
+                      <span className="flex items-center gap-1">
+                        <Calendar size={12} />
+                        {new Date(s.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <Link
+                      href={`/parent/history/${s._id}/print`}
+                      target="_blank"
+                      rel="noopener"
+                      className="flex items-center gap-1.5 text-[#D9536C] hover:text-[#B84158] font-black uppercase tracking-wider"
+                    >
+                      <Download size={12} /> PDF
+                    </Link>
                   </div>
                 </div>
               </div>

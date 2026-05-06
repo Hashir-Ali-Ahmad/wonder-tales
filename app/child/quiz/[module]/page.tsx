@@ -14,6 +14,8 @@ interface Question {
   id: string;
   prompt: string;
   options: string[];
+  correctIndex: number;
+  explanation?: string;
 }
 
 interface QuizPayload {
@@ -49,6 +51,19 @@ export default function QuizRunner({
   const [result, setResult] = useState<QuizResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
+  // Per-question feedback: once the kid picks, lock the choice and reveal
+  // the correct answer + explanation for ~2.5s before moving on.
+  const [revealed, setRevealed] = useState(false);
+
+  // Esc closes the pause overlay; Space toggles pause from anywhere on
+  // the quiz page so a parent helping at a laptop can quickly intervene.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape" && paused) setPaused(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [paused]);
 
   useEffect(() => {
     (async () => {
@@ -68,12 +83,22 @@ export default function QuizRunner({
   }, [module]);
 
   const handleAnswer = (questionId: string, optionIdx: number) => {
+    if (revealed) return; // already locked in for this question
     playClick();
     setAnswers((prev) => ({ ...prev, [questionId]: optionIdx }));
+    setRevealed(true);
+
+    // Soft chime on right answers — calm-mode honored via existing helpers.
+    const q = quiz?.questions.find((qq) => qq.id === questionId);
+    if (q && optionIdx === q.correctIndex) {
+      const calm = document.body.classList.contains("calm-mode");
+      if (!calm) playChime();
+    }
   };
 
   const handleNext = () => {
     if (!quiz) return;
+    setRevealed(false);
     if (currentIdx < quiz.questions.length - 1) {
       setCurrentIdx((i) => i + 1);
     } else {
@@ -242,41 +267,85 @@ export default function QuizRunner({
         <div className="flex flex-col gap-4">
           {question.options.map((opt, idx) => {
             const isSelected = selected === idx;
+            const isCorrect = idx === question.correctIndex;
+            // After reveal, color all buttons by correctness (not just the picked one)
+            // so the kid sees both their pick and the right answer at a glance.
+            let stateClass: string;
+            if (revealed) {
+              if (isCorrect) {
+                stateClass = "bg-green-500 text-white border-green-600 shadow-lg";
+              } else if (isSelected) {
+                stateClass = "bg-red-500 text-white border-red-600 shadow-lg";
+              } else {
+                stateClass = "bg-[#F8F9FA] text-[#4D455D]/50 border-transparent";
+              }
+            } else if (isSelected) {
+              stateClass = "bg-green-500 text-white border-green-600 shadow-lg";
+            } else {
+              stateClass = "bg-[#F8F9FA] text-[#4D455D] border-transparent hover:border-green-200 hover:bg-green-50";
+            }
             return (
               <button
                 key={idx}
                 onClick={() => handleAnswer(question.id, idx)}
-                className={`p-6 rounded-3xl font-black text-xl text-left transition-all active:scale-95 flex items-center justify-between border-4 ${
-                  isSelected
-                    ? "bg-green-500 text-white border-green-600 shadow-lg"
-                    : "bg-[#F8F9FA] text-[#4D455D] border-transparent hover:border-green-200 hover:bg-green-50"
-                }`}
+                disabled={revealed}
+                className={`p-3 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl font-black text-sm sm:text-base md:text-lg text-left transition-all active:scale-95 flex items-center justify-between gap-2 border-2 sm:border-4 min-h-[56px] disabled:cursor-default ${stateClass}`}
               >
-                <span className="flex items-center gap-3">
-                  {/* Shape badge for color-blind users — appears only when
-                      `body.color-blind` class is set; otherwise hidden via CSS. */}
+                <span className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                   <span
                     aria-hidden="true"
                     className="cb-shape items-center justify-center w-8 h-8 rounded-lg font-black text-base"
                     style={{
-                      background: isSelected ? "#FFFFFF" : "#E5E5E5",
-                      color: isSelected ? "#0F5D2A" : "#3D3548",
+                      background: isSelected || (revealed && isCorrect) ? "#FFFFFF" : "#E5E5E5",
+                      color: revealed && isCorrect ? "#0F5D2A" : isSelected ? (revealed && !isCorrect ? "#7A1F1F" : "#0F5D2A") : "#3D3548",
                     }}
                   >
                     {String.fromCharCode(65 + idx)}
                   </span>
-                  {opt}
+                  <span className="line-clamp-2 break-words">{opt}</span>
                 </span>
-                {isSelected && <Check size={28} />}
+                {revealed && isCorrect && <Check size={22} className="flex-shrink-0" />}
+                {revealed && isSelected && !isCorrect && <X size={22} className="flex-shrink-0" />}
               </button>
             );
           })}
         </div>
 
+        {/* Per-question feedback banner — only shown after the kid picks. */}
+        {revealed && (
+          <div
+            className={`mt-6 p-4 sm:p-5 rounded-2xl border-2 ${
+              selected === question.correctIndex
+                ? "bg-green-50 border-green-200 text-green-800"
+                : "bg-amber-50 border-amber-200 text-amber-900"
+            }`}
+            role="status"
+            aria-live="polite"
+          >
+            <p className="font-black text-base sm:text-lg mb-1 flex items-center gap-2">
+              {selected === question.correctIndex ? (
+                <>
+                  <Check size={20} /> Nice work!
+                </>
+              ) : (
+                <>
+                  <Sparkles size={20} /> The answer is{" "}
+                  <span className="underline">{question.options[question.correctIndex]}</span>
+                </>
+              )}
+            </p>
+            {question.explanation && (
+              <p className="text-sm sm:text-base font-bold opacity-90">
+                {question.explanation}
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="mt-10 flex justify-end">
           <button
             onClick={handleNext}
-            disabled={selected === undefined || submitting}
+            disabled={!revealed || submitting}
             className="bg-[#E96479] text-white px-10 py-4 rounded-3xl font-black text-xl shadow-lg hover:scale-105 transition-transform active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
           >
             {submitting

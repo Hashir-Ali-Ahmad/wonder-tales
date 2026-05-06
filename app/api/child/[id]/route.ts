@@ -4,6 +4,9 @@ import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import Story from "@/models/Story";
+import ReadHistory from "@/models/ReadHistory";
+import WatchHistory from "@/models/WatchHistory";
+import SessionLog from "@/models/SessionLog";
 import { isParentOrAdmin } from "@/lib/auth-helpers";
 
 export async function DELETE(
@@ -33,10 +36,15 @@ export async function DELETE(
       );
     }
 
-    // Delete all stories belonging to this child
-    await Story.deleteMany({ childId: id });
+    // Cascade delete: every record we hold for this child. Required for
+    // COPPA/GDPR right-to-erasure; also keeps the DB clean of orphans.
+    await Promise.all([
+      Story.deleteMany({ childId: id }),
+      ReadHistory.deleteMany({ childId: id }),
+      WatchHistory.deleteMany({ childId: id }),
+      SessionLog.deleteMany({ childId: id }),
+    ]);
 
-    // Delete the child profile
     await Child.findByIdAndDelete(id);
 
     return NextResponse.json({ success: true });

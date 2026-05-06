@@ -2,7 +2,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Play } from "lucide-react";
+import { Play, Gamepad2 } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 
 export default async function ChildGamesPage() {
   const session = await getServerSession(authOptions);
@@ -23,19 +24,12 @@ export default async function ChildGamesPage() {
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-8">
-      <header className="flex items-center gap-4 mb-10">
-        <Link
-          href="/child/dashboard"
-          className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#707070] hover:text-[#E96479] transition-colors"
-          aria-label="Back to dashboard"
-        >
-          <ArrowLeft size={22} />
-        </Link>
-        <div>
-          <h1 className="text-4xl font-black text-[#E96479]">Games</h1>
-          <p className="text-[#707070] font-bold">Play fun arcade games!</p>
-        </div>
-      </header>
+      <PageHeader
+        backHref="/child/dashboard"
+        title="Games"
+        subtitle="Play fun arcade games!"
+        icon={<Gamepad2 className="text-[#E96479]" />}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {games.map((game) => (

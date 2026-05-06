@@ -1,9 +1,17 @@
 import { ReactNode } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { LayoutDashboard, BookOpen, Film, Shield, Users, LogOut } from "lucide-react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Admin",
+    template: "%s — Admin · WonderTales",
+  },
+};
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await getServerSession(authOptions);

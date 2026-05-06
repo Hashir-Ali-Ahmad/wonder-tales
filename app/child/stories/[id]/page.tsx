@@ -12,6 +12,7 @@ import BlinkReminder from "@/components/screen-safety/BlinkReminder";
 import ReadingControls from "@/components/reading/ReadingControls";
 import ListenOnlyOverlay from "@/components/reading/ListenOnlyOverlay";
 import { useReadingSettings, readingStyle } from "@/components/reading/useReadingSettings";
+import FavoriteButton from "@/components/FavoriteButton";
 import gsap from "gsap";
 
 export default function StorybookPage({ params }: { params: Promise<{ id: string }> }) {
@@ -85,97 +86,137 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
   );
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 lg:p-12 relative overflow-hidden">
+    <div className="h-full overflow-hidden bg-[#FDF9F0] p-3 md:p-5 relative flex flex-col gap-3">
       <BlinkReminder />
       <ThemedBackground theme={story.theme} />
-      {/* Header */}
-      <header className="max-w-5xl mx-auto flex items-center justify-between mb-8 relative z-10">
-        <Link 
-          href="/child/stories" 
+
+      {/* Compact header — slim row, doesn't eat the page */}
+      <header className="flex-shrink-0 flex items-center justify-between gap-3 relative z-10">
+        <Link
+          href="/child/stories"
           onClick={handleStop}
-          className="bg-white p-4 rounded-3xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#707070]"
+          className="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#707070] flex-shrink-0"
         >
-          <ArrowLeft size={24} />
+          <ArrowLeft size={20} />
         </Link>
-        <div className="flex items-center gap-4">
-            {fromCache && (
-              <div className="flex items-center gap-1 bg-orange-50 text-orange-600 px-3 py-2 rounded-xl font-bold text-xs border border-orange-200">
-                <WifiOff size={14} /> Offline
-              </div>
-            )}
-            <button
-               onClick={isReading ? handleStop : handleRead}
-               className={`p-4 rounded-full shadow-lg transition-all active:scale-90 ${
-                 isReading ? "bg-red-500 text-white animate-pulse" : "bg-[#FFD93D] text-[#4D455D]"
-               }`}
-            >
-               {isReading ? <RefreshCcw size={32} /> : <Volume2 size={32} />}
-            </button>
+        <h1
+          className={`flex-1 min-w-0 truncate text-lg md:text-xl font-black text-[#4D455D] text-center ${isUrdu ? "font-urdu" : ""}`}
+          dir={isUrdu ? "rtl" : "ltr"}
+        >
+          {story.title}
+        </h1>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {fromCache && (
+            <div className="flex items-center gap-1 bg-orange-50 text-orange-600 px-2 py-1.5 rounded-lg font-bold text-[10px] border border-orange-200">
+              <WifiOff size={12} /> Offline
+            </div>
+          )}
+          <FavoriteButton type="stories" id={id} className="px-2.5 py-2 shadow-sm" label={false} />
+          <button
+            onClick={isReading ? handleStop : handleRead}
+            className={`p-2.5 rounded-2xl shadow-md transition-all active:scale-90 ${
+              isReading ? "bg-red-500 text-white animate-pulse" : "bg-[#FFD93D] text-[#4D455D]"
+            }`}
+          >
+            {isReading ? <RefreshCcw size={20} /> : <Volume2 size={20} />}
+          </button>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto relative">
-        <div className="book-container bg-white rounded-[40px] shadow-2xl border-x-[15px] border-[#E96479] min-h-[600px] flex flex-col lg:flex-row divide-x-2 divide-[#F5F5F5] overflow-hidden">
-            
-            {/* Left Page (Visual/Intro) */}
-            <div className="lg:w-1/2 p-12 flex flex-col items-center justify-center text-center bg-red-50/30">
-                <StoryCover
-                  theme={story.theme}
-                  imageUrl={story.imgUrl}
-                  title={story.title}
-                  className="w-64 h-64 rounded-3xl mb-8 shadow-lg border-4 border-white"
-                />
-                <h1
-                  className={`text-5xl font-black text-[#4D455D] mb-6 leading-tight ${isUrdu ? "font-urdu" : ""}`}
-                  dir={isUrdu ? "rtl" : "ltr"}
-                >
-                    {story.title}
-                </h1>
-                <div className="bg-[#E96479] text-white px-6 py-2 rounded-full font-black uppercase text-sm tracking-widest">
-                    {story.theme} Adventure
-                </div>
-            </div>
+      {/* Book. Outer page never scrolls. Cover is a slim strip on small
+          screens (so content gets most of the height), full vertical
+          column on desktop. The CONTENT PANEL is the only thing that
+          scrolls — internally — at every breakpoint. The book-container
+          uses glassmorphism so the themed animated background (jungle,
+          space, candy, etc.) shows softly through the page. */}
+      <main className="flex-1 min-h-0 relative z-10">
+        <div
+          className="book-container rounded-[28px] h-full flex flex-col lg:flex-row overflow-hidden"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.55) 100%)",
+            backdropFilter: "blur(24px) saturate(180%)",
+            WebkitBackdropFilter: "blur(24px) saturate(180%)",
+            border: "1px solid rgba(255, 255, 255, 0.6)",
+            borderLeft: "10px solid rgba(233, 100, 121, 0.85)",
+            borderRight: "10px solid rgba(233, 100, 121, 0.85)",
+            boxShadow:
+              "0 24px 48px -12px rgba(45, 67, 86, 0.22), 0 8px 24px -6px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8)",
+            // The divide-x utility doesn't take rgba via class — apply
+            // an inline custom property the inner panels can read.
+            ["--book-divide" as string]: "rgba(255, 255, 255, 0.55)",
+          }}
+        >
 
-            {/* Right Page (Content) */}
-            <div
-              className={`lg:w-1/2 p-12 md:p-16 flex flex-col ${isUrdu ? "font-urdu" : ""}`}
-              dir={isUrdu ? "rtl" : "ltr"}
+          {/* Cover — slim horizontal row on small/tablet, full vertical
+              panel on desktop. Translucent so the themed bg bleeds through.
+              Always justify-center so the cover content is anchored to the
+              middle of whatever vertical space the panel occupies (a slim
+              strip on phones, the full left column on tablets+). */}
+          <div
+            className="lg:w-2/5 p-3 lg:p-6 flex flex-row lg:flex-col items-center justify-center gap-3 lg:gap-0 text-left lg:text-center flex-shrink-0"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(255, 230, 230, 0.35) 0%, rgba(255, 217, 61, 0.18) 100%)",
+              borderRight: "1px solid rgba(255, 255, 255, 0.55)",
+              borderBottom: "1px solid rgba(255, 255, 255, 0.55)",
+            }}
+          >
+            <StoryCover
+              theme={story.theme}
+              imageUrl={story.imgUrl}
+              title={story.title}
+              className="w-14 h-14 lg:w-44 lg:h-44 lg:mb-3 rounded-2xl shadow-lg border-2 lg:border-4 border-white flex-shrink-0"
+            />
+            {/* On small/tablet (flex-row): flex-1 lets the title block consume
+                remaining horizontal width so long titles can truncate.
+                On lg+ (flex-col): flex-none so this block takes only its content
+                height — otherwise it would grow vertically and pin the cover
+                image to the top, defeating the parent's justify-center. */}
+            <div className="flex-1 lg:flex-none min-w-0">
+              <h2
+                className={`text-sm lg:text-2xl font-black text-[#4D455D] leading-tight line-clamp-2 ${isUrdu ? "font-urdu" : ""}`}
+                dir={isUrdu ? "rtl" : "ltr"}
+              >
+                {story.title}
+              </h2>
+              <div className="bg-[#E96479] text-white px-2.5 py-0.5 lg:px-3 lg:py-1 rounded-full font-black uppercase text-[9px] lg:text-[10px] tracking-widest mt-1 lg:mt-2 inline-block">
+                {story.theme} Adventure
+              </div>
+            </div>
+          </div>
+
+          {/* Content panel — INTERNAL scroll at every screen size. Bottom
+              padding ensures the moral box never sits under the floating
+              chrome at the page bottom. */}
+          <div
+            className={`flex-1 min-h-0 overflow-y-auto p-5 lg:p-8 ${isUrdu ? "font-urdu" : ""}`}
+            style={{ paddingBottom: "120px" }}
+            dir={isUrdu ? "rtl" : "ltr"}
+          >
+            <p
+              style={readingStyle(reading)}
+              className={`font-medium first-letter:text-5xl first-letter:font-black first-letter:text-[#D9536C] max-w-[60ch] ${
+                isUrdu
+                  ? "first-letter:float-right first-letter:ml-2 font-urdu"
+                  : "first-letter:float-left first-letter:mr-2"
+              }`}
             >
-                <div className="max-w-[60ch]">
-                    <p
-                      style={readingStyle(reading)}
-                      className={`font-medium first-letter:text-7xl first-letter:font-black first-letter:text-[#D9536C] ${
-                        isUrdu
-                          ? "first-letter:float-right first-letter:ml-3 font-urdu"
-                          : "first-letter:float-left first-letter:mr-3"
-                      }`}
-                    >
-                        {story.content}
-                    </p>
-                </div>
+              {story.content}
+            </p>
 
-                <div className="mt-auto pt-12">
-                   <div className="bg-green-50 p-8 rounded-[30px] border-4 border-dashed border-green-200">
-                      <h3 className="text-xl font-black text-green-700 mb-2 flex items-center gap-2">
-                         <Sparkles size={20} /> {isUrdu ? "سبق" : "The Moral of the Story"}
-                      </h3>
-                      <p className="text-lg font-bold text-green-600">
-                         {story.moral}
-                      </p>
-                   </div>
-                </div>
+            <div className="mt-6 bg-green-50 p-4 rounded-2xl border-2 border-dashed border-green-200">
+              <h3 className="text-sm font-black text-green-700 mb-1 flex items-center gap-1.5">
+                <Sparkles size={16} /> {isUrdu ? "سبق" : "The Moral"}
+              </h3>
+              <p className="text-sm font-bold text-green-600">
+                {story.moral}
+              </p>
             </div>
+          </div>
         </div>
 
-        {/* Page Decorations */}
-        <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 opacity-20 rotate-12">
-           <Star size={300} className="text-[#FFD93D]" />
-        </div>
       </main>
-
-      <footer className="max-w-5xl mx-auto mt-12 text-center pb-12">
-         <p className="text-[#A0A0A0] font-bold uppercase tracking-widest">A WonderTales Original Magic Story</p>
-      </footer>
 
       <ReadingControls onListenOnly={handleListenOnly} />
       <ListenOnlyOverlay active={listenOnly} onStop={handleStop} />

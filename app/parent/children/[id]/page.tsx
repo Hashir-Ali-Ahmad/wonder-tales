@@ -131,12 +131,19 @@ export default function ChildDetailPage({
             Missions
           </h2>
           {!showForm && (
-            <button
-              onClick={() => setShowForm(true)}
-              className="flex items-center gap-2 bg-[#E96479] text-white px-4 py-2 rounded-2xl font-bold shadow-sm hover:shadow-md transition-all active:scale-95"
-            >
-              <Plus size={18} /> Assign Mission
-            </button>
+            pending.length > 0 ? (
+              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#FDF9F0] border-2 border-[#F5C84B] text-[#3D3548] text-xs font-bold">
+                <Sparkles size={14} className="text-[#D9536C]" />
+                One mission at a time — wait for it to be completed
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowForm(true)}
+                className="flex items-center gap-2 bg-[#E96479] text-white px-4 py-2 rounded-2xl font-bold shadow-sm hover:shadow-md transition-all active:scale-95"
+              >
+                <Plus size={18} /> Assign Mission
+              </button>
+            )
           )}
         </div>
 

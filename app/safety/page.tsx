@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Designed for Eye Health — WonderTales",
+  title: "Designed for Eye Health",
   description:
     "Every screen-safety, sensory, and developmental feature WonderTales ships with — backed by AAP, AAO, and WHO guidance.",
 };

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ENGLISH_ALPHABETS } from "@/lib/constants/alphabets";
 import { speak } from "@/lib/speech-utils";
 import gsap from "gsap";
-import { ArrowLeft, Volume2, Sparkles, Check } from "lucide-react";
+import { Volume2, Sparkles, Check } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
@@ -60,25 +61,14 @@ export default function EnglishAlphabetPage() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-[#FDF9F0] p-6">
-      <header className="max-w-6xl mx-auto flex items-center justify-between mb-8">
-        <Link
-          href="/child/learn"
-          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-[#E96479] shadow-sm hover:shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft size={20} /> Back
-        </Link>
-        <div className="text-center">
-          <h1 className="text-3xl font-black text-[#4D455D] flex items-center gap-3">
-            <Sparkles className="text-[#FFD93D]" />
-            English Alphabets
-          </h1>
-          <p className="text-sm font-bold text-[#707070] mt-1">
-            {visited.size}/{ENGLISH_ALPHABETS.length} letters explored
-            {progress === 100 && " — All done! "}
-          </p>
-        </div>
-        <div className="w-20"></div>
-      </header>
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          backHref="/child/learn"
+          title="English Alphabets"
+          subtitle={`${visited.size}/${ENGLISH_ALPHABETS.length} letters explored${progress === 100 ? " — All done! " : ""}`}
+          icon={<Sparkles className="text-[#FFD93D]" />}
+        />
+      </div>
 
       <div
         ref={gridRef}

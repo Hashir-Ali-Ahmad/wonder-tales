@@ -4,7 +4,8 @@ import { useState } from "react";
 import { speak } from "@/lib/speech-utils";
 import { COLORS, SHAPES } from "@/lib/constants/colors-shapes";
 import Link from "next/link";
-import { ArrowLeft, Palette, Check } from "lucide-react";
+import { Palette, Check } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
 
@@ -60,24 +61,14 @@ export default function ColorsShapesPage() {
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6">
-      <header className="max-w-6xl mx-auto flex items-center justify-between mb-8">
-        <Link
-          href="/child/learn"
-          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-[#E96479] shadow-sm hover:shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft size={20} /> Back
-        </Link>
-        <div className="text-center">
-          <h1 className="text-3xl font-black text-[#4D455D] flex items-center gap-3">
-            <Palette className="text-purple-500" />
-            Colors & Shapes
-          </h1>
-          <p className="text-sm font-bold text-[#707070] mt-1">
-            {visited}/{totalItems} explored
-          </p>
-        </div>
-        <div className="w-20"></div>
-      </header>
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          backHref="/child/learn"
+          title="Colors & Shapes"
+          subtitle={`${visited}/${totalItems} explored`}
+          icon={<Palette className="text-purple-500" />}
+        />
+      </div>
 
       {/* Colors Section */}
       <div className="max-w-6xl mx-auto mb-12">

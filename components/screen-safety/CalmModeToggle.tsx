@@ -1,7 +1,20 @@
 "use client";
 
 import { Leaf, Zap } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useScreenSafety, setScreenSafety } from "./useScreenSafety";
+
+const HIDDEN_ROUTES = [
+  "/child/dashboard",
+  "/child/achievements",
+  "/child/stories",
+  "/child/books",
+  "/child/cartoons",
+  "/child/games",
+  "/child/poems",
+  "/child/learn",
+  "/child/quiz",
+];
 
 /**
  * Floating toggle that sits at the bottom-left next to the SoftMode
@@ -10,8 +23,12 @@ import { useScreenSafety, setScreenSafety } from "./useScreenSafety";
  * confetti, no decorative emoji, calm background.
  */
 export default function CalmModeToggle() {
+  const pathname = usePathname() || "";
   const cfg = useScreenSafety();
   const active = cfg.calmMode;
+
+  // Hidden where an inline toggle is rendered in the page header.
+  if (HIDDEN_ROUTES.includes(pathname)) return null;
 
   return (
     <button

@@ -95,3 +95,22 @@ export function getTodaysChallenge(childId: string): DailyChallenge {
     id: `${today}-${index}`,
   };
 }
+
+/**
+ * Sneak-peek of tomorrow's challenge — used on the dashboard to give
+ * kids a reason to come back. Same deterministic hash but seeded with
+ * tomorrow's date.
+ */
+export function getTomorrowsChallenge(childId: string): DailyChallenge {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const dateStr = tomorrow.toISOString().split("T")[0];
+  const seed = `${childId}-${dateStr}`;
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
+  }
+  const index = Math.abs(hash) % CHALLENGE_POOL.length;
+  const challenge = CHALLENGE_POOL[index];
+  return { ...challenge, id: `${dateStr}-${index}` };
+}

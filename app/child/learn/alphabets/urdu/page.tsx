@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { URDU_ALPHABETS } from "@/lib/constants/alphabets";
 import { speak } from "@/lib/speech-utils";
 import gsap from "gsap";
-import { ArrowLeft, Volume2, Sparkles, Check } from "lucide-react";
+import { Volume2, Sparkles, Check } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
@@ -64,27 +65,14 @@ export default function UrduAlphabetPage() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-[#FDF9F0] p-6" dir="rtl">
-      <header className="max-w-6xl mx-auto flex items-center justify-between mb-8">
-        <Link
-          href="/child/learn"
-          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-[#E96479] shadow-sm hover:shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft size={20} className="rotate-180" /> واپس
-        </Link>
-
-        <div className="text-center">
-          <h1 className="text-4xl font-black text-[#4D455D] flex items-center gap-3 font-urdu">
-            اردو حروف تہجی
-            <Sparkles className="text-[#FFD93D]" />
-          </h1>
-          <p className="text-sm font-bold text-[#707070] mt-1">
-            {visited.size}/{URDU_ALPHABETS.length} حروف سیکھے
-            {progress === 100 && " — مکمل! "}
-          </p>
-        </div>
-
-        <div className="w-20"></div>
-      </header>
+      <div className="max-w-6xl mx-auto" dir="ltr">
+        <PageHeader
+          backHref="/child/learn"
+          title="اردو حروف تہجی"
+          subtitle={`${visited.size}/${URDU_ALPHABETS.length} حروف سیکھے${progress === 100 ? " — مکمل! " : ""}`}
+          icon={<Sparkles className="text-[#FFD93D]" />}
+        />
+      </div>
 
       <div
         ref={gridRef}

@@ -85,6 +85,25 @@ export async function POST(
     return NextResponse.json({ error: "Child not found" }, { status: 404 });
   }
 
+  // One mission at a time per child. The kid's dashboard only surfaces a
+  // single pending mission, and child psychology/screen-time research backs
+  // up "one focused task at a time" for ages 3-8. Parents must wait for the
+  // current mission to be marked completed before queuing the next one.
+  const existingPending = (child.assignments || []).find(
+    (a: Assignment) => a.status === "pending"
+  );
+  if (existingPending) {
+    return NextResponse.json(
+      {
+        error:
+          "This child already has a pending mission. Wait until it is completed before assigning a new one.",
+        code: "PENDING_MISSION_EXISTS",
+        pendingTitle: existingPending.title,
+      },
+      { status: 409 }
+    );
+  }
+
   const newAssignment = {
     module,
     title: title.trim(),

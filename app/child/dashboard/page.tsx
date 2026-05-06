@@ -1,16 +1,20 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Sparkles, BookOpen, Star, Play, Trophy, Library, Film, Music, Gamepad2 } from "lucide-react";
-import LogoutButton from "@/components/LogoutButton";
+import { Sparkles, BookOpen, Play, Library, Film, Music, Gamepad2, Star } from "lucide-react";
 import AvatarDisplay from "@/components/AvatarDisplay";
-import FloatingMascot from "@/components/Mascot";
 import AmbientBackground from "@/components/AmbientBackground";
+import DashboardMenu from "@/components/screen-safety/DashboardMenu";
+import BadgeCelebration from "@/components/BadgeCelebration";
+import StreakCelebration from "@/components/StreakCelebration";
+import KidsTour from "@/components/KidsTour";
+import { BADGES } from "@/lib/badges";
 import Link from "next/link";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import type { Assignment } from "@/types/models";
 import { getTodaysChallenge } from "@/lib/daily-challenge";
+import { updateStreak } from "@/lib/streak";
 
 export default async function ChildDashboard() {
   const session = await getServerSession(authOptions);
@@ -26,10 +30,20 @@ export default async function ChildDashboard() {
     redirect("/auth/signin");
   }
 
+  // Daily-presence streak: bump on every dashboard load. updateStreak is
+  // idempotent — same-day visits don't double-count, consecutive days
+  // increment, gaps of 2+ days reset to 1. This way the streak reflects
+  // "days the child showed up" rather than only days they earned XP.
+  const presenceStreak = await updateStreak(session.user.id);
+
   const xp = child.progress?.xp || 0;
   const level = child.progress?.level || 1;
   const xpProgress = xp % 100;
-  const streak = child.progress?.streak?.current || 0;
+  const streak = presenceStreak.current;
+  const earnedBadges: string[] = child.progress?.badges || [];
+  const badgeCatalog = Object.fromEntries(
+    BADGES.map((b) => [b.id, { title: b.name, emoji: b.emoji, description: b.description }])
+  );
   const assignments = (child.assignments || []) as Assignment[];
   const pendingAssignment = assignments.find((a) => a.status === "pending");
   const dailyChallenge = getTodaysChallenge(session.user.id);
@@ -47,125 +61,134 @@ export default async function ChildDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-8 relative overflow-hidden">
+    <div className="h-full overflow-hidden bg-[#FDF9F0] p-3 md:p-5 flex flex-col gap-3 relative">
+      <BadgeCelebration earned={earnedBadges} catalog={badgeCatalog} />
+      <StreakCelebration streak={streak} />
+      <KidsTour />
       <div className="calm-hide" aria-hidden="true">
         <AmbientBackground variant="stars" density="medium" />
       </div>
-      {/* Child Header */}
-      <header className="flex justify-between items-center mb-12">
-        <div className="flex items-center gap-4">
-          <AvatarDisplay avatar={child.avatar || session.user.avatar} size="lg" />
-          <div>
-            <h1 className="text-3xl font-black text-[#E96479]">Hi, {session.user?.name}!</h1>
+
+      {/* Slim Header — avatar + name + level only. Everything else lives
+          inside the hamburger menu so the dashboard cards have room. */}
+      <header className="flex-shrink-0 flex justify-between items-center gap-3 relative z-10">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <AvatarDisplay avatar={child.avatar || session.user.avatar} size="md" />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-black text-[#E96479] truncate leading-tight">
+              Hi, {session.user?.name}!
+            </h1>
             <div className="flex gap-2 items-center">
-              <span className="bg-[#FFD93D] text-[#E96479] text-xs font-black px-2 py-0.5 rounded-full uppercase">
-                Level {level}
+              <span className="bg-[#FFD93D] text-[#E96479] text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                Lvl {level}
               </span>
-              <div className="w-32 h-3 bg-gray-200 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#E96479] transition-all"
-                  style={{ width: `${xpProgress}%` }}
-                ></div>
+              <div className="flex-1 max-w-[140px] h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div className="h-full bg-[#E96479] transition-all" style={{ width: `${xpProgress}%` }} />
               </div>
-              <span className="text-xs font-bold text-[#707070]">
-                {xpProgress}/100
-              </span>
+              <span className="text-[10px] font-bold text-[#707070] hidden sm:inline">{xpProgress}/100</span>
             </div>
           </div>
         </div>
 
-        <div className="flex gap-4">
-          {streak > 0 && (
-            <div className="bg-orange-50 p-3 rounded-2xl shadow-sm border-2 border-orange-200 flex items-center gap-2" title={`${streak}-day streak!`}>
-              <span className="text-lg">🔥</span>
-              <span className="font-black text-orange-500">{streak}</span>
-            </div>
-          )}
-          <div className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] flex items-center gap-2">
-            <Star className="text-[#FFD93D] fill-[#FFD93D]" size={20} />
-            <span className="font-black text-[#4D455D]">{xp}</span>
-          </div>
-          <Link
-            href="/child/achievements"
-            className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#E96479] font-bold flex items-center gap-2 hover:shadow-md transition-all"
-            title="My Achievements"
-          >
-            <Trophy size={20} />
-          </Link>
-          <LogoutButton
-            variant="child"
-            className="bg-white p-3 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#707070] font-bold"
-          />
-        </div>
+        <DashboardMenu xp={xp} streak={streak} />
       </header>
 
-      {/* Daily Challenge Card */}
-      <div className="mb-6 bg-gradient-to-r from-[#FFD93D] to-[#FF8F56] p-6 rounded-[30px] text-[#4D455D] flex items-center justify-between shadow-xl">
-        <div className="flex items-center gap-4">
-          <span className="text-5xl">{dailyChallenge.emoji}</span>
-          <div>
-            <p className="text-xs font-black uppercase tracking-widest opacity-70">Today&apos;s Challenge</p>
-            <h3 className="text-xl font-black">{dailyChallenge.title}</h3>
-            <p className="font-bold opacity-80">{dailyChallenge.description} — earn {dailyChallenge.xpReward} bonus XP!</p>
-          </div>
-        </div>
+      {/* Slim banners row — Daily challenge + (optional) Parent mission.
+          When a mission is assigned, both banners share the row at sm+; on
+          small phones they stack into two slim rows so neither gets squashed. */}
+      <div className={`flex-shrink-0 grid gap-2 sm:gap-3 relative z-10 ${pendingAssignment ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
         <Link
           href={dailyChallenge.href}
-          className="bg-white text-[#E96479] px-6 py-3 rounded-2xl font-black text-lg hover:scale-105 transition-transform active:scale-95 shadow-lg whitespace-nowrap"
+          className="bg-gradient-to-r from-[#FFD93D] to-[#FF8F56] px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-[#4D455D] flex items-center justify-between shadow-md hover:shadow-lg transition-shadow min-w-0"
         >
-          Let&apos;s Go!
-        </Link>
-      </div>
-
-      {/* Parent Assignment Banner — only shows when a real assignment is pending */}
-      {pendingAssignment && (
-        <div className="mb-10 bg-[#E96479] p-8 rounded-[40px] text-white flex items-center justify-between shadow-2xl relative overflow-hidden">
-          <Sparkles className="absolute left-4 top-4 opacity-20" size={64} />
-          <div>
-            <p className="text-sm font-black uppercase tracking-widest mb-1 opacity-80">Parent Message</p>
-            <h3 className="text-2xl font-black">You have a new mission!</h3>
-            <p className="font-bold">{pendingAssignment.title || "Complete your assigned mission to earn a badge."}</p>
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span className="text-2xl sm:text-3xl flex-shrink-0">{dailyChallenge.emoji}</span>
+            <div className="min-w-0">
+              <p className="text-[9px] font-black uppercase tracking-widest opacity-70 truncate">Today&apos;s Challenge</p>
+              <h3 className="text-xs sm:text-sm font-black truncate">
+                {dailyChallenge.title}
+                <span className="opacity-70 font-bold"> · +{dailyChallenge.xpReward} XP</span>
+              </h3>
+            </div>
           </div>
+          <span className="bg-white text-[#E96479] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-black text-[10px] sm:text-xs uppercase tracking-wider whitespace-nowrap flex-shrink-0">
+            Go!
+          </span>
+        </Link>
+
+        {pendingAssignment && (
           <Link
             href={missionHref(pendingAssignment.module, String(pendingAssignment._id))}
-            className="bg-white text-[#E96479] px-8 py-4 rounded-3xl font-black text-xl hover:scale-105 transition-transform active:scale-95 shadow-lg block"
+            className="bg-[#E96479] px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-white flex items-center justify-between shadow-md hover:shadow-lg transition-shadow min-w-0"
           >
-            Start Mission
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <Sparkles className="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="min-w-0">
+                <p className="text-[9px] font-black uppercase tracking-widest opacity-80 truncate">Parent Mission</p>
+                <h3 className="text-xs sm:text-sm font-black truncate">{pendingAssignment.title || "New mission!"}</h3>
+              </div>
+            </div>
+            <span className="bg-white text-[#E96479] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-black text-[10px] sm:text-xs uppercase tracking-wider whitespace-nowrap flex-shrink-0">
+              Start
+            </span>
           </Link>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Main Adventure Grid — My Stories is the hero (spans 2 cols) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {/* Adventure grid — fills remaining viewport height. Always 3 cols × 3 rows
+          (even on tablet portrait at 580px) so the dashboard fits 100vh on
+          every kid-target device. Hero "My Stories" spans 2 cols on row 1. */}
+      <div className="flex-1 min-h-0 grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3 relative z-10">
         <Link
           href="/child/stories"
-          className="md:col-span-2 bg-gradient-to-br from-[#FFD93D] to-[#E96479] p-10 rounded-[50px] border-4 border-white shadow-2xl hover:-translate-y-2 transition-all cursor-pointer group relative overflow-hidden block min-h-[240px]"
+          className="col-span-2 bg-gradient-to-br from-[#E96479] to-[#FFD93D] rounded-2xl lg:rounded-3xl border-2 border-white shadow-lg hover:-translate-y-1 transition-all cursor-pointer group relative overflow-hidden block min-h-0"
         >
-          <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-bl-full"></div>
-          <div className="absolute -bottom-6 -right-6 text-white/20 text-[180px] font-black leading-none select-none pointer-events-none">
+          <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-bl-full pointer-events-none"></div>
+          <div className="absolute -bottom-6 -right-6 text-white/20 text-[120px] lg:text-[150px] font-black leading-none select-none pointer-events-none">
             ✦
           </div>
-          <div className="relative z-10 flex flex-col h-full">
-            <div className="bg-white/20 backdrop-blur-sm rounded-2xl w-fit p-3 mb-6">
-              <BookOpen size={40} className="text-white" />
+          <div className="relative z-10 flex flex-col h-full p-3 sm:p-4 lg:p-5">
+            <div className="bg-white/20 backdrop-blur-sm rounded-lg sm:rounded-xl w-fit p-1.5 sm:p-2">
+              <BookOpen className="text-white w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7" />
             </div>
-            <h2 className="text-5xl font-black text-white mb-3 drop-shadow-sm">My Stories</h2>
-            <p className="text-white/90 font-bold text-lg max-w-md">
+            <h2
+              className="text-xl sm:text-2xl lg:text-4xl font-black text-white leading-tight mt-1.5 sm:mt-2"
+              style={{ textShadow: "0 2px 4px rgba(0,0,0,0.25)" }}
+            >
+              My Stories
+            </h2>
+            <p
+              className="text-white font-bold text-[11px] sm:text-sm lg:text-base mt-1 max-w-md hidden sm:block"
+              style={{ textShadow: "0 1px 2px rgba(0,0,0,0.25)" }}
+            >
               Read magical tales made just for you — or create a brand new one!
             </p>
-            <div className="mt-auto pt-8 flex items-center gap-3">
-              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-[#E96479] group-hover:scale-110 transition-transform shadow-lg">
-                <Play fill="currentColor" size={22} />
+            <div className="mt-auto pt-2 flex items-center gap-2 sm:gap-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-white rounded-full flex items-center justify-center text-[#E96479] group-hover:scale-110 transition-transform shadow-lg flex-shrink-0">
+                <Play fill="currentColor" className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5" />
               </div>
-              <span className="text-white font-black text-lg uppercase tracking-wider">Start Reading</span>
+              <span className="text-white font-black text-[11px] sm:text-sm lg:text-base uppercase tracking-wider">
+                Start Reading
+              </span>
             </div>
           </div>
         </Link>
 
         {[
           {
+            href: "/child/favorites",
+            gradient: "linear-gradient(135deg, #D9536C 0%, #FFB347 50%, #FFD93D 100%)",
+            solid: "#D9536C",
+            title: "Favorites",
+            desc: "Your starred adventures!",
+            emoji: "⭐",
+            Icon: Star,
+            pattern: "stripes",
+            tilt: "-1",
+          },
+          {
             href: "/child/learn",
-            gradient: "linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)",
+            gradient: "linear-gradient(135deg, #2563EB 0%, #60A5FA 100%)",
             solid: "#2563EB",
             title: "Learning Area",
             desc: "Alphabets, Numbers & Fun Games!",
@@ -176,7 +199,7 @@ export default async function ChildDashboard() {
           },
           {
             href: "/child/quiz",
-            gradient: "linear-gradient(135deg, #34D399 0%, #059669 100%)",
+            gradient: "linear-gradient(135deg, #059669 0%, #34D399 100%)",
             solid: "#059669",
             title: "Mastery Quiz",
             desc: "Test your knowledge & earn stars!",
@@ -187,7 +210,7 @@ export default async function ChildDashboard() {
           },
           {
             href: "/child/books",
-            gradient: "linear-gradient(135deg, #FDBA74 0%, #EA580C 100%)",
+            gradient: "linear-gradient(135deg, #EA580C 0%, #FDBA74 100%)",
             solid: "#EA580C",
             title: "Books",
             desc: "Read amazing stories & learn!",
@@ -198,7 +221,7 @@ export default async function ChildDashboard() {
           },
           {
             href: "/child/cartoons",
-            gradient: "linear-gradient(135deg, #C084FC 0%, #7C3AED 100%)",
+            gradient: "linear-gradient(135deg, #7C3AED 0%, #C084FC 100%)",
             solid: "#7C3AED",
             title: "Cartoons",
             desc: "Watch fun educational videos!",
@@ -209,7 +232,7 @@ export default async function ChildDashboard() {
           },
           {
             href: "/child/poems",
-            gradient: "linear-gradient(135deg, #F9A8D4 0%, #DB2777 100%)",
+            gradient: "linear-gradient(135deg, #DB2777 0%, #F9A8D4 100%)",
             solid: "#DB2777",
             title: "Poems & Rhymes",
             desc: "AI creates rhymes just for you!",
@@ -220,7 +243,7 @@ export default async function ChildDashboard() {
           },
           {
             href: "/child/games",
-            gradient: "linear-gradient(135deg, #818CF8 0%, #4338CA 100%)",
+            gradient: "linear-gradient(135deg, #4338CA 0%, #818CF8 100%)",
             solid: "#4338CA",
             title: "Games",
             desc: "Play fun arcade games!",
@@ -233,28 +256,26 @@ export default async function ChildDashboard() {
           <Link
             key={card.href}
             href={card.href}
-            className={`group relative rounded-[40px] shadow-xl hover:-translate-y-2 ${card.tilt === "-1" ? "hover:-rotate-1" : "hover:rotate-1"} transition-all cursor-pointer block min-h-[220px]`}
+            className={`group relative rounded-2xl lg:rounded-3xl shadow-lg hover:-translate-y-1 ${card.tilt === "-1" ? "hover:-rotate-1" : "hover:rotate-1"} transition-all cursor-pointer block min-h-0`}
           >
-            {/* Big raised emoji sticker, half-hanging off the top-right rounded corner */}
             <div
               data-calm-hide
-              style={{ top: "-20px", right: "-14px", transform: "rotate(18deg)", fontSize: "72px" }}
-              className="absolute z-20 leading-none drop-shadow-[0_8px_10px_rgba(0,0,0,0.4)] group-hover:scale-110 group-hover:rotate-[25deg] transition-transform pointer-events-none select-none"
+              className="absolute z-20 leading-none drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)] group-hover:scale-110 transition-transform pointer-events-none select-none text-[34px] sm:text-[44px] lg:text-[60px]"
+              style={{ top: "-12px", right: "-8px", transform: "rotate(18deg)" }}
             >
               {card.emoji}
             </div>
 
-            {/* Clipped card body carrying the gradient + pattern */}
             <div
               style={{ background: card.gradient }}
-              className="relative h-full rounded-[40px] overflow-hidden p-8 text-white"
+              className="relative h-full rounded-2xl lg:rounded-3xl overflow-hidden p-3 sm:p-4 lg:p-5 text-white flex flex-col"
             >
               {card.pattern === "dots" && (
                 <div
                   className="absolute inset-0 opacity-20 pointer-events-none"
                   style={{
-                    backgroundImage: "radial-gradient(circle, white 1.5px, transparent 1.5px)",
-                    backgroundSize: "22px 22px",
+                    backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
+                    backgroundSize: "18px 18px",
                   }}
                 />
               )}
@@ -262,24 +283,34 @@ export default async function ChildDashboard() {
                 <div
                   className="absolute inset-0 opacity-10 pointer-events-none"
                   style={{
-                    backgroundImage: "repeating-linear-gradient(45deg, white 0 2px, transparent 2px 16px)",
+                    backgroundImage: "repeating-linear-gradient(45deg, white 0 2px, transparent 2px 14px)",
                   }}
                 />
               )}
 
               <div className="relative z-10 flex flex-col h-full">
-                <div className="bg-white/25 backdrop-blur-sm rounded-2xl w-fit p-3 mb-5 -rotate-6 group-hover:rotate-6 transition-transform">
-                  <card.Icon size={36} className="text-white" />
+                <div className="bg-white/25 backdrop-blur-sm rounded-lg sm:rounded-xl w-fit p-1.5 sm:p-2 -rotate-6 group-hover:rotate-6 transition-transform">
+                  <card.Icon className="text-white w-4 h-4 sm:w-5 sm:h-5 lg:w-7 lg:h-7" />
                 </div>
-                <h2 className="text-3xl font-black mb-2 drop-shadow-sm">{card.title}</h2>
-                <p className="text-white/90 font-bold">{card.desc}</p>
+                <h2
+                  className="text-sm sm:text-lg lg:text-2xl font-black leading-tight mt-1.5 sm:mt-2.5"
+                  style={{ textShadow: "0 2px 4px rgba(0,0,0,0.3)" }}
+                >
+                  {card.title}
+                </h2>
+                <p
+                  className="text-white font-bold text-[11px] lg:text-sm mt-0.5 sm:mt-1 hidden sm:block"
+                  style={{ textShadow: "0 1px 2px rgba(0,0,0,0.3)" }}
+                >
+                  {card.desc}
+                </p>
 
-                <div className="mt-auto pt-6">
+                <div className="mt-auto pt-1.5 sm:pt-3">
                   <span
                     style={{ color: card.solid }}
-                    className="inline-flex items-center gap-2 bg-white px-5 py-2.5 rounded-full font-black text-sm uppercase tracking-wider shadow-lg group-hover:scale-105 transition-transform"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1.5 lg:px-4 lg:py-2 rounded-full font-black text-[10px] sm:text-xs lg:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform"
                   >
-                    Let&apos;s Go <Play fill="currentColor" size={14} />
+                    Let&apos;s Go <Play fill="currentColor" className="w-2.5 h-2.5 sm:w-3 sm:h-3 lg:w-3.5 lg:h-3.5" />
                   </span>
                 </div>
               </div>
@@ -288,13 +319,6 @@ export default async function ChildDashboard() {
         ))}
       </div>
 
-      <div className="calm-hide" aria-hidden="true">
-        <FloatingMascot
-          position="bottom-right"
-          size={100}
-          message={`Hi ${session.user?.name}! Ready for an adventure?`}
-        />
-      </div>
     </div>
   );
 }

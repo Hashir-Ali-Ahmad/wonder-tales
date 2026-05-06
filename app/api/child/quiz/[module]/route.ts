@@ -25,11 +25,15 @@ export async function GET(
     return NextResponse.json({ error: "Unknown quiz module" }, { status: 404 });
   }
 
+  // correctIndex is included so the kid sees instant feedback after each
+  // pick — turning a wrong guess into a teaching moment. Server still
+  // re-grades on POST, so this isn't a security boundary.
   const questions = pickQuizQuestions(module).map((q) => ({
     id: q.id,
     prompt: q.prompt,
     options: q.options,
-    // correctIndex omitted on purpose — we grade server-side on POST.
+    correctIndex: q.correctIndex,
+    explanation: q.explanation,
   }));
 
   return NextResponse.json({
@@ -119,13 +123,15 @@ export async function POST(
   });
 
   // Auto-complete any pending assignment that targets this exact quiz.
-  // Done as a separate query because you can't $set on matched-array-element
-  // and $push in the same update without array filters — simpler to split.
+  // $elemMatch is required so MongoDB matches both conditions against the
+  // same array element — without it the positional $ can target a sibling
+  // assignment that only matches one of the two conditions.
   await Child.updateOne(
     {
       _id: session.user.id,
-      "assignments.module": `quiz/${module}`,
-      "assignments.status": "pending",
+      assignments: {
+        $elemMatch: { module: `quiz/${module}`, status: "pending" },
+      },
     },
     { $set: { "assignments.$.status": "completed" } }
   );

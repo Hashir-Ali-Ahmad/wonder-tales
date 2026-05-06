@@ -2,8 +2,9 @@
 
 import { useRef, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Hash, Languages, Sparkles, Palette } from "lucide-react";
+import { Hash, Languages, Sparkles, Palette } from "lucide-react";
 import gsap from "gsap";
+import PageHeader from "@/components/PageHeader";
 
 export default function LearningHub() {
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -55,19 +56,14 @@ export default function LearningHub() {
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-8">
-      <header className="max-w-6xl mx-auto flex items-center justify-between mb-12">
-        <Link 
-          href="/child/dashboard" 
-          className="flex items-center gap-2 bg-white px-6 py-3 rounded-2xl font-bold text-[#4D455D] shadow-sm hover:shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft size={20} /> Back to Dashboard
-        </Link>
-        <div className="text-center">
-            <h1 className="text-4xl font-black text-[#4D455D]">Learning Quest</h1>
-            <p className="text-[#707070] font-bold">Pick your adventure today!</p>
-        </div>
-        <div className="w-20"></div>
-      </header>
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          backHref="/child/dashboard"
+          title="Learning Quest"
+          subtitle="Pick your adventure today!"
+          icon={<Sparkles className="text-[#FFD93D]" />}
+        />
+      </div>
 
       <div 
         ref={cardsRef}

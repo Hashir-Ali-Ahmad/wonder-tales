@@ -12,6 +12,7 @@ import ReadingControls from "@/components/reading/ReadingControls";
 import ListenOnlyOverlay from "@/components/reading/ListenOnlyOverlay";
 import { useReadingSettings, readingStyle } from "@/components/reading/useReadingSettings";
 import { playPageTurn, playFanfare } from "@/lib/sounds";
+import FavoriteButton from "@/components/FavoriteButton";
 
 interface BookPage {
   pageNumber: number;
@@ -163,7 +164,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
   }
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
+    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12" style={{ paddingBottom: "120px" }}>
       <BlinkReminder />
       <header className="max-w-4xl mx-auto flex items-center justify-between mb-6">
         <Link
@@ -183,13 +184,16 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
             Page {currentPage + 1} of {totalPages}
           </p>
         </div>
-        <button
-          onClick={readAloud}
-          className="bg-[#FFD93D] p-3 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#4D455D]"
-          title="Read aloud"
-        >
-          <Volume2 size={24} />
-        </button>
+        <div className="flex items-center gap-2">
+          <FavoriteButton type="books" id={id} className="px-3 py-2 shadow-sm" label={false} />
+          <button
+            onClick={readAloud}
+            className="bg-[#FFD93D] p-3 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#4D455D]"
+            title="Read aloud"
+          >
+            <Volume2 size={24} />
+          </button>
+        </div>
       </header>
 
       {/* Progress bar */}

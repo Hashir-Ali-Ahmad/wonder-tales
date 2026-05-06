@@ -1,26 +1,19 @@
 import Link from "next/link";
-import { ArrowLeft, Star, Sparkles } from "lucide-react";
+import { Star, Sparkles } from "lucide-react";
 import { ALL_QUIZZES } from "@/lib/quiz-data";
+import PageHeader from "@/components/PageHeader";
 
 export default function QuizPickerPage() {
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
-      <header className="max-w-6xl mx-auto flex items-center justify-between mb-12">
-        <Link
-          href="/child/dashboard"
-          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-[#E96479] shadow-sm hover:shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft size={20} /> Back
-        </Link>
-        <div className="text-center">
-          <h1 className="text-4xl font-black text-[#4D455D] flex items-center gap-3">
-            <Star className="text-green-500" fill="currentColor" />
-            Mastery Quiz
-          </h1>
-          <p className="text-[#707070] font-bold mt-1">Pick a challenge and earn stars!</p>
-        </div>
-        <div className="w-20"></div>
-      </header>
+      <div className="max-w-6xl mx-auto">
+        <PageHeader
+          backHref="/child/dashboard"
+          title="Mastery Quiz"
+          subtitle="Pick a challenge and earn stars!"
+          icon={<Star className="text-green-500" fill="currentColor" />}
+        />
+      </div>
 
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         {ALL_QUIZZES.map((quiz) => (

@@ -32,7 +32,7 @@ export function WonderOwl({ size = 120, className = "", mood = "default" }: Prop
     <svg
       width={size}
       height={size}
-      viewBox="0 0 120 120"
+      viewBox="-10 -10 140 140"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`${className} owl-${mood}`}

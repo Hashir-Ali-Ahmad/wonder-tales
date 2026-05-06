@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: false,
   },
 
+  // External thumbnails (book covers, cartoon thumbnails) come from arbitrary
+  // CDNs the admin pastes in. Whitelist HTTPS broadly so next/image can
+  // optimize them; HTTP is rejected to keep SSRF surface minimal.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    formats: ["image/avif", "image/webp"],
+  },
+
   async headers() {
     return [
       {

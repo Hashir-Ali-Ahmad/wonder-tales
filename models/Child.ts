@@ -54,6 +54,13 @@ const ChildSchema = new Schema(
         completedAt: { type: Date, default: Date.now },
       },
     ],
+    // Items the kid has starred. Stored as plain strings (book/cartoon/story
+    // _ids) so we never have to validate cross-collection references.
+    favorites: {
+      books: { type: [String], default: [] },
+      cartoons: { type: [String], default: [] },
+      stories: { type: [String], default: [] },
+    },
     // Pediatric eye-health & screen-time controls — set by the parent.
     // Defaults align with AAP guidance (≤1h for ages 3-5, ≤2h for 6-8).
     screenSafety: {

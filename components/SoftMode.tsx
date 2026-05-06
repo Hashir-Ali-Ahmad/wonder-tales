@@ -1,7 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Moon, Sun } from "lucide-react";
+
+// Routes where the floating button is unnecessary or obscures content.
+// The dashboard renders its own inline toggle inside the hamburger menu;
+// list/hub pages should also stay clean. Activity pages (story reader,
+// quiz, learn modules) keep the floating toggle as a quick access point.
+const HIDDEN_ROUTES = [
+  "/child/dashboard",
+  "/child/achievements",
+  "/child/stories",
+  "/child/books",
+  "/child/cartoons",
+  "/child/games",
+  "/child/poems",
+  "/child/learn",
+  "/child/quiz",
+];
 
 /**
  * Soft / Bedtime mode — applies a warm, blue-light-reduced filter to the
@@ -13,6 +30,7 @@ import { Moon, Sun } from "lucide-react";
  * Auto is the default.
  */
 export default function SoftMode() {
+  const pathname = usePathname() || "";
   const [mode, setMode] = useState<"auto" | "on" | "off">("auto");
   const [isActive, setIsActive] = useState(false);
 
@@ -54,6 +72,10 @@ export default function SoftMode() {
       : mode === "on"
         ? "Soft Mode: On"
         : "Soft Mode: Off";
+
+  // Pages with their own inline toggle hide the floating one to avoid
+  // obscuring their content (e.g. dashboard cards).
+  if (HIDDEN_ROUTES.includes(pathname)) return null;
 
   return (
     <button

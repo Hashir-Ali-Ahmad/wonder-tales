@@ -8,6 +8,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import LiveActivityFeed from "@/components/LiveActivityFeed";
 import HealthyHabitsWidget from "@/components/HealthyHabitsWidget";
+import PWAInstall from "@/components/PWAInstall";
+import TodaySnapshot from "@/components/TodaySnapshot";
 import type { LearningHistoryEntry } from "@/types/models";
 
 export default async function ParentDashboard() {
@@ -79,6 +81,9 @@ export default async function ParentDashboard() {
           </div>
         </div>
       </div>
+
+      {/* Today snapshot — what the kids did today, glanceable. */}
+      <TodaySnapshot />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Children List */}
@@ -157,6 +162,10 @@ export default async function ParentDashboard() {
         {/* Live Activity (Socket.IO) */}
         <LiveActivityFeed parentId={session?.user?.id!} />
       </div>
+
+      {/* "Add to Home Screen" prompt — only fires on browsers that
+          support beforeinstallprompt and only the first time. */}
+      <PWAInstall />
     </div>
   );
 }

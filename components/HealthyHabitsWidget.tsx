@@ -64,6 +64,14 @@ export default function HealthyHabitsWidget({
     return "#D9536C"; // red
   }
 
+  /** Text label for accessibility (color is not the only signal). */
+  function bandLabel(min: number): string {
+    if (min === 0) return "—";
+    if (min <= 60) return "✓ within limit";
+    if (min <= 120) return "⚠ at limit";
+    return "⚠ over limit";
+  }
+
   return (
     <div className="bg-white p-6 rounded-3xl border border-[#E5E5E5]">
       <div className="flex items-center justify-between mb-4">
@@ -97,6 +105,7 @@ export default function HealthyHabitsWidget({
           label="Today"
           value={`${today?.activeMinutes ?? 0}m`}
           tone={bandColor(today?.activeMinutes ?? 0)}
+          status={bandLabel(today?.activeMinutes ?? 0)}
         />
         <Stat
           icon={<Eye size={16} className="text-[#D9536C]" />}
@@ -108,6 +117,7 @@ export default function HealthyHabitsWidget({
           label="7-day avg"
           value={`${avg}m`}
           tone={bandColor(avg)}
+          status={bandLabel(avg)}
         />
       </div>
 
@@ -160,11 +170,13 @@ function Stat({
   label,
   value,
   tone,
+  status,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   tone?: string;
+  status?: string;
 }) {
   return (
     <div className="bg-[#FDF9F0] rounded-2xl p-3 border border-[#F4ECDA]">
@@ -178,6 +190,11 @@ function Stat({
       >
         {value}
       </div>
+      {status && (
+        <div className="text-[10px] font-bold mt-0.5" style={{ color: tone || "#707070" }}>
+          {status}
+        </div>
+      )}
     </div>
   );
 }

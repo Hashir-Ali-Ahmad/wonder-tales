@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Sparkles, Volume2, RefreshCcw } from "lucide-react";
+import { Sparkles, Volume2, RefreshCcw, Music } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 import { speak } from "@/lib/speech-utils";
 
 const TOPICS = [
@@ -60,18 +61,14 @@ export default function PoemsPage() {
 
   return (
     <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
-      <header className="max-w-4xl mx-auto flex items-center justify-between mb-8">
-        <Link
-          href="/child/dashboard"
-          className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl font-bold text-[#E96479] shadow-sm hover:shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft size={20} /> Back
-        </Link>
-        <h1 className="text-3xl font-black text-[#4D455D] flex items-center gap-3">
-          <Sparkles className="text-[#FFD93D]" /> Poems & Rhymes
-        </h1>
-        <div className="w-20"></div>
-      </header>
+      <div className="max-w-4xl mx-auto">
+        <PageHeader
+          backHref="/child/dashboard"
+          title="Poems & Rhymes"
+          subtitle="AI creates rhymes just for you"
+          icon={<Music className="text-[#E96479]" />}
+        />
+      </div>
 
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Topic picker */}
