@@ -22,6 +22,7 @@ const NO_CHROME_ROUTES = [
   "/child/quiz",
   "/child/favorites",
   "/child/games/brick-breaker",
+  "/child/learn/trace-test",
 ];
 
 export default function ChromeAwareMain({
@@ -30,7 +31,10 @@ export default function ChromeAwareMain({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || "";
-  const hasChrome = !NO_CHROME_ROUTES.includes(pathname);
+  // Normalise trailing slashes — /child/learn/trace-test/ should match
+  // the same as /child/learn/trace-test.
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+  const hasChrome = !NO_CHROME_ROUTES.includes(cleanPath);
 
   // Dashboard/list/hub routes are locked to 100 vh — clip any incidental
   // overflow instead of triggering scrollbars. Activity routes need

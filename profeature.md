@@ -1,0 +1,658 @@
+# WonderTales — Pro Feature Roadmap
+
+> Living plan for turning WonderTales into a complete bilingual early-learning platform for Pakistani families with kids aged **3–8 (KG to Class 3)**. Covers English, Urdu, Math, Islamic Studies, General Knowledge, Science, Life Skills, and Creativity. Tracing is one foundation; the full curriculum sits on top of it.
+
+---
+
+## Build progress
+
+Status legend: ✅ shipped · 🚧 in progress · (blank) queued
+
+### Currently building
+- ⏭️ **Next:** v1.3 — wire mastery tracking (`progress.masteredLetters[]` + `letterAttempts{}`) and surface a green ✓ checkmark on letters in the existing alphabet/number grids once mastered.
+
+### Build log (chronological)
+| Phase | What shipped | Files |
+|---|---|---|
+| ✅ **v1.1 Tracing engine — proof-of-concept** | Path-matching algorithm (sample / hit-test / direction / score), letter "A" (upper + lower) authored with multi-stroke arrow hints, `<TraceCanvas>` (Canvas + Pointer Events + glow trail + per-stroke locking), `<TraceFeedback>` (1/2/3 stars + Wonder Owl mood + retry/next + confetti on perfect), `<TraceArrowPreview>` (GSAP draw-on + arrow ride along path + calm-mode static fallback), internal tuning page at `/child/learn/trace-test` (letter picker, ghost-path toggle, "Show me" replay, "Say it" TTS), "Trace Letters" entry card on the Learning Hub. | `lib/learn/path-matching.ts`, `lib/learn/letter-paths/english.ts`, `components/learn/TraceCanvas.tsx`, `components/learn/TraceFeedback.tsx`, `components/learn/TraceArrowPreview.tsx`, `app/child/learn/trace-test/{page,layout}.tsx`, `app/child/learn/page.tsx` |
+| ✅ **v1.1 polish pass (same phase)** | DPR coordinate-system fix (drawn ink lands precisely under the cursor), shared `rectRef` for pointer→viewBox + viewBox→pixel math, last-stroke now flips to "completed" yellow (incremented `strokeIdx` past final on success), removed numbered stroke-order badges (dotted ghost + arrow preview suffice), result panel converted to centered modal via portal, responsive canvas size (220 → 380 px adaptive), 100 vh layout lock with single-column vertical stack, ChromeAwareMain + FinishBar updated to treat `/child/learn/trace-test` as a no-chrome hub route, age-band tuning picker removed (locked to "3-4" loose default). | same set + `components/screen-safety/ChromeAwareMain.tsx`, `components/FinishBar.tsx` |
+| ✅ **v1.2 Mass-author A–Z + 0–9 path data** | All 26 uppercase letters authored with multi-stroke definitions following formal handwriting curriculum (top-down, left-right). All 26 lowercase letters authored with proper x-height / ascender / descender zones. All 10 digits authored with standard Pakistani-school stroke order. Category-switcher tabs on the trace-test page (A–Z / a–z / 0–9) with horizontal-scrollable letter picker. Each letter ships with phonetic hint, example word, and example emoji ready for TTS / sticker book later. Total: 62 tracable glyphs. | `lib/learn/letter-paths/english.ts` (full alphabet), `lib/learn/letter-paths/numbers.ts` (new), `app/child/learn/trace-test/page.tsx` (category tabs + scroll picker) |
+
+---
+
+## 0 — Vision: writing for the Pakistani parent
+
+What a Pakistani parent of a 3-8 year old actually worries about, and what we'd build for each:
+
+| Parent worry | What WonderTales answers |
+|---|---|
+| "My kid won't keep up with school." | Curriculum mapped to **Pakistani KG / Class 1 / 2 / 3** for English, Urdu, Math, GK, Islamiat. |
+| "We're losing Urdu at home." | Every English skill has a parallel Urdu skill. Bilingual word-of-the-day. Urdu poetry, Urdu nazms, Urdu storytelling. |
+| "I want them to grow up with values." | Islamic Studies pillar from day one — kalimas, short surahs, daily duas, prophets' stories, akhlaq, Asma-ul-Husna, halal-haram basics, Ramadan companion. |
+| "They're stuck on tables again." | Pahaday memoriser — sing-along multiplication tables 2-15, the Pakistani way. |
+| "YouTube is rotting their brain." | Curated content, no ads, no algorithm. Calm by default. |
+| "Show me they're actually learning." | Per-kid mastery heatmap, weekly digest email, printable certificates, parent-observable activity feed. |
+| "I want them to know who they are." | Pakistan pillar — flag, anthem, Quaid-e-Azam, provinces, festivals, currency, family-relationship terms (chacha/mamu/khala). |
+| "We don't always have internet." | Offline-first cache for everything the kid has opened. |
+| "Help me teach them when I'm tired." | Parent-recorded voice — mama/baba record once, kid hears their voice forever. |
+
+**Design principle:** the parent should be able to hand the tablet to the kid for 30 minutes and feel *more* peace than they would handing them a TV remote.
+
+---
+
+## 1 — Guiding principles (apply to every feature)
+
+Non-negotiable for everything below. If a feature can't be built in line with these, it's redesigned or dropped.
+
+- **Calm-mode aware.** Every animation, sound, particle, and shake honours `body.calm-mode`.
+- **`prefers-reduced-motion` aware.** OS-level accessibility setting overrides defaults.
+- **Color-blind safe.** Feedback is shape + text + colour, never colour alone.
+- **Bilingual parity.** English content → matching Urdu content. Every. Time.
+- **Phonics-correct.** All sound-letter pairings reviewed against Jolly Phonics / standard Pakistani KG curriculum.
+- **Forgiving by default.** First-time kids should succeed. Strictness becomes a parent-tunable knob.
+- **No shaming.** Wrong answers come with "let's try together" + the model.
+- **Offline-first** for opened content. Online for AI generation only.
+- **Parent transparency.** Every learning event observable on the parent dashboard.
+- **Religiously and culturally respectful.** Islamic content reviewed by qualified educators; Pakistani cultural content reviewed by native speakers.
+
+---
+
+## 2 — The Eight Pillars
+
+Curriculum coverage. Each pillar has its own progression from KG → Class 3.
+
+```
+1. English Literacy        5. General Knowledge / Maloomat-e-Aama
+2. Urdu Literacy           6. Science (Basic)
+3. Mathematics             7. Life Skills & Manners
+4. Islamic Studies         8. Creativity & Arts
+```
+
+Cross-cutting features (tracing engine, mastery system, sticker book, parent dashboard) plug into every pillar.
+
+---
+
+## 3 — Pillar 1: English Literacy
+
+### 3.1 — Foundation (KG to Class 1)
+
+| Feature | What it teaches | Status |
+|---|---|---|
+| **Alphabet tracing** (A–Z, both cases) | letter formation, stroke order | ✅ v1.1 engine + letter A · ✅ v1.2 full A–Z (both cases) authored |
+| **Phoneme → grapheme matching** (`/buh/` → tap **B**) | sound–letter mapping | queued (v1.5) |
+| **Capital ↔ lowercase matching** | case awareness | queued (v1.5) |
+| **Letter confusables drill** (b/d, p/q, m/n) | discrimination | queued (v1.5) |
+| **Free-draw mode** | letter recall from memory | queued (v1.5) |
+| **Letter songs** — 26 jingles | retention via music | queued (v2) |
+| **Letter mnemonics** — "Around the apple, down the tree" | memory hook | queued (v6) |
+
+### 3.2 — Vocabulary (Class 1 to 2)
+
+Visual word-banks organised by topic. Each word = picture + English audio + Urdu translation + Urdu audio + sentence example.
+
+| Topic | Sample words | Notes |
+|---|---|---|
+| Animals (jangal & ghar) | lion, parrot, cow, goat, sparrow | both wild + Pakistani-common pets |
+| Fruits (phal) | mango, banana, guava, pomegranate, dates | local-first (aam, jamun, anar) |
+| Vegetables (sabzi) | potato, tomato, lady-finger, spinach | aloo, tamatar, bhindi, palak |
+| Food & meals | roti, daal, biryani, chai, paratha | actual Pakistani household items |
+| Body parts (jism) | head, eyes, hand, foot | sir, aankh, haath, paon |
+| Colours (rang) | red, blue, green, yellow | + sample objects in each colour |
+| Shapes (shakal) | circle, square, triangle, rectangle | + naming corners + sides |
+| Family (gharana) | mother, father, brother, sister, **chacha, mamu, phupho, khala** | the Urdu kinship terms English doesn't have |
+| Clothes (kapde) | shalwar kameez, kurta, dupatta, topi | Pakistani-first |
+| Daily-use items (rozmarra) | cup, plate, comb, key, broom | |
+| Weather (mausam) | sunny, cloudy, rainy, stormy | + Pakistani seasons (garmi, sardi, baraat, basant) |
+| Days / months | Mon–Sun, Jan–Dec | + **Hijri months** in parallel |
+| Numbers in word form | one, two, three… | tied to digit tracing |
+| Opposites (mutazaad) | hot/cold, big/small | both languages |
+| Plurals | one cat / two cats | with rule patterns |
+
+**Per word:** flashcard mode → matching mode → spelling mode → sentence-completion mode.
+
+### 3.3 — Grammar (Class 1 to 3)
+
+Each grammar unit = explainer (Wonder Owl mascot), 5 example sentences, drag-and-drop drill, one mini-quiz.
+
+| Topic | Class | Effort |
+|---|---|---|
+| Noun (naam) | 1 | 0.5 d |
+| Pronoun (zameer) — I, you, he, she, it, we, they | 1 | 0.5 d |
+| Verb (fail) — action words | 1 | 0.5 d |
+| Adjective (sifat) — describing words | 2 | 0.5 d |
+| Article (a / an / the) | 1 | 0.25 d |
+| Preposition (in / on / under / behind) | 2 | 0.5 d |
+| Singular / plural rules | 1 | 0.5 d |
+| Punctuation (capital, period, question mark) | 1 | 0.25 d |
+| Tense — present, past, future | 2 | 1 d |
+| Sentence builder — drag S + V + O | 2 | 0.5 d |
+| Synonyms / antonyms | 3 | 0.5 d |
+| Compound words | 3 | 0.25 d |
+| Joining words (and / but / because) | 3 | 0.5 d |
+| Direct / indirect speech basics | 3 | 0.5 d |
+
+### 3.4 — Reading & writing fluency (Class 1 to 3)
+
+| Feature | Effort |
+|---|---|
+| Sight-word flashcards (Dolch list — 220 words across grades) | 1 d |
+| CVC word tracing (cat, dog, sun) | 0.5 d |
+| Reading comprehension stories — 3 sentences → questions | 1 d |
+| Storytelling AI continues (already exists) | reuse |
+| Daily 5-minute story for the kid to read aloud | 0.5 d |
+| Voice-trace — kid reads, app confirms via Web Speech API | 1 d |
+| Personalised name tracing | 0.5 d |
+| Card / letter writer — kid traces words to make a birthday card | 0.5 d |
+
+---
+
+## 4 — Pillar 2: Urdu Literacy
+
+The single biggest moat against generic competitors. Worth doing right.
+
+### 4.1 — Foundation
+
+| Feature | What it teaches | Effort |
+|---|---|---|
+| Urdu alphabet tracing (Nastaliq, **all four connected forms**) | Urdu writing | 4 d |
+| Connected-form animation — "watch how alif joins to be" | joining rules | 1 d |
+| Urdu numerals tracing (٠ ١ ٢ ٣ …) | Urdu math | 0.5 d |
+| Urdu phonemes ↔ letters | sound-letter mapping | 1 d |
+| Joined-word reading drill | actual reading | 1 d |
+
+### 4.2 — Vocabulary, parallel to English pillar
+
+Every English word above gets its Urdu pair: pronunciation, calligraphy, example sentence in Urdu. The bilingual pair is the *unit*, not two separate features.
+
+### 4.3 — Urdu grammar (Class 2 to 3)
+
+| Topic | Effort |
+|---|---|
+| اسم (Noun) — اسم نکرہ vs اسم معرفہ | 0.5 d |
+| فعل (Verb) | 0.5 d |
+| صفت (Adjective) | 0.5 d |
+| ضمیر (Pronoun) | 0.5 d |
+| حرف (Particle) | 0.25 d |
+| زمانہ — حال، ماضی، مستقبل | 1 d |
+| جملے کی ساخت | 0.5 d |
+| واحد / جمع | 0.5 d |
+| متضاد / مترادف الفاظ | 0.5 d |
+
+### 4.4 — Urdu culture & literature (Class 1 to 3)
+
+| Feature | Effort |
+|---|---|
+| Urdu poems (nazm) — 10 classics (Lab pe aati hai, Bachay ki dua, Hum bhi tum bhi…) | 1 d |
+| Sing-along audio with bouncing-ball karaoke | 0.5 d |
+| Urdu storytelling AI generates kid-safe stories in Urdu (existing flow) | reuse |
+| Urdu rhyming match | 0.5 d |
+| Pakistani folk tales — illustrated short stories | 1 d |
+
+---
+
+## 5 — Pillar 3: Mathematics
+
+The pillar Pakistani parents care about most. KG → Class 3 progression.
+
+### 5.1 — Number sense (KG to Class 1)
+
+| Feature | Effort |
+|---|---|
+| Digit tracing 0–9 | 0.5 d |
+| Tap-and-count up to 10 | 0.5 d |
+| Bigger / smaller | 0.5 d |
+| Number-line drag | 0.5 d |
+| Counting backwards | 0.25 d |
+| Counting in Urdu (ایک، دو، تین) | 0.5 d |
+| Number names in word form | 0.25 d |
+| Skip-counting trace (2s, 5s, 10s) | 0.5 d |
+| Even / odd identification | 0.25 d |
+
+### 5.2 — Place value & arithmetic (Class 1 to 3)
+
+| Feature | Effort |
+|---|---|
+| Place value blocks — drag ones / tens / hundreds | 1 d |
+| Addition (1-digit → 4-digit, with carrying) | 1 d |
+| Subtraction (with borrowing) | 1 d |
+| **Multiplication tables (Pahaday) — 2 to 15** with chant audio | 1.5 d |
+| Division basics | 1 d |
+| Word problems in English + Urdu | 1 d |
+| Fractions — halves, quarters, with pizza/roti visuals | 1 d |
+| Decimals — basic intro (Class 3) | 0.5 d |
+
+### 5.3 — Measurement & real-world math (Class 2 to 3)
+
+| Feature | Effort |
+|---|---|
+| **Pakistani currency** — counting rupees + paisa with notes/coins | 1 d |
+| Time — clock reading (analog + digital), AM/PM | 1 d |
+| Calendar — Gregorian + Hijri parallel | 0.5 d |
+| Length — cm, m, km with object comparisons | 0.5 d |
+| Weight — kg, g | 0.5 d |
+| Volume — litre, ml | 0.25 d |
+| Temperature — basic | 0.25 d |
+
+### 5.4 — Geometry (Class 1 to 3)
+
+| Feature | Effort |
+|---|---|
+| 2D shape recognition + naming (English + Urdu) | reuse / 0.25 d |
+| Counting corners + sides | 0.25 d |
+| 3D shapes — cube, sphere, cone | 0.5 d |
+| Pattern recognition — what comes next | 0.5 d |
+| Symmetry — fold-the-shape drill | 0.5 d |
+
+---
+
+## 6 — Pillar 4: Islamic Studies (Islamiat)
+
+The pillar that turns this from "an app" into "an app a Pakistani family trusts". **All content reviewed by a qualified Islamic educator before ship.**
+
+### 6.1 — Foundation (KG to Class 1)
+
+| Feature | Effort | Notes |
+|---|---|---|
+| Arabic alphabet (Qaida) — letters with sounds | 2 d | tracing for Arabic letters |
+| Six Kalimas — text + audio + meaning | 0.5 d | tap to hear, tap to repeat |
+| Wudu trainer — animated step-by-step with Wonder Owl | 1 d | tap each step in order |
+| Salah basics — positions named (qiyam, ruku, sajda) | 1 d | with voice |
+| Daily duas (eating, sleeping, traveling, school) — top 12 | 1 d | "Bismillah" → "Alhamdulillah" |
+| Asma-ul-Husna — 99 Names with English meaning | 1 d | progressive unlock |
+
+### 6.2 — Surah memorisation (Class 1 to 3)
+
+| Feature | Effort |
+|---|---|
+| Surah memoriser — Fatiha, Ikhlas, Falaq, Naas, Kafiroon, Asr, Kausar (short surahs) | 2 d |
+| Listen → repeat → recite-from-memory progression | included |
+| Tajweed colour-coding (basic) | 0.5 d |
+| Translation toggle — Arabic / English / Urdu | 0.25 d |
+
+### 6.3 — Stories & values (Class 2 to 3)
+
+| Feature | Effort |
+|---|---|
+| Stories of Prophets — Adam, Nuh, Ibrahim, Yusuf, Musa, Isa, Muhammad ﷺ — kid-appropriate | 2 d |
+| Hadith for kids — 20 short, illustrated | 1 d |
+| Akhlaq lessons — kindness, honesty, respect for parents, sharing | 1 d |
+| Halal / Haram basics (food awareness) | 0.5 d |
+
+### 6.4 — Ramadan & Eid companion (seasonal)
+
+| Feature | Effort | Notes |
+|---|---|---|
+| Ramadan tracker — countdown to Iftar, sehr/iftar timings | 1 d | uses Hijri date + location |
+| Daily Ramadan dua | 0.25 d | tied to existing daily-challenge |
+| Special Ramadan story / hadith of the day | 0.5 d | rotates 30 days |
+| Eid prep — Eid duas, Eid-ul-Fitr / Eid-ul-Adha differences | 0.5 d |
+| Zakat for kids (basic concept) | 0.25 d |
+| Fasting tracker (Class 2+ for those who fast) | 0.5 d |
+
+---
+
+## 7 — Pillar 5: General Knowledge / Maloomat-e-Aama
+
+What Pakistani schools call "GK". Identity + world awareness.
+
+### 7.1 — Pakistan (the homeland pillar)
+
+| Feature | Effort |
+|---|---|
+| Pakistan flag — symbolism, colours, what they mean | 0.25 d |
+| National anthem — full, with bouncing-ball lyrics | 0.5 d |
+| Quaid-e-Azam — illustrated short bio for kids | 0.5 d |
+| Allama Iqbal — illustrated short bio + Bachay ki dua | 0.5 d |
+| Provinces — Punjab, Sindh, KPK, Balochistan, GB, AJK | 1 d |
+| Major cities + capitals | 0.5 d |
+| National symbols — markhor (animal), jasmine (flower), deodar (tree), shaheen (bird) | 0.5 d |
+| Independence Day, Pakistan Day mini-event with story + craft | 1 d |
+| Pakistani currency — notes, coins, what they look like | tied to math pillar |
+| Truck art coloring page | 0.5 d |
+| Mili Naghmay — 5 patriotic songs with lyrics | 0.5 d |
+
+### 7.2 — World awareness
+
+| Feature | Effort |
+|---|---|
+| Continents — 7 with characteristic animals | 0.5 d |
+| Countries — 20 capitals, flags, hello-in-their-language | 1 d |
+| Solar system — 8 planets + sun + moon | 0.5 d |
+| Famous monuments (kid-friendly: Eiffel, Pyramids, Minar-e-Pakistan, Faisal Mosque) | 0.5 d |
+| Festivals around the world | 0.5 d |
+
+### 7.3 — Daily-life awareness
+
+| Feature | Effort |
+|---|---|
+| Community helpers — doctor, teacher, farmer, postman | 0.5 d |
+| Emergency numbers (1122, Rescue, fire) | 0.25 d |
+| Road safety basics — traffic lights, zebra crossing | 0.5 d |
+| Stranger danger (gentle) | 0.5 d |
+
+---
+
+## 8 — Pillar 6: Science (Basic)
+
+KG to Class 3 science foundation.
+
+| Feature | Class | Effort |
+|---|---|---|
+| Five senses | KG | 0.25 d |
+| Living vs non-living | KG | 0.25 d |
+| Body parts + functions | 1 | 0.5 d |
+| Food groups + nutrition | 1 | 0.5 d |
+| Animals — habitats, what they eat, baby names | 1 | 0.5 d |
+| Plants — parts, what they need | 1 | 0.5 d |
+| Weather + seasons (Pakistani-localised) | 1 | 0.5 d |
+| States of matter — solid, liquid, gas (with everyday examples) | 2 | 0.5 d |
+| Day & night cycle, simple astronomy | 2 | 0.5 d |
+| Water cycle | 2 | 0.5 d |
+| Magnets, push & pull | 2 | 0.5 d |
+| Healthy habits — brushing, washing, sleeping | 1 | 0.25 d |
+| Simple experiments (with parent — float/sink, magnetic, etc.) | 2 | 1 d |
+
+---
+
+## 9 — Pillar 7: Life Skills & Manners
+
+The pillar parents request but rarely find in apps.
+
+| Feature | Effort |
+|---|---|
+| Manners cards — please, thank you, sorry, excuse me (English + Urdu) | 0.5 d |
+| Daily routine builder — wake → brush → eat → school | 0.5 d |
+| Sharing & turn-taking story | 0.25 d |
+| Emotion naming — happy, sad, angry, scared, excited | 0.5 d |
+| What to do when… (basic conflict scenarios with choices) | 1 d |
+| Helping at home — pick up toys, fold clothes mini-game | 0.5 d |
+| Personal hygiene — hand-washing 20-second timer with chant | 0.25 d |
+| Healthy eating plate | 0.25 d |
+| Respect for elders (cultural emphasis) | 0.5 d |
+| Money concept — saving, sharing, spending (3-jar method) | 0.5 d |
+
+---
+
+## 10 — Pillar 8: Creativity & Arts
+
+| Feature | Effort |
+|---|---|
+| Coloring pages — Pakistani-themed (truck, masjid, fruits, animals) | 1 d |
+| Drawing journal — daily prompt + free-draw + parent gallery | 1 d |
+| Sticker stories — drag stickers onto a scene to make a story | 1 d |
+| Music basics — high/low, fast/slow, instruments (tabla, sitar, dhol included) | 0.5 d |
+| Craft how-tos — paper plane, origami, tissue flower (illustrated steps) | 1 d |
+| Photo scavenger hunt — kid takes photo of a red object / circle / something Mom would like | 1 d |
+
+---
+
+## 11 — Cross-cutting features (the engine)
+
+These power every pillar. Build once, use everywhere.
+
+### 11.1 — Tracing engine (foundation, ship first)
+
+```
+components/learn/
+  TraceCanvas.tsx            # Canvas + Pointer Events + glow trail
+  TraceFeedback.tsx          # Star rating, mascot reaction, replay
+  TraceArrowPreview.tsx      # GSAP-animated stroke direction preview
+  StrokeReplay.tsx           # Plays back kid's last attempt, optionally speed-coloured
+  PhonemeMatcher.tsx
+  CaseMatcher.tsx
+  WordBuilder.tsx
+  StickerBook.tsx
+  MasteryHeatmap.tsx
+  FlashCardDeck.tsx          # Shared component for all vocabulary
+  AudioRepeatTrainer.tsx     # Listen → repeat → record (for surahs, kalimas, songs)
+  MultiStepTrainer.tsx       # For Wudu, Salah positions, recipe-style flows
+```
+
+### 11.2 — Bilingual content engine
+
+Every learnable item is a `LearningItem` with parallel English + Urdu:
+
+```ts
+interface LearningItem {
+  id: string;
+  category: "animals" | "fruits" | "vegetables" | ...;
+  en: { word: string; audio: string; sentence: string };
+  ur: { word: string; audio: string; sentence: string; calligraphy: string };
+  imageUrl: string;
+  ageGroup: "KG" | "1" | "2" | "3";
+  pillars: Array<"english" | "urdu" | "math" | "islamic" | "gk" | "science" | "life" | "art">;
+}
+```
+
+One MongoDB collection (`learningItems`), thousands of entries, surfaced via flashcard / matching / spelling / sentence-completion components.
+
+### 11.3 — Parent-recorded voice
+
+Parent records their voice for letter sounds, numbers, Urdu words, dua recitations once. Kid hears mama/baba's voice for the rest of the journey.
+
+```
+- Parent dashboard → "Record your voice"
+- Walks parent through 50-100 prompts (script provided in en + ur)
+- Stores audio per kid, falls back to default voice for un-recorded items
+- Toggle: "Use my voice" / "Use default voice"
+```
+
+Strongest emotional retention feature on the entire roadmap.
+
+### 11.4 — Mastery + spaced repetition
+
+```
+progress.mastery: {
+  [pillarKey]: {
+    [itemId]: {
+      attempts, bestScore, masteredAt?,
+      nextReviewAt: Date         # SM-2 spaced repetition
+    }
+  }
+}
+```
+
+Items resurface at scientifically optimised intervals so retention stays sharp.
+
+### 11.5 — Curriculum mapping (KG → Class 3)
+
+```ts
+const CURRICULUM = {
+  KG:    { english: [...], urdu: [...], math: [...], islamic: [...], gk: [...] },
+  "1":   { ... },
+  "2":   { ... },
+  "3":   { ... },
+}
+```
+
+Parent picks the kid's class → app surfaces age-appropriate items. Daily plan auto-generated from curriculum.
+
+### 11.6 — Daily plan (the killer parent feature)
+
+> "Today's lesson — 30 minutes of magic"
+
+A rotating mix per kid per day, age-tuned:
+- 1 letter trace + sound (English)
+- 1 letter trace + sound (Urdu)
+- 1 vocabulary set (5 items)
+- 1 number / math drill
+- 1 Islamic snippet (kalima, dua, or surah verse)
+- 1 GK fact
+- 1 story (existing AI flow)
+
+Parent can swap the auto-plan for a manual plan. Done items get checkmarked, the kid sees a daily progress ring.
+
+### 11.7 — Parent observability (already strong, more here)
+
+| New feature | Effort |
+|---|---|
+| Per-pillar mastery rings on parent dashboard | 0.5 d |
+| Per-letter / per-word session history graph | 0.5 d |
+| Weekly digest email — what was practiced + free-draw thumbnails + accuracy trends | 1 d |
+| Printable certificates at milestones | 0.5 d |
+| Push notifications for new mastery / streak milestones | 0.5 d |
+| Homework helper — scan a school worksheet, pick the matching skill, drill it | 2 d |
+| Parent-set goals — "this month, master 5 surahs" | 0.5 d |
+| Class-level switcher — "Promote Sarah to Class 2" | 0.25 d |
+
+### 11.8 — Offline-first
+
+Already partial via service worker. Extend:
+- Pre-cache the kid's daily plan on Wi-Fi
+- All audio assets cached after first listen
+- Parent voice recordings always cached
+- Mastery writes are queued offline, synced on reconnect
+
+### 11.9 — Multi-tongue support (nice to have, optional)
+
+For families that don't speak Urdu primarily. Parent picks **Urdu / Punjabi / Sindhi / Pashto** as the kid's mother tongue. Vocabulary parallels expand to that tongue. **Big content lift — defer to v8.**
+
+---
+
+## 12 — More features I'd add (you asked)
+
+Things that come up specifically through the Pakistani-parent lens, not on your list:
+
+| Feature | Why it matters here |
+|---|---|
+| **Pahaday memoriser** — sing-along multiplication tables 2-15 with the rhythm Pakistani kids actually chant in school | Every Pakistani parent has stressed about times-tables. This is the single most-requested feature in this segment. |
+| **Hijri calendar parallel** | Religious dates matter. Kids should know it's the 14th of Ramadan, not just "Tuesday". |
+| **Family kinship terms drill** — chacha vs taaya vs mamu vs phupho vs khala | English doesn't distinguish these. Urdu does. Every Pakistani family kid struggles with this; we can solve it visually with a family tree. |
+| **Eid prep mini-event** | Counts down. Teaches duas. Suggests a card-making activity with tracing. Family bonding. |
+| **Bachay ki dua + Lab pe aati hai bouncing-ball karaoke** | Two of the most-loved Urdu poems for kids. If they leave WonderTales knowing these by heart, every grandparent is sold. |
+| **Shaheen / Markhor mini-doc** | National identity through the national bird/animal. |
+| **Currency counting in rupees** with actual visual notes | Kids learn money in their own currency. |
+| **Halal/Haram food sorter** | Drag the food into "halal" / "let's check first" buckets. Practical Islamic literacy. |
+| **Wudu trainer with mascot doing each step** | Visual step-by-step, with calm voice. Parent's job becomes 10× easier. |
+| **Salah position cards** | qiyam → ruku → sajda → tashahhud, named in Arabic + Urdu. |
+| **"Story your day" mode** | End-of-day routine: kid records what they did today (tap pictures, parent or AI weaves it into a story). Family memory keeper. |
+| **Bedtime mode** — gentle voice + slow pace + dim screen + ends with a dua | Replaces YouTube-on-mute as the going-to-sleep companion. |
+| **Quranic story of the week** | Yusuf, Yunus, the spider's web — short, illustrated, age-appropriate. |
+| **Asma-ul-Husna unlock progression** | Names of Allah unlock as kid masters letters. Small daily ritual. |
+| **Pakistani truck-art coloring + drawing** | Cultural pride; visually unique. |
+| **National anthem karaoke** | Class events use this — kid arrives knowing it. |
+| **Provinces map game** | Drag the cities onto the right province. |
+| **Parent-recorded duas** | Mother's voice teaching the kid Bismillah is unmatched. |
+| **Friday surahs** — Surah Kahf reminder | Weekly Islamic ritual. |
+| **Iftar countdown** in Ramadan | Kid asks "how long till Iftar?" — app shows it. |
+| **Family quiz mode** | Parent presses a button → app picks 5 questions from what kid recently learned → asks them out loud. Kid answers. Parent verifies. Kid gets sticker. **Family bonding > silent practice.** |
+| **Rishtedaar tree** — family tree with photos | Kid learns relationship terms by tagging real family photos with chacha / mamu / dadi / nani. |
+
+---
+
+## 13 — Architecture additions to the existing codebase
+
+```
+models/
+  LearningItem.ts          # Vocabulary, surahs, kalimas, duas, songs, etc. — one schema, polymorphic
+  LearningProgress.ts      # Per-kid per-item progress
+  ParentVoice.ts           # Parent-recorded audio assets
+  CurriculumPlan.ts        # KG/1/2/3 mappings
+
+app/
+  child/
+    learn/
+      english/             # alphabet, vocab, grammar, reading
+      urdu/                # alphabet, vocab, grammar, poetry
+      math/                # numbers, arithmetic, tables, money, time
+      islamic/             # alphabet, kalimas, surahs, duas, prophets, akhlaq
+      gk/                  # pakistan, world, community
+      science/
+      life/
+      art/
+      daily-plan/          # the rotating daily mix
+  parent/
+    voice-studio/          # record-your-voice flow
+    curriculum/            # per-kid class-level + plan picker
+    homework-helper/       # scan worksheet → drill skill
+
+components/learn/
+  (the engine listed in 11.1)
+
+lib/learn/
+  letter-paths/{english,urdu,arabic,numbers}.ts
+  curriculum/{kg,1,2,3}.ts
+  surahs.ts
+  duas.ts
+  kalimas.ts
+  asma-ul-husna.ts
+  pakistani-content.ts
+  prophets.ts
+```
+
+---
+
+## 14 — Phased roadmap (revised, comprehensive)
+
+| Phase | Theme | Length | Ships |
+|---|---|---|---|
+| **v1** | Tracing engine + English foundation | 1 week | A-Z + 0-9 trace, sticker book, mastery heatmap |
+| **v1.5** | Phonics + writing depth | 3 days | phoneme matching, case matching, free-draw, b/d drills |
+| **v2** | English vocabulary v1 | 1 week | flashcards: animals, fruits, vegetables, body, family, colours, shapes — bilingual pairs |
+| **v2.5** | Urdu Nastaliq tracing | 1 week | the differentiator |
+| **v3** | Math foundation | 1 week | place value, addition, subtraction, **pahaday memoriser** |
+| **v3.5** | Math depth | 4 days | currency, time, fractions, word problems |
+| **v4** | Islamic Studies foundation | 1 week | Arabic alphabet (Qaida), kalimas, daily duas, Asma-ul-Husna unlock |
+| **v4.5** | Surah memoriser + Wudu / Salah trainer | 4 days | the most parent-impactful release |
+| **v5** | English grammar + reading | 1 week | nouns, verbs, tenses, sight words, comprehension |
+| **v5.5** | Urdu grammar + poetry karaoke | 1 week | اسم/فعل/صفت + Lab pe aati hai + Bachay ki dua |
+| **v6** | Pakistan pillar | 4 days | flag, anthem, provinces, currency, Quaid bio, Iqbal bio, mili naghmay |
+| **v6.5** | Science + life skills | 1 week | senses, body, plants, animals, weather, manners |
+| **v7** | Parent voice studio + daily plan | 1 week | record-your-voice, auto-curriculum, weekly digest email |
+| **v7.5** | Ramadan & Eid companion | 4 days | seasonal, ships before Ramadan |
+| **v8** | Optional / experimental | open | Punjabi/Sindhi/Pashto support, AR letter find, multiplayer race, AI tutor |
+
+Total realistic timeline to "fully featured": **~10–12 weeks of focused build**, shipping continuously every 3-7 days.
+
+---
+
+## 15 — Risks & mitigations
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| Islamic content has errors / sectarian issues | high | retain a qualified Islamic educator (preferably from a recognized madrasa OR Iqra Foundation curriculum) for content review before each Islamiat ship |
+| Urdu Nastaliq path data scarce / wrong | high | budget v2.5 properly; commission a Pakistani type designer rather than scraping |
+| Curriculum drifts from real Pakistani schools | medium | partner with 1-2 KG/early-primary teachers from a Pakistani school for sanity checks per phase |
+| Audio asset volume becomes huge (thousands of words × 2 languages) | medium | use Groq TTS where quality permits + commission a small VO library for high-frequency items |
+| Parent expectations exceed reality ("AI grades my kid") | medium | clear copy: "WonderTales scores tracing accuracy, supports learning — not a diagnostic tool" |
+| Sectarian / cultural sensitivities | high | conservative defaults, opt-in for any controversial content, avoid Shia/Sunni-specific framings |
+| Legal — using copyrighted nazms / songs | medium | only use public-domain or commission custom music |
+| MongoDB doc bloat from free-draw + parent voice | high | move to S3/R2 early; never base64-encode audio in Mongo |
+| Internet-required AI features fail in low-connectivity areas | medium | aggressive offline-first cache, graceful degradation for AI features |
+| Kid memorises rote without understanding | medium | always pair tracing with phonics, always pair surah memorisation with translation toggle |
+
+---
+
+## 16 — Open questions (need your input before we start)
+
+- [ ] **Class-level granularity:** do we ship as KG / 1 / 2 / 3 separate tracks, or one continuous level system? (Recommend: continuous level system with class-level milestones, since real kids progress unevenly.)
+- [ ] **Islamic curriculum source:** which standard? (Iqra Foundation / Madani Qaida / school-board-aligned?)
+- [ ] **Voice actor or TTS** for the high-frequency items (letters, numbers, kalimas)? VO is ~10× more emotionally engaging but ~50× more expensive.
+- [ ] **Urdu calligraphy quality:** Nastaliq via Jameel Noori font (we already have it as a fallback) or commissioned hand-drawn paths?
+- [ ] **Mother-tongue support beyond Urdu:** is Punjabi / Sindhi / Pashto a v8 goal or out-of-scope?
+- [ ] **Parental control depth:** can parents disable any pillar entirely (e.g., a non-religious parent disabling Islamic Studies)?
+- [ ] **Subscription model:** free? freemium? premium? (Affects which features are paywalled.)
+- [ ] **Data residency:** Pakistani families may prefer data stored in a Pakistan / regional region.
+- [ ] **Sticker / badge art:** generic emoji vs commissioned illustrations? (Latter is significantly more memorable.)
+- [ ] **What grade should each pillar default to** when a parent picks "Class 1"? (i.e., the auto-mapping table.)
+
+---
+
+## 17 — Where I'd start *right now*
+
+If we ship in this order, every phase delivers a self-contained "wow":
+
+1. **Week 1 — v1 (tracing engine).** Prove the feel. Validate tolerance with one real kid. Build the engine that powers everything else.
+2. **Week 2 — v2 (English vocabulary v1).** Layer flashcards on top of the tracing system using the bilingual content engine. Now we have *learning*, not just *practice*.
+3. **Week 3 — v2.5 (Urdu Nastaliq).** The differentiator. Once this lands, no generic competitor can match the value to a Pakistani parent.
+4. **Week 4 — v3 (Math foundation including pahaday).** The other thing every Pakistani parent stresses about. Multiplication tables sing-along will sell the app on its own.
+
+After week 4, take stock with real-kid feedback. Most likely path: **v4 (Islamic Studies foundation) before v3.5 (math depth)** because Islamic Studies is the parent's *emotional* draw, while math depth is a "we'll get there" expectation.
+
+---
+
+## 18 — Closing principle
+
+> **Pakistani parents don't want an "edutainment" app. They want a tool that helps their kid be confident in Urdu, sharp in English, fluent in math, grounded in Islam, proud of being Pakistani, and gentle as a person.** Every feature on this roadmap should pass that test before it ships.
+
+If a feature doesn't ladder up to one of those six outcomes, it's the wrong feature.

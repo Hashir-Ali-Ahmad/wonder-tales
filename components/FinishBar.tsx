@@ -28,6 +28,7 @@ const HIDDEN_PATHS = [
   "/child/learn",
   "/child/quiz",
   "/child/favorites",
+  "/child/learn/trace-test",
 ];
 
 /**
@@ -80,7 +81,9 @@ export default function FinishBar() {
   }, [softMode]);
 
   if (!pathname.startsWith("/child/")) return null;
-  if (HIDDEN_PATHS.some((p) => pathname === p)) return null;
+  // Normalise trailing slashes so /child/learn/trace-test/ also matches.
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+  if (HIDDEN_PATHS.includes(cleanPath)) return null;
 
   const assignmentId = searchParams.get("assignment");
   const hasMission = !!assignmentId;

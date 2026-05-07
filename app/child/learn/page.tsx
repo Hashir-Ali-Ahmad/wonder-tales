@@ -1,12 +1,31 @@
 "use client";
 
-import { Hash, Languages, Palette, ArrowRight } from "lucide-react";
+import { Hash, Languages, Palette, ArrowRight, PenTool, Sparkles } from "lucide-react";
 import PremiumHero from "@/components/premium/PremiumHero";
 import GlassCard from "@/components/premium/GlassCard";
 import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
 import EntranceStagger from "@/components/premium/EntranceStagger";
 
-const MODULES = [
+interface LearnModule {
+  title: string;
+  desc: string;
+  icon: React.ReactNode;
+  link: string;
+  tint: string;
+  accent: string;
+  badge?: string;
+}
+
+const MODULES: LearnModule[] = [
+  {
+    title: "Trace Letters",
+    desc: "Draw on the outline · learn how to write!",
+    icon: <PenTool size={44} className="text-[#D9536C]" />,
+    link: "/child/learn/trace-test",
+    tint: "rgba(217, 83, 108, 0.22)",
+    accent: "#D9536C",
+    badge: "NEW",
+  },
   {
     title: "English ABC",
     desc: "Learn A to Z with fun!",
@@ -67,6 +86,18 @@ export default function LearningHub() {
               tint={m.tint}
               className="p-7 sm:p-9"
             >
+              {m.badge && (
+                <div
+                  className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-white shadow-md"
+                  style={{
+                    background: `linear-gradient(135deg, ${m.accent}, #FFD93D)`,
+                  }}
+                  data-calm-hide
+                >
+                  <Sparkles size={10} />
+                  {m.badge}
+                </div>
+              )}
               <div className="flex items-start gap-5">
                 <div
                   className="flex-shrink-0 w-20 h-20 rounded-2xl flex items-center justify-center"
