@@ -138,6 +138,10 @@ export default function TraceArrowPreview({
     };
   }, []);
 
+  // Match the canvas layer's per-letter vertical shift so the animated
+  // outline sits exactly where the kid will see the trace target.
+  const shift = letter.verticalShift ?? 0;
+
   return (
     <svg
       ref={wrapperRef}
@@ -147,30 +151,32 @@ export default function TraceArrowPreview({
       className="pointer-events-none absolute inset-0"
       data-calm-hide
     >
-      {letter.strokes.map((s, i) => (
-        <g key={i}>
-          <path
-            d={s.d}
-            data-preview-path
-            fill="none"
-            stroke="#FFD93D"
-            strokeWidth={6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <g data-preview-arrow>
-            <circle r={9} fill="#FFD93D" stroke="#3D3548" strokeWidth={1.5} />
+      <g transform={shift ? `translate(0, ${-shift})` : undefined}>
+        {letter.strokes.map((s, i) => (
+          <g key={i}>
             <path
-              d="M -4 0 L 4 0 M 1 -3 L 4 0 L 1 3"
+              d={s.d}
+              data-preview-path
               fill="none"
-              stroke="#3D3548"
-              strokeWidth={2}
+              stroke="#FFD93D"
+              strokeWidth={6}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
+            <g data-preview-arrow>
+              <circle r={9} fill="#FFD93D" stroke="#3D3548" strokeWidth={1.5} />
+              <path
+                d="M -4 0 L 4 0 M 1 -3 L 4 0 L 1 3"
+                fill="none"
+                stroke="#3D3548"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
           </g>
-        </g>
-      ))}
+        ))}
+      </g>
     </svg>
   );
 }

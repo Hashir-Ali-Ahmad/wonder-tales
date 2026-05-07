@@ -32,6 +32,28 @@ const ChildSchema = new Schema(
         longest: { type: Number, default: 0 },
         lastActiveDate: { type: String },  // "YYYY-MM-DD" for easy comparison
       },
+      // Tracing mastery — one entry per glyph the kid has practised.
+      // `attempts` and `bestScore` accumulate; `masteredAt` is set the
+      // moment the mastery threshold (3 sessions ≥ 2 stars) is hit and
+      // never cleared after that — the badge sticks.
+      letterAttempts: {
+        type: Map,
+        of: new Schema(
+          {
+            attempts: { type: Number, default: 0 },
+            bestScore: { type: Number, default: 0 }, // 0..100 composite
+            bestStars: { type: Number, default: 0 }, // 0..3
+            sessionsAtTwoStars: { type: Number, default: 0 },
+            lastAt: { type: Date },
+            masteredAt: { type: Date },
+          },
+          { _id: false }
+        ),
+        default: () => ({}),
+      },
+      // Convenience flat list of mastered glyphs (e.g. ["A", "B", "1"])
+      // — derivable from letterAttempts but cached for fast grid renders.
+      masteredLetters: { type: [String], default: [] },
     },
     assignments: [
       {

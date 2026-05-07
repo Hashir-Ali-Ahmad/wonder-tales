@@ -83,6 +83,14 @@ export default function TraceCanvas({
     rectRef.current = c?.getBoundingClientRect() || null;
   }
 
+  // Vertical shift for letters that need re-centering (mostly x-height
+  // lowercase letters, e.g. "a", "c", "e" — they share a baseline with
+  // ascenders so look bottom-heavy on their own). Positive value = shift
+  // content UP. Applied to BOTH the visual transform and the pointer
+  // mapping so the kid's drawn coords stay in the un-shifted space the
+  // reference samples live in.
+  const shift = letter.verticalShift ?? 0;
+
   /** Convert a CSS-pixel pointer coord to internal 200x200 viewBox space. */
   const toViewBox = useCallback(
     (clientX: number, clientY: number) => {
@@ -92,10 +100,12 @@ export default function TraceCanvas({
       const py = clientY - rect.top;
       return {
         x: (px / rect.width) * letter.width,
-        y: (py / rect.height) * letter.height,
+        // Add shift so a kid pointing at the visually-shifted letter is
+        // mapped to the same y the reference path uses.
+        y: (py / rect.height) * letter.height + shift,
       };
     },
-    [letter.width, letter.height]
+    [letter.width, letter.height, shift]
   );
 
   /* Compute samples + reset state when the letter (or reset signal) changes. */
@@ -211,7 +221,10 @@ export default function TraceCanvas({
     const rect = rectRef.current;
     if (!ctx || !rect) return;
     const sx = (x / letter.width) * rect.width;
-    const sy = (y / letter.height) * rect.height;
+    // Subtract shift to get the canvas pixel that lines up with the
+    // visually-translated SVG layer (so the ink lands on the visible
+    // letter, not the un-shifted reference position).
+    const sy = ((y - shift) / letter.height) * rect.height;
     ctx.fillStyle = "#D9536C";
     ctx.beginPath();
     ctx.arc(sx, sy, isStart ? 7 : 5, 0, Math.PI * 2);
@@ -227,9 +240,9 @@ export default function TraceCanvas({
     const prev = points[points.length - 2];
 
     const sx1 = (prev.x / letter.width) * rect.width;
-    const sy1 = (prev.y / letter.height) * rect.height;
+    const sy1 = ((prev.y - shift) / letter.height) * rect.height;
     const sx2 = (x / letter.width) * rect.width;
-    const sy2 = (y / letter.height) * rect.height;
+    const sy2 = ((y - shift) / letter.height) * rect.height;
 
     // Glow underlay
     ctx.strokeStyle = "rgba(255, 159, 102, 0.5)";
@@ -278,34 +291,36 @@ export default function TraceCanvas({
         width={size}
         height={size}
       >
-        {/* Big outlined letter — the path itself, fat + faded */}
-        {letter.strokes.map((s, i) => (
-          <path
-            key={`outline-${i}`}
-            d={s.d}
-            fill="none"
-            stroke={i < strokeIdx ? "#FFD93D" : "rgba(217, 83, 108, 0.12)"}
-            strokeWidth={26}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))}
-        {/* Dotted ghost — the inner guide line for the current stroke */}
-        {showGhostPath && strokeIdx < letter.strokes.length && (
-          <path
-            d={letter.strokes[strokeIdx].d}
-            fill="none"
-            stroke="#D9536C"
-            strokeWidth={2.5}
-            strokeDasharray="4 6"
-            strokeLinecap="round"
-            opacity={0.65}
-          />
-        )}
-        {/* No numbered badges — the dotted ghost path + the GSAP arrow
-            preview already show direction. Keeping the letter visually
-            clean turned out to be more important than spelling out the
-            stroke order with circles. */}
+        {/* Translate group — letters can opt-in to a vertical shift to
+            re-center themselves in the square viewBox (see verticalShift
+            on LetterPath). Default 0 so the rest of the alphabet looks
+            unchanged. */}
+        <g transform={shift ? `translate(0, ${-shift})` : undefined}>
+          {/* Big outlined letter — the path itself, fat + faded */}
+          {letter.strokes.map((s, i) => (
+            <path
+              key={`outline-${i}`}
+              d={s.d}
+              fill="none"
+              stroke={i < strokeIdx ? "#FFD93D" : "rgba(217, 83, 108, 0.12)"}
+              strokeWidth={26}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ))}
+          {/* Dotted ghost — the inner guide line for the current stroke */}
+          {showGhostPath && strokeIdx < letter.strokes.length && (
+            <path
+              d={letter.strokes[strokeIdx].d}
+              fill="none"
+              stroke="#D9536C"
+              strokeWidth={2.5}
+              strokeDasharray="4 6"
+              strokeLinecap="round"
+              opacity={0.65}
+            />
+          )}
+        </g>
       </svg>
 
       {/* Layer 2: drawing canvas */}

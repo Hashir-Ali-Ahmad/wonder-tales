@@ -5,7 +5,7 @@ import dbConnect from "@/lib/mongoose";
 import ReadHistory from "@/models/ReadHistory";
 import Book from "@/models/Book";
 import Child from "@/models/Child";
-import { checkAndAwardBadges } from "@/lib/badges";
+import { checkAndAwardBadges } from "@/lib/badges-server";
 
 /**
  * POST /api/child/books/[id]/progress

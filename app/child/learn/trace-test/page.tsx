@@ -371,11 +371,21 @@ export default function TraceTestPage() {
                   const idx = available.findIndex(
                     (l) => l.glyph === letter.glyph
                   );
-                  const next = available[(idx + 1) % available.length];
+                  // On the last glyph in the active set (Z / z / 9 depending
+                  // on category), the CTA reads "Finish" — collapse the
+                  // result panel so the kid sees their last completed
+                  // letter instead of looping back to the first.
+                  if (idx === available.length - 1) {
+                    reset();
+                    return;
+                  }
+                  const next = available[idx + 1];
                   setLetter(next);
                   reset();
                   setPreviewSignal((n) => n + 1);
                 }}
+                isLast={currentIdx === available.length - 1}
+                noun={category === "digits" ? "number" : "letter"}
               />
             </div>
           </div>,

@@ -5,7 +5,7 @@ import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
 import { QUIZZES, isQuizModule, pickQuizQuestions } from "@/lib/quiz-data";
-import { checkAndAwardBadges } from "@/lib/badges";
+import { checkAndAwardBadges } from "@/lib/badges-server";
 
 /**
  * GET /api/child/quiz/[module]

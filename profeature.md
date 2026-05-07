@@ -9,7 +9,7 @@
 Status legend: ✅ shipped · 🚧 in progress · (blank) queued
 
 ### Currently building
-- ⏭️ **Next:** v1.3 — wire mastery tracking (`progress.masteredLetters[]` + `letterAttempts{}`) and surface a green ✓ checkmark on letters in the existing alphabet/number grids once mastered.
+- ⏭️ **Next:** v1.4 — sticker book (mastered glyphs populate a collectible sticker album with example-emoji stickers + a satisfying drop-in animation).
 
 ### Build log (chronological)
 | Phase | What shipped | Files |
@@ -17,6 +17,7 @@ Status legend: ✅ shipped · 🚧 in progress · (blank) queued
 | ✅ **v1.1 Tracing engine — proof-of-concept** | Path-matching algorithm (sample / hit-test / direction / score), letter "A" (upper + lower) authored with multi-stroke arrow hints, `<TraceCanvas>` (Canvas + Pointer Events + glow trail + per-stroke locking), `<TraceFeedback>` (1/2/3 stars + Wonder Owl mood + retry/next + confetti on perfect), `<TraceArrowPreview>` (GSAP draw-on + arrow ride along path + calm-mode static fallback), internal tuning page at `/child/learn/trace-test` (letter picker, ghost-path toggle, "Show me" replay, "Say it" TTS), "Trace Letters" entry card on the Learning Hub. | `lib/learn/path-matching.ts`, `lib/learn/letter-paths/english.ts`, `components/learn/TraceCanvas.tsx`, `components/learn/TraceFeedback.tsx`, `components/learn/TraceArrowPreview.tsx`, `app/child/learn/trace-test/{page,layout}.tsx`, `app/child/learn/page.tsx` |
 | ✅ **v1.1 polish pass (same phase)** | DPR coordinate-system fix (drawn ink lands precisely under the cursor), shared `rectRef` for pointer→viewBox + viewBox→pixel math, last-stroke now flips to "completed" yellow (incremented `strokeIdx` past final on success), removed numbered stroke-order badges (dotted ghost + arrow preview suffice), result panel converted to centered modal via portal, responsive canvas size (220 → 380 px adaptive), 100 vh layout lock with single-column vertical stack, ChromeAwareMain + FinishBar updated to treat `/child/learn/trace-test` as a no-chrome hub route, age-band tuning picker removed (locked to "3-4" loose default). | same set + `components/screen-safety/ChromeAwareMain.tsx`, `components/FinishBar.tsx` |
 | ✅ **v1.2 Mass-author A–Z + 0–9 path data** | All 26 uppercase letters authored with multi-stroke definitions following formal handwriting curriculum (top-down, left-right). All 26 lowercase letters authored with proper x-height / ascender / descender zones. All 10 digits authored with standard Pakistani-school stroke order. Category-switcher tabs on the trace-test page (A–Z / a–z / 0–9) with horizontal-scrollable letter picker. Each letter ships with phonetic hint, example word, and example emoji ready for TTS / sticker book later. Total: 62 tracable glyphs. | `lib/learn/letter-paths/english.ts` (full alphabet), `lib/learn/letter-paths/numbers.ts` (new), `app/child/learn/trace-test/page.tsx` (category tabs + scroll picker) |
+| ✅ **v1.3 Mastery tracking + grid integration** | Schema: `progress.letterAttempts: Map<glyph, {attempts, bestScore, bestStars, sessionsAtTwoStars, lastAt, masteredAt?}>` + flat `progress.masteredLetters: string[]` cache. API: `POST /api/child/learn/trace-attempt` records each session and flips `masteredAt` after 3 sessions ≥ 2 stars (idempotent on the badge). `GET` returns current mastery state. New `<TraceLetterModal>` component wraps `<TraceCanvas>` + `<TraceArrowPreview>` + `<TraceFeedback>` for embedded use. Existing `/child/learn/alphabets/english` and `/child/learn/numbers` pages now open the trace modal on letter tap (replacing the static "say-the-letter" modal), record attempts to the API, render a green ✓ on mastered cells, show a per-page mastery progress bar, and the result modal's "Next letter" jumps to the next un-mastered glyph. Standalone `/child/learn/trace-test` route kept for internal QA but removed from the Learning Hub card lineup. | `models/Child.ts` (+ schema fields), `app/api/child/learn/trace-attempt/route.ts` (new), `components/learn/TraceLetterModal.tsx` (new), `app/child/learn/alphabets/english/page.tsx` (rewritten), `app/child/learn/numbers/page.tsx` (rewritten), `app/child/learn/page.tsx` (Learning Hub badge updates) |
 
 ---
 
@@ -78,7 +79,7 @@ Cross-cutting features (tracing engine, mastery system, sticker book, parent das
 
 | Feature | What it teaches | Status |
 |---|---|---|
-| **Alphabet tracing** (A–Z, both cases) | letter formation, stroke order | ✅ v1.1 engine + letter A · ✅ v1.2 full A–Z (both cases) authored |
+| **Alphabet tracing** (A–Z, both cases) | letter formation, stroke order | ✅ v1.1 engine · ✅ v1.2 full A–Z + 0–9 · ✅ v1.3 mastery tracking + grid integration |
 | **Phoneme → grapheme matching** (`/buh/` → tap **B**) | sound–letter mapping | queued (v1.5) |
 | **Capital ↔ lowercase matching** | case awareness | queued (v1.5) |
 | **Letter confusables drill** (b/d, p/q, m/n) | discrimination | queued (v1.5) |

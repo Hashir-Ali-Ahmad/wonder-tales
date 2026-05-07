@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import WatchHistory from "@/models/WatchHistory";
 import Child from "@/models/Child";
-import { checkAndAwardBadges } from "@/lib/badges";
+import { checkAndAwardBadges } from "@/lib/badges-server";
 
 /**
  * POST /api/child/cartoons/[id]/watch

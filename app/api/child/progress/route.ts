@@ -5,7 +5,7 @@ import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
 import type { LearningHistoryEntry } from "@/types/models";
-import { checkAndAwardBadges } from "@/lib/badges";
+import { checkAndAwardBadges } from "@/lib/badges-server";
 import { updateStreak } from "@/lib/streak";
 
 export async function POST(req: Request) {

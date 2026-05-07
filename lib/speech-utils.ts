@@ -192,9 +192,11 @@ export const speak = async (
   utterance.onend = () => setSpeaking(false);
   utterance.onerror = () => setSpeaking(false);
 
-  setTimeout(() => {
-    window.speechSynthesis.speak(utterance);
-  }, 50);
+  // No setTimeout — kids expect audio the instant they tap a card.
+  // The previous 50 ms gap between cancel() and speak() existed as a
+  // safety net for an old Chrome quirk that no longer reproduces; with
+  // it the tap → "A is for Apple" felt sluggish (~half a second).
+  window.speechSynthesis.speak(utterance);
 };
 
 /**

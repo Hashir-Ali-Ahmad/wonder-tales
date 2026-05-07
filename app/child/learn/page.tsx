@@ -18,21 +18,22 @@ interface LearnModule {
 
 const MODULES: LearnModule[] = [
   {
-    title: "Trace Letters",
-    desc: "Draw on the outline · learn how to write!",
+    title: "Trace & Practice",
+    desc: "Practise any letter or number — uppercase, lowercase, digits!",
     icon: <PenTool size={44} className="text-[#D9536C]" />,
     link: "/child/learn/trace-test",
     tint: "rgba(217, 83, 108, 0.22)",
     accent: "#D9536C",
-    badge: "NEW",
+    badge: "FREE PLAY",
   },
   {
     title: "English ABC",
-    desc: "Learn A to Z with fun!",
+    desc: "Learn A to Z by tracing — earn ✓ for each letter you master!",
     icon: <Languages size={48} className="text-[#E96479]" />,
     link: "/child/learn/alphabets/english",
     tint: "rgba(233, 100, 121, 0.2)",
     accent: "#E96479",
+    badge: "TRACE",
   },
   {
     title: "اردو الف ب",
@@ -44,11 +45,12 @@ const MODULES: LearnModule[] = [
   },
   {
     title: "Magic Numbers",
-    desc: "Count 1 to 10 and beyond!",
+    desc: "Trace 0 to 9 and earn your number badges!",
     icon: <Hash size={48} className="text-green-500" />,
     link: "/child/learn/numbers",
     tint: "rgba(52, 211, 153, 0.22)",
     accent: "#22C55E",
+    badge: "TRACE",
   },
   {
     title: "Colors & Shapes",

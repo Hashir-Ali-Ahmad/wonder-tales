@@ -3,138 +3,197 @@
 import { useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/speech-utils";
 import gsap from "gsap";
-import { Volume2, Hash, Check } from "lucide-react";
+import { Hash, Check } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
+import TraceLetterModal from "@/components/learn/TraceLetterModal";
+import { DIGITS } from "@/lib/learn/letter-paths/numbers";
+import type { LetterPath } from "@/lib/learn/letter-paths/english";
+import type { TraceScore } from "@/lib/learn/path-matching";
 
 const NUMBERS = [
-  { val: 1, word: "One", color: "#FF6B6B", items: "🍎" },
-  { val: 2, word: "Two", color: "#4D96FF", items: "⚽⚽" },
-  { val: 3, word: "Three", color: "#6BCB77", items: "🐱🐱🐱" },
-  { val: 4, word: "Four", color: "#FFD93D", items: "🚗🚗🚗🚗" },
-  { val: 5, word: "Five", color: "#6C5CE7", items: "🤚🤚🤚🤚🤚" },
-  { val: 6, word: "Six", color: "#FD72AF", items: "🍦🍦🍦🍦🍦🍦" },
-  { val: 7, word: "Seven", color: "#A8E6CF", items: "🌈🌈🌈🌈🌈🌈🌈" },
-  { val: 8, word: "Eight", color: "#FF8C94", items: "🦋🦋🦋🦋🦋🦋🦋🦋" },
-  { val: 9, word: "Nine", color: "#95E1D3", items: "⭐️⭐️⭐️⭐️⭐️⭐️⭐️⭐️⭐️" },
-  { val: 10, word: "Ten", color: "#FCE38A", items: "🍎🍎🍎🍎🍎🍎🍎🍎🍎🍎" },
+  { val: "0", word: "Zero", color: "#A0A0A0", items: "" },
+  { val: "1", word: "One", color: "#FF6B6B", items: "🍎" },
+  { val: "2", word: "Two", color: "#4D96FF", items: "⚽⚽" },
+  { val: "3", word: "Three", color: "#6BCB77", items: "🐱🐱🐱" },
+  { val: "4", word: "Four", color: "#FFD93D", items: "🚗🚗🚗🚗" },
+  { val: "5", word: "Five", color: "#6C5CE7", items: "🤚🤚🤚🤚🤚" },
+  { val: "6", word: "Six", color: "#FD72AF", items: "🍦🍦🍦🍦🍦🍦" },
+  { val: "7", word: "Seven", color: "#A8E6CF", items: "🌈🌈🌈🌈🌈🌈🌈" },
+  { val: "8", word: "Eight", color: "#FF8C94", items: "🦋🦋🦋🦋🦋🦋🦋🦋" },
+  { val: "9", word: "Nine", color: "#95E1D3", items: "⭐⭐⭐⭐⭐⭐⭐⭐⭐" },
 ];
 
 export default function NumbersPage() {
   const { data: session } = useSession();
-  const [selected, setSelected] = useState<any>(null);
-  const [visited, setVisited] = useState<Set<number>>(new Set());
+  const [active, setActive] = useState<LetterPath | null>(null);
+  const [mastered, setMastered] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(true);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (gridRef.current) {
-      gsap.fromTo(
-        gridRef.current.children,
-        { y: 50, opacity: 0, scale: 0.8 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.6, stagger: 0.1, ease: "elastic.out(1, 0.75)" }
-      );
-    }
+    fetch("/api/child/learn/trace-attempt", { credentials: "include" })
+      .then((r) => r.json())
+      .then((data) => {
+        setMastered(new Set<string>(data.masteredLetters || []));
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
-  const handleNumberClick = async (item: any) => {
-    setSelected(item);
-    setVisited((prev) => new Set(prev).add(item.val));
-    speak(item.word);
-
+  // First-mount entrance only — re-running on every mastery update was
+  // flashing the grid back to opacity:0 and reading as a vibrating bar.
+  const animatedRef = useRef(false);
+  useEffect(() => {
+    if (loading || animatedRef.current || !gridRef.current) return;
+    animatedRef.current = true;
     gsap.fromTo(
-      ".number-modal",
-      { scale: 0, rotate: -180 },
-      { scale: 1, rotate: 0, duration: 0.8, ease: "back.out(1.7)" }
+      gridRef.current.children,
+      { y: 30, opacity: 0, scale: 0.85 },
+      {
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.5,
+        stagger: 0.05,
+        ease: "back.out(1.5)",
+        clearProps: "transform,opacity",
+      }
     );
+  }, [loading]);
 
+  function openNumber(val: string, word: string) {
+    const path = DIGITS[val];
+    if (!path) return;
+    setActive(path);
+    speak(word);
+    if (session?.user) {
+      emitChildActivity(
+        session.user.parentId || "",
+        session.user.name || "Your child",
+        "is tracing numbers",
+        `Number ${val} — ${word}`
+      );
+    }
+  }
+
+  async function recordAttempt(result: TraceScore) {
+    if (!active) return;
     try {
-      await fetch("/api/child/progress", {
+      const res = await fetch("/api/child/learn/trace-attempt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ xp: 5, type: "numbers", itemId: String(item.val) }),
+        credentials: "include",
+        body: JSON.stringify({
+          glyph: active.glyph,
+          stars: result.stars,
+          score: result.composite,
+        }),
       });
-      if (session?.user) {
-        emitChildActivity(
-          session.user.parentId || "",
-          session.user.name || "Your child",
-          "is learning numbers",
-          `Practiced number ${item.val} — ${item.word}`
-        );
+      const body = await res.json();
+      if (body.masteredLetters) {
+        setMastered(new Set<string>(body.masteredLetters));
       }
-    } catch (err) {
-      console.error("Failed to update progress", err);
-    }
-  };
+    } catch {}
+  }
+
+  function jumpToNext() {
+    if (!active) return;
+    const idx = NUMBERS.findIndex((n) => n.val === active.glyph);
+    // Linear advance — 0 → 1 → 2 → … → 9, regardless of mastery. The
+    // last digit (9) is intercepted by the page swapping onNext for a
+    // close-handler when isLast=true, so the Finish button is the only
+    // way to "end" the journey. Skipping mastered digits used to fall
+    // through to closing the modal once the kid had a few greens, which
+    // surprised them — they expected linear stepping.
+    const next = NUMBERS[idx + 1];
+    if (!next) return;
+    const path = DIGITS[next.val];
+    if (!path) return;
+    setActive(path);
+    speak(next.word);
+  }
+
+  const masteredCount = NUMBERS.filter((n) => mastered.has(n.val)).length;
+  const total = NUMBERS.length;
+  const progress = Math.round((masteredCount / total) * 100);
+  // Position-based "last", not mastery-based — when the kid is on 9
+  // they should always see "Finish" (closure), even if 5 is still
+  // un-mastered. They can tap any unfinished card afterwards.
+  const isLast = active ? NUMBERS[NUMBERS.length - 1].val === active.glyph : false;
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6">
+    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-4 sm:p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
         <PageHeader
           backHref="/child/learn"
           title="Magic Numbers"
-          subtitle={`${visited.size}/${NUMBERS.length} numbers explored${visited.size === NUMBERS.length ? " — All done! " : ""}`}
+          subtitle={`${masteredCount}/${total} mastered · ${progress}%${
+            progress === 100 ? " · All done!" : ""
+          }`}
           icon={<Hash className="text-green-500" />}
         />
-      </div>
 
-      <div
-        ref={gridRef}
-        className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-8"
-      >
-        {NUMBERS.map((n) => (
-          <button
-            key={n.val}
-            onClick={() => handleNumberClick(n)}
-            className={`aspect-square bg-white rounded-[50px] border-[6px] shadow-xl flex flex-col items-center justify-center transition-all hover:-rotate-6 active:scale-90 group relative ${
-              visited.has(n.val) ? "border-green-300" : "border-white hover:border-green-400"
-            }`}
-          >
-            {visited.has(n.val) && (
-              <div className="absolute top-3 right-3 w-7 h-7 bg-green-500 rounded-full flex items-center justify-center">
-                <Check size={16} className="text-white" />
-              </div>
-            )}
-            <span className="text-8xl font-black mb-2" style={{ color: n.color }}>{n.val}</span>
-            <span className="text-xl font-bold text-[#707070]">{n.word}</span>
-          </button>
-        ))}
-      </div>
-
-      {selected && (
-        <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6"
-          onClick={() => setSelected(null)}
-        >
+        <div className="mt-4 mb-6 h-2 rounded-full bg-[#F4ECDA] overflow-hidden">
           <div
-            className="number-modal bg-white rounded-[60px] p-12 max-w-xl w-full text-center border-8 border-green-400 shadow-2xl relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="text-[180px] font-black leading-none mb-4" style={{ color: selected.color }}>
-              {selected.val}
-            </div>
-
-            <div className="text-4xl font-black text-[#4D455D] mb-8 uppercase tracking-widest">
-              {selected.word}
-            </div>
-
-            <div className="bg-green-50 p-8 rounded-[40px] mb-8 text-6xl break-all">
-              {selected.items}
-            </div>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                speak(selected.word);
-              }}
-              className="bg-green-500 text-white p-6 rounded-3xl shadow-xl hover:bg-green-600 transition-all active:scale-90"
-            >
-              <Volume2 size={40} />
-            </button>
-          </div>
+            className="h-full transition-all duration-500"
+            style={{
+              width: `${progress}%`,
+              background:
+                "linear-gradient(90deg, #34D399 0%, #10B981 50%, #059669 100%)",
+            }}
+          />
         </div>
-      )}
+
+        <div
+          ref={gridRef}
+          className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 sm:gap-5"
+        >
+          {NUMBERS.map((n) => {
+            const isMastered = mastered.has(n.val);
+            return (
+              <button
+                key={n.val}
+                onClick={() => openNumber(n.val, n.word)}
+                className={`relative aspect-square bg-white rounded-3xl shadow-sm flex flex-col items-center justify-center transition-all hover:-translate-y-1 active:scale-95 ${
+                  isMastered
+                    ? "border-2 border-green-400"
+                    : "border-2 border-transparent hover:border-green-300"
+                }`}
+              >
+                {isMastered && (
+                  <div
+                    className="absolute top-2 right-2 w-7 h-7 bg-green-500 rounded-full flex items-center justify-center shadow-sm"
+                    aria-label="Mastered"
+                  >
+                    <Check size={16} className="text-white" />
+                  </div>
+                )}
+                <span
+                  className="text-5xl sm:text-6xl md:text-7xl font-black mb-1"
+                  style={{ color: n.color }}
+                >
+                  {n.val}
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-[#707070]">
+                  {n.word}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <TraceLetterModal
+        letter={active}
+        mastered={active ? mastered.has(active.glyph) : false}
+        onClose={() => setActive(null)}
+        onNext={isLast ? () => setActive(null) : jumpToNext}
+        onAttempt={recordAttempt}
+        noun="number"
+        isLast={isLast}
+      />
     </div>
   );
 }

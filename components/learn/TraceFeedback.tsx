@@ -17,6 +17,12 @@ interface Props {
   exampleEmoji?: string;
   onRetry: () => void;
   onNext?: () => void;
+  /** True when this is the final glyph in the set — flips the CTA from
+   *  "Next Letter" to "Finish" so the kid lands on the completed grid
+   *  instead of looping back to the start. */
+  isLast?: boolean;
+  /** Used in the CTA copy ("Next Letter" vs "Next Number"). */
+  noun?: "letter" | "number";
 }
 
 /**
@@ -31,6 +37,8 @@ export default function TraceFeedback({
   exampleEmoji,
   onRetry,
   onNext,
+  isLast = false,
+  noun = "letter",
 }: Props) {
   // One-shot celebration sound + confetti when result arrives.
   useEffect(() => {
@@ -154,14 +162,25 @@ export default function TraceFeedback({
               onClick={onNext}
               className="inline-flex items-center gap-2 text-white px-5 py-3 rounded-2xl font-black text-sm active:scale-95 transition-all"
               style={{
-                background:
-                  "linear-gradient(135deg, #FFD93D 0%, #FF9F66 50%, #D9536C 100%)",
-                boxShadow:
-                  "0 10px 26px -8px rgba(217, 83, 108, 0.5), inset 0 1px 0 rgba(255,255,255,0.3)",
+                background: isLast
+                  ? "linear-gradient(135deg, #34D399 0%, #10B981 50%, #059669 100%)"
+                  : "linear-gradient(135deg, #FFD93D 0%, #FF9F66 50%, #D9536C 100%)",
+                boxShadow: isLast
+                  ? "0 10px 26px -8px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255,255,255,0.3)"
+                  : "0 10px 26px -8px rgba(217, 83, 108, 0.5), inset 0 1px 0 rgba(255,255,255,0.3)",
                 textShadow: "0 1px 2px rgba(0,0,0,0.18)",
               }}
             >
-              Next Letter <ArrowRight size={16} />
+              {isLast ? (
+                <>
+                  <Check size={16} /> Finish
+                </>
+              ) : (
+                <>
+                  Next {noun === "number" ? "Number" : "Letter"}{" "}
+                  <ArrowRight size={16} />
+                </>
+              )}
             </button>
           )}
         </div>

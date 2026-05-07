@@ -38,6 +38,13 @@ export interface LetterPath {
   /** SVG viewBox dimensions — kept square at 200×200 across the set. */
   width: number;
   height: number;
+  /** Optional positive number of viewBox units to shift the letter UP at
+   *  render time. Used for lowercase x-height letters (a, c, e, …) that
+   *  share a typographic baseline with ascenders (b, d, f, h, …) but
+   *  individually look bottom-heavy in a square trace canvas. The shift
+   *  is applied visually AND to the pointer mapping so the kid's draws
+   *  still align with the reference samples. Default 0 (no shift). */
+  verticalShift?: number;
 }
 
 const SQ = { width: 200, height: 200 } as const;
@@ -427,6 +434,9 @@ export const LETTER_A_LOWER: LetterPath = {
   exampleWord: "a is for apple",
   exampleEmoji: "🍎",
   ...SQ,
+  // Bowl spans y=60..165 (centre 112) — shift up so it sits in the
+  // square canvas's visual centre instead of looking bottom-heavy.
+  verticalShift: 12,
   strokes: [
     {
       d: "M 140 90 C 140 60, 60 60, 60 110 C 60 160, 140 160, 140 130",
@@ -459,6 +469,7 @@ export const LETTER_C_LOWER: LetterPath = {
   exampleWord: "c is for cat",
   exampleEmoji: "🐱",
   ...SQ,
+  verticalShift: 10,
   strokes: [
     {
       d: "M 155 90 C 130 65, 60 65, 50 115 C 60 165, 130 170, 155 140",
@@ -490,6 +501,7 @@ export const LETTER_E_LOWER: LetterPath = {
   exampleWord: "e is for elephant",
   exampleEmoji: "🐘",
   ...SQ,
+  verticalShift: 18,
   strokes: [
     {
       d: "M 50 115 L 150 115 C 150 80, 70 65, 55 105 C 40 165, 130 175, 160 140",
@@ -559,6 +571,7 @@ export const LETTER_I_LOWER: LetterPath = {
   exampleWord: "i is for igloo",
   exampleEmoji: "🏠",
   ...SQ,
+  verticalShift: 7,
   strokes: [
     { d: "M 100 45 L 100 55", arrowHint: { x: 100, y: 38, angle: 90 } },
     { d: "M 100 80 L 100 170", arrowHint: { x: 100, y: 75, angle: 90 } },
@@ -616,6 +629,7 @@ export const LETTER_M_LOWER: LetterPath = {
   exampleWord: "m is for moon",
   exampleEmoji: "🌙",
   ...SQ,
+  verticalShift: 20,
   strokes: [
     { d: "M 40 80 L 40 170", arrowHint: { x: 28, y: 75, angle: 90 } },
     {
@@ -636,6 +650,7 @@ export const LETTER_N_LOWER: LetterPath = {
   exampleWord: "n is for nest",
   exampleEmoji: "🪺",
   ...SQ,
+  verticalShift: 20,
   strokes: [
     { d: "M 55 80 L 55 170", arrowHint: { x: 40, y: 75, angle: 90 } },
     {
@@ -652,6 +667,7 @@ export const LETTER_O_LOWER: LetterPath = {
   exampleWord: "o is for orange",
   exampleEmoji: "🍊",
   ...SQ,
+  verticalShift: 15,
   strokes: [
     {
       d: "M 100 70 Q 50 70, 50 115 Q 50 160, 100 160 Q 150 160, 150 115 Q 150 70, 100 70",
@@ -706,6 +722,7 @@ export const LETTER_R_LOWER: LetterPath = {
   exampleWord: "r is for rabbit",
   exampleEmoji: "🐰",
   ...SQ,
+  verticalShift: 22,
   strokes: [
     { d: "M 55 80 L 55 170", arrowHint: { x: 40, y: 75, angle: 90 } },
     {
@@ -722,6 +739,7 @@ export const LETTER_S_LOWER: LetterPath = {
   exampleWord: "s is for snake",
   exampleEmoji: "🐍",
   ...SQ,
+  verticalShift: 20,
   strokes: [
     {
       d: "M 145 90 C 130 70, 65 70, 65 95 C 65 115, 140 115, 140 140 C 140 165, 70 170, 55 145",
@@ -737,6 +755,7 @@ export const LETTER_T_LOWER: LetterPath = {
   exampleWord: "t is for tree",
   exampleEmoji: "🌳",
   ...SQ,
+  verticalShift: 12,
   strokes: [
     {
       d: "M 90 50 L 90 150 C 90 170, 130 175, 145 165",
@@ -753,6 +772,7 @@ export const LETTER_U_LOWER: LetterPath = {
   exampleWord: "u is for umbrella",
   exampleEmoji: "☂️",
   ...SQ,
+  verticalShift: 27,
   strokes: [
     {
       d: "M 55 80 L 55 130 C 55 165, 145 165, 145 130 L 145 175",
@@ -768,6 +788,7 @@ export const LETTER_V_LOWER: LetterPath = {
   exampleWord: "v is for van",
   exampleEmoji: "🚐",
   ...SQ,
+  verticalShift: 25,
   strokes: [
     { d: "M 50 80 L 100 170", arrowHint: { x: 40, y: 75, angle: 67 } },
     { d: "M 150 80 L 100 170", arrowHint: { x: 162, y: 75, angle: 113 } },
@@ -781,6 +802,7 @@ export const LETTER_W_LOWER: LetterPath = {
   exampleWord: "w is for whale",
   exampleEmoji: "🐳",
   ...SQ,
+  verticalShift: 22,
   strokes: [
     { d: "M 30 80 L 60 170", arrowHint: { x: 22, y: 75, angle: 75 } },
     { d: "M 60 170 L 100 100", arrowHint: { x: 60, y: 178, angle: -60 } },
@@ -796,6 +818,7 @@ export const LETTER_X_LOWER: LetterPath = {
   exampleWord: "x is for box",
   exampleEmoji: "📦",
   ...SQ,
+  verticalShift: 25,
   strokes: [
     { d: "M 50 80 L 150 170", arrowHint: { x: 40, y: 75, angle: 47 } },
     { d: "M 150 80 L 50 170", arrowHint: { x: 162, y: 75, angle: 133 } },
@@ -828,6 +851,7 @@ export const LETTER_Z_LOWER: LetterPath = {
   exampleWord: "z is for zebra",
   exampleEmoji: "🦓",
   ...SQ,
+  verticalShift: 25,
   strokes: [
     { d: "M 50 80 L 145 80", arrowHint: { x: 40, y: 75, angle: 0 } },
     { d: "M 145 80 L 50 170", arrowHint: { x: 152, y: 75, angle: 130 } },

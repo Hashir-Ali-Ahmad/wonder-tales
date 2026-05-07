@@ -6,7 +6,7 @@ import Child from "@/models/Child";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
-import { checkAndAwardBadges } from "@/lib/badges";
+import { checkAndAwardBadges } from "@/lib/badges-server";
 import { moderateContent, logModerationFailure } from "@/lib/content-moderation";
 
 const groq = new Groq({

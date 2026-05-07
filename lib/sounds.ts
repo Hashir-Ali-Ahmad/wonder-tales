@@ -6,6 +6,43 @@
  */
 
 let audioContext: AudioContext | null = null;
+let unlockListenersAttached = false;
+
+/**
+ * One-time eager unlock. Chrome/Safari start every AudioContext suspended
+ * until the user makes a gesture; resume() called from inside the first
+ * pointerdown / click / keydown lets us guarantee the context is RUNNING
+ * by the time any celebration sound fires from a useEffect (which sits
+ * outside the original gesture chain). Without this the very first
+ * chime/fanfare was silent and only the 2nd attempt onward made sound.
+ */
+function attachUnlockOnce() {
+  if (unlockListenersAttached || typeof window === "undefined") return;
+  unlockListenersAttached = true;
+  const unlock = () => {
+    let ctx = audioContext;
+    if (!ctx) {
+      try {
+        ctx = new (window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext)();
+        audioContext = ctx;
+      } catch {
+        return;
+      }
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  };
+  for (const ev of ["pointerdown", "click", "keydown", "touchstart"] as const) {
+    // once:true lets the browser self-clean each listener after its first
+    // fire, so we don't leak handlers for the lifetime of the tab.
+    window.addEventListener(ev, unlock, { once: true, capture: true });
+  }
+}
+
+if (typeof window !== "undefined") {
+  attachUnlockOnce();
+}
 
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -15,6 +52,17 @@ function getCtx(): AudioContext | null {
     } catch {
       return null;
     }
+  }
+  // Chrome/Safari start every AudioContext in a "suspended" state until a
+  // user gesture resumes it. Our first chime fires from a useEffect after
+  // setResult — by then React has crossed an async boundary so the
+  // browser doesn't see the still-active gesture chain. Result: silent
+  // celebration on the FIRST attempt, then audible from the 2nd onward
+  // (because the failed first call left the context primed for resume).
+  // Calling resume() here is idempotent and the request still rides on
+  // the kid's pointer-up gesture's microtask, which is enough for Chrome.
+  if (audioContext.state === "suspended") {
+    audioContext.resume().catch(() => {});
   }
   return audioContext;
 }
