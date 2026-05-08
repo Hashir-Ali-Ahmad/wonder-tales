@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import Book from "@/models/Book";
+import { ensureCoverFor } from "@/lib/cover-cache";
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -27,6 +28,16 @@ export async function GET(req: Request) {
     .select("title author language ageGroup topic coverImgUrl pages")
     .sort({ createdAt: -1 })
     .lean();
+
+  // Progressive self-heal: any book without a cached cover gets a
+  // background cover-generation job kicked off here. We cap concurrency
+  // at 3 to avoid hammering Pollinations on a fresh install where every
+  // book is missing a cover. Subsequent visits to the library will see
+  // the covers landing one batch at a time, with no admin action.
+  const missingCovers = books.filter((b) => !b.coverImgUrl).slice(0, 3);
+  for (const b of missingCovers) {
+    ensureCoverFor(String(b._id)).catch(() => {});
+  }
 
   // Add pageCount without sending full text.
   const result = books.map((b) => ({

@@ -47,7 +47,12 @@ export default function LiveActivityFeed({ parentId }: { parentId: string }) {
         <span className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
         Live Activity
       </h2>
-      <div className="space-y-4 max-h-[400px] overflow-y-auto">
+      {/* data-lenis-prevent so the parent layout's Lenis smooth-scroll
+          doesn't steal wheel events from this inner activity feed. */}
+      <div
+        className="space-y-4 max-h-[400px] overflow-y-auto"
+        data-lenis-prevent
+      >
         {activities.map((a, i) => (
           <div key={i} className="flex gap-3">
             <div className="w-2 bg-[#E96479] rounded-full flex-shrink-0"></div>

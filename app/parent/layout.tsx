@@ -24,7 +24,12 @@ export default async function ParentLayout({ children }: { children: ReactNode }
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F4F7F8]">
+    // h-screen (NOT min-h-screen) — main is `flex-1 overflow-y-auto`
+    // and only triggers scroll when its height is *constrained*. With
+    // min-h-screen the flex container grew with its content, dragging
+    // <main> taller than the viewport, so `overflow-y-auto` had nothing
+    // to clip and the wheel/trackpad scroll did nothing.
+    <div className="flex h-screen bg-[#F4F7F8]">
       {/* Sidebar — trustworthy deep teal (parent chrome, not kid content) */}
       <aside className="w-64 bg-[#2D4356] text-white flex flex-col">
         <div className="p-6 border-b border-white/10">
@@ -90,18 +95,25 @@ export default async function ParentLayout({ children }: { children: ReactNode }
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main Content. The inner <div data-lenis-content> is mandatory:
+          ParentSmoothScroll passes `content: main.firstElementChild` to
+          Lenis, which transforms that element. Without a single wrapping
+          child, Lenis was transforming the sticky <header> alone — the
+          actual page content stayed put and scroll appeared completely
+          broken on the parent dashboard. */}
       <ParentSmoothScroll />
       <main className="flex-1 overflow-y-auto">
-        <header className="h-16 bg-white border-b border-[#E5E5E5] flex items-center justify-between px-8 sticky top-0 z-10">
-          <h1 className="text-xl font-bold text-[#2D4356]">Welcome Back!</h1>
-          <div className="flex items-center gap-4">
-            <div className="bg-[#FFD93D] text-[#2D4356] px-4 py-1 rounded-full text-sm font-bold shadow-sm">
-              Free Plan
+        <div data-lenis-content>
+          <header className="h-16 bg-white border-b border-[#E5E5E5] flex items-center justify-between px-8 sticky top-0 z-10">
+            <h1 className="text-xl font-bold text-[#2D4356]">Welcome Back!</h1>
+            <div className="flex items-center gap-4">
+              <div className="bg-[#FFD93D] text-[#2D4356] px-4 py-1 rounded-full text-sm font-bold shadow-sm">
+                Free Plan
+              </div>
             </div>
-          </div>
-        </header>
-        <div className="p-8">{children}</div>
+          </header>
+          <div className="p-8">{children}</div>
+        </div>
       </main>
     </div>
   );

@@ -25,6 +25,18 @@ interface AttemptDoc {
 }
 
 /**
+ * Map a glyph to the module name that the badge engine + parent
+ * dashboard already understand. Digits → "numbers", non-Latin chars →
+ * "urdu_alphabet", everything else → "english_alphabet" (covers both
+ * uppercase and lowercase since they target the same badge bucket).
+ */
+function inferLearningModule(glyph: string): string {
+  if (/^[0-9]$/.test(glyph)) return "numbers";
+  if (/^[A-Za-z]$/.test(glyph)) return "english_alphabet";
+  return "urdu_alphabet";
+}
+
+/**
  * POST /api/child/learn/trace-attempt
  * Body: { glyph: string, stars: 0..3, score: 0..100 }
  *
@@ -117,6 +129,30 @@ export async function POST(req: Request) {
   if (next.masteredAt) {
     updateOps.$addToSet = { "progress.masteredLetters": glyph };
   }
+
+  // Tracing was previously invisible to the parent dashboard's "Today"
+  // snapshot and to the badge engine — neither read `letterAttempts`
+  // (they read `learningHistory`). Push a single entry per *passing*
+  // attempt so:
+  //   • TodaySnapshot shows "Learned A · english_alphabet" today
+  //   • badges-server's uniqueByModule counts each glyph once toward
+  //     english_master / urdu_star / number_ninja
+  // We deliberately push only on `passed` (not every attempt) so a
+  // kid retrying a tough letter doesn't spam 20 entries into the array.
+  const passed = stars >= MASTERY_MIN_STARS;
+  if (passed) {
+    const learningModule = inferLearningModule(glyph);
+    updateOps.$push = {
+      learningHistory: {
+        module: learningModule,
+        itemId: glyph,
+        score,
+        accuracy: score,
+        completedAt: new Date(),
+      },
+    };
+  }
+
   await Child.updateOne({ _id: session.user.id }, updateOps);
 
   // 3. Read back the canonical mastered list so the client renders

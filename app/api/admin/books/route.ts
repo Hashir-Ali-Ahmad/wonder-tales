@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import Book from "@/models/Book";
+import { ensureCoverFor } from "@/lib/cover-cache";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -39,6 +40,10 @@ export async function POST(req: Request) {
 
   await dbConnect();
   const book = await Book.create({ title, author, language, ageGroup, topic, pages });
+  // Fire-and-forget cover generation. The admin sees the book appear
+  // immediately; the cover lands a few seconds later. We don't await
+  // because Pollinations can take 5–30s and would block the response.
+  ensureCoverFor(String(book._id)).catch(() => {});
   return NextResponse.json(book, { status: 201 });
 }
 

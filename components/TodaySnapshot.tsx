@@ -130,8 +130,14 @@ export default function TodaySnapshot() {
             ))}
           </div>
 
-          {/* Activity feed */}
-          <ul className="space-y-2 max-h-72 overflow-y-auto pr-1">
+          {/* Activity feed. data-lenis-prevent stops the parent layout's
+              Lenis instance from stealing the wheel event when the
+              cursor is over this list — without it, scrolling inside
+              the list scrolled the WHOLE dashboard instead. */}
+          <ul
+            className="space-y-2 max-h-72 overflow-y-auto pr-1"
+            data-lenis-prevent
+          >
             {items.map((it, i) => (
               <li
                 key={`${it.at}-${i}`}

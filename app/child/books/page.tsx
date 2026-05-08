@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { Filter } from "lucide-react";
-import { getBookCoverUrl } from "@/lib/thumbnails";
 import EmptyState from "@/components/EmptyState";
 import { SkeletonCard } from "@/components/Skeleton";
 import PremiumHero from "@/components/premium/PremiumHero";
 import GlassCard from "@/components/premium/GlassCard";
 import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
 import EntranceStagger from "@/components/premium/EntranceStagger";
+import BookCover from "@/components/BookCover";
 
 interface BookMeta {
   _id: string;
@@ -127,13 +126,9 @@ export default function BooksLibrary() {
                 className="overflow-hidden"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image
-                    src={getBookCoverUrl(book)}
-                    alt={book.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                    unoptimized={getBookCoverUrl(book).startsWith("data:")}
+                  <BookCover
+                    book={book}
+                    topicEmoji={TOPIC_EMOJI[book.topic] || "📖"}
                   />
                   <div
                     className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"

@@ -16,6 +16,12 @@ import { useScreenSafety, refreshScreenSafetyNow } from "./useScreenSafety";
  * for 6-8 (the parent picks within these bounds).
  */
 const ACTIVE_KEY = "wt-session-active-min";
+// Daily total — accumulates across cooldown cycles, only resets at
+// midnight. Without this the parent dashboard's Healthy Habits widget
+// was forever stuck at the per-session cap (e.g. always 45m) because
+// ACTIVE_KEY resets to 0 after every cooldown and the server takes
+// max(existing, new) — once 45 was synced, max(45, 0..45) is still 45.
+const DAILY_KEY = "wt-session-daily-min";
 const ACTIVE_DATE_KEY = "wt-session-date";
 const COOLDOWN_KEY = "wt-session-cooldown-until";
 const BREAKS_KEY = "wt-session-breaks";
@@ -28,7 +34,11 @@ function todayStr() {
 /** Fire-and-forget upload of today's stats. Server upserts max values. */
 async function syncToServer() {
   try {
-    const activeMinutes = parseFloat(localStorage.getItem(ACTIVE_KEY) || "0");
+    // Send the DAILY total, not the session counter — the session
+    // counter is reset on every cooldown so it never exceeds the per-
+    // session cap, and the server's Math.max upsert would freeze the
+    // dashboard at that cap forever.
+    const dailyMinutes = parseFloat(localStorage.getItem(DAILY_KEY) || "0");
     const breaksTaken = parseInt(localStorage.getItem(BREAKS_KEY) || "0", 10);
     const eyeBreaksTaken = parseInt(
       localStorage.getItem("wt-eyebreak-count") || "0",
@@ -39,7 +49,7 @@ async function syncToServer() {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({
-        activeMinutes: Math.round(activeMinutes),
+        activeMinutes: Math.round(dailyMinutes),
         breaksTaken,
         eyeBreaksTaken,
         sessionsCount: 1,
@@ -54,12 +64,14 @@ export default function SessionLimiter() {
   const [locked, setLocked] = useState(false);
   const [cooldownLeft, setCooldownLeft] = useState(0);
 
-  // Reset counter at midnight / on a new day.
+  // Reset counter at midnight / on a new day. DAILY_KEY also resets
+  // here (and ONLY here) so it represents true cumulative time today.
   useEffect(() => {
     const stored = localStorage.getItem(ACTIVE_DATE_KEY);
     if (stored !== todayStr()) {
       localStorage.setItem(ACTIVE_DATE_KEY, todayStr());
       localStorage.setItem(ACTIVE_KEY, "0");
+      localStorage.setItem(DAILY_KEY, "0");
       localStorage.setItem(BREAKS_KEY, "0");
       localStorage.setItem("wt-eyebreak-count", "0");
     }
@@ -94,6 +106,10 @@ export default function SessionLimiter() {
       const cur = parseFloat(localStorage.getItem(ACTIVE_KEY) || "0");
       const next = cur + 0.5; // 30s = 0.5 min
       localStorage.setItem(ACTIVE_KEY, String(next));
+      // Bump daily total in lockstep — same delta, but never reset by
+      // cooldown so it accurately reflects total minutes today.
+      const daily = parseFloat(localStorage.getItem(DAILY_KEY) || "0");
+      localStorage.setItem(DAILY_KEY, String(daily + 0.5));
       if (next >= cfg.maxSessionMinutes) {
         // Cap reached. Force a fresh read of the latest config from the
         // server BEFORE computing the cool-down — otherwise a parent

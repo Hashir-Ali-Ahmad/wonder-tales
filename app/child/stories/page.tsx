@@ -5,10 +5,11 @@ import Link from "next/link";
 import { BookOpen, Plus, Sparkles, Clock, WifiOff } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { useSession } from "next-auth/react";
-import gsap from "gsap";
 import { cacheStories, getAllCachedStories, getCachedStoryIds } from "@/lib/offline-storage";
 import EmptyState from "@/components/EmptyState";
 import StoryCardArt from "@/components/StoryCardArt";
+import GlassCard from "@/components/premium/GlassCard";
+import EntranceStagger from "@/components/premium/EntranceStagger";
 
 const THEME_EMOJI: Record<string, string> = {
   Space: "🚀",
@@ -65,14 +66,10 @@ export default function MagicBookshelf() {
         // Update cached IDs for badge display.
         getCachedStoryIds().then(setCachedIds);
       }
-
-      setTimeout(() => {
-        gsap.fromTo(
-          ".story-card",
-          { y: 50, opacity: 0, rotate: -5 },
-          { y: 0, opacity: 1, rotate: 0, duration: 0.6, stagger: 0.1, ease: "back.out(1.7)" }
-        );
-      }, 100);
+      // Entrance animation now handled by <EntranceStagger> wrapping
+      // the grid — same component the books library uses, so the two
+      // pages match visually and we avoid maintaining a parallel GSAP
+      // selector-based stagger here.
     } catch {
       // Offline or network error — load from IndexedDB.
       const cached = await getAllCachedStories();
@@ -87,7 +84,11 @@ export default function MagicBookshelf() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
+    // h-full + overflow-y-auto so the page is its OWN scroll container
+    // (matches Books page). Without this, the wrapping <main> (which is
+    // `overflow-hidden` for list routes via ChromeAwareMain) clipped the
+    // content and there was no scrollbar at all.
+    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-6 md:p-12">
       <div className="max-w-7xl mx-auto">
         <PageHeader
           backHref="/child/dashboard"
@@ -135,76 +136,79 @@ export default function MagicBookshelf() {
           }
         />
       ) : (
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        <EntranceStagger className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
           {stories.map((story) => {
-            const badgeColor = THEME_BADGE_COLORS[story.theme] || THEME_BADGE_COLORS["Magic Forest"];
+            const badgeColor =
+              THEME_BADGE_COLORS[story.theme] ||
+              THEME_BADGE_COLORS["Magic Forest"];
             const themeEmoji = THEME_EMOJI[story.theme] || "✨";
             const isUrdu = story.language === "urdu";
+            const isCached = cachedIds.has(story._id);
             return (
-              <Link
+              <GlassCard
                 key={story._id}
                 href={`/child/stories/${story._id}`}
-                className="story-card group relative h-[420px] rounded-[32px] overflow-hidden shadow-xl hover:shadow-2xl transition-all card-tilt sparkle-click bg-[#4D455D]"
+                tint="rgba(233, 100, 121, 0.22)"
+                className="overflow-hidden"
               >
-                {/* Themed SVG pattern — instant render */}
-                <StoryCardArt theme={story.theme} />
-
-                {/* Dark gradient overlay for text legibility */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 pointer-events-none z-[1]" />
-
-                {/* Book spine left edge */}
-                <div
-                  className="absolute left-0 top-0 bottom-0 w-2 z-[2]"
-                  style={{ background: badgeColor.bg, opacity: 0.9 }}
-                />
-
-                {/* Top badges row */}
-                <div className="absolute top-4 left-4 right-4 flex items-start justify-between z-10">
+                {/* Cover region — same aspect-[4/3] proportions as the
+                    books library so the two grids align pixel-for-pixel
+                    on every breakpoint. The themed SVG fills the cover
+                    in place of a static thumbnail. */}
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <StoryCardArt theme={story.theme} />
+                  {/* Bottom-edge fade so the topic chip stays legible
+                      even on busy patterns like Candy Land. */}
                   <div
-                    className="px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md"
-                    style={{ backgroundColor: badgeColor.bg, color: badgeColor.text }}
-                  >
+                    className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"
+                    style={{
+                      background:
+                        "linear-gradient(to top, rgba(0,0,0,0.35) 0%, transparent 100%)",
+                    }}
+                  />
+                  {/* Theme chip — same position + styling as the topic
+                      chip on book cards. */}
+                  <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] font-black text-[#4D455D] uppercase tracking-wider shadow-sm flex items-center gap-1">
                     <span>{themeEmoji}</span>
                     {story.theme || "Story"}
                   </div>
-                  {cachedIds.has(story._id) && (
-                    <div className="bg-green-500 text-white px-2 py-1 rounded-full text-[10px] font-black uppercase flex items-center gap-1 shadow-md">
+                  {/* "Saved offline" badge stays visible — it's the only
+                      story-specific signal worth surfacing on the card. */}
+                  {isCached && (
+                    <div className="absolute top-2 right-2 bg-green-500 text-white px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <WifiOff size={10} /> Saved
                     </div>
                   )}
                 </div>
-
-                {/* Title + footer — flex anchored to bottom */}
-                <div className="absolute bottom-0 left-0 right-0 p-6 z-10 flex flex-col gap-3">
+                <div className="p-5">
                   <h3
-                    className={`text-2xl font-black text-white line-clamp-3 leading-tight drop-shadow-lg ${
+                    className={`text-lg sm:text-xl font-black text-[#3D3548] mb-2 line-clamp-2 ${
                       isUrdu ? "font-urdu text-right" : ""
                     }`}
                     dir={isUrdu ? "rtl" : "ltr"}
                   >
                     {story.title}
                   </h3>
-
-                  <div className="flex items-center justify-between text-xs font-bold text-white/90">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#707070] uppercase tracking-wider">
                     <span className="flex items-center gap-1.5">
                       <Clock size={12} />
                       {new Date(story.createdAt).toLocaleDateString()}
                     </span>
                     <span
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black uppercase tracking-wider text-xs group-hover:gap-2 transition-all shadow-md"
-                      style={{ backgroundColor: badgeColor.bg, color: badgeColor.text }}
+                      className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-white/60 group-hover:gap-2 transition-all"
+                      style={{
+                        backgroundColor: badgeColor.bg,
+                        color: badgeColor.text,
+                      }}
                     >
-                      Read <Sparkles size={12} className="group-hover:animate-spin" />
+                      Read <Sparkles size={10} />
                     </span>
                   </div>
                 </div>
-
-                {/* Subtle shine effect on hover */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white/0 via-white/0 to-white/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-              </Link>
+              </GlassCard>
             );
           })}
-        </div>
+        </EntranceStagger>
       )}
 
       {/* Background Decor */}
