@@ -56,7 +56,7 @@ export default function BedtimeLock() {
         <Star className="absolute bottom-16 left-12 text-[#F5C84B] fill-[#F5C84B] animate-pulse" size={12} />
       </div>
 
-      <div className="relative bg-[#FDF9F0]/95 backdrop-blur rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-lg w-full p-10 text-center">
+      <div className="relative bg-[#FFFDD0]/95 backdrop-blur rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-lg w-full p-10 text-center">
         <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#F5C84B] to-[#D9536C] mx-auto mb-5 flex items-center justify-center shadow-lg">
           <Moon size={48} className="text-white" />
         </div>

@@ -191,7 +191,7 @@ export default function EnglishAlphabetPage() {
     : false;
 
   return (
-    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-4 sm:p-6 md:p-10">
+    <div className="h-full overflow-y-auto bg-[#FFFDD0] p-4 sm:p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
         <PageHeader
           backHref="/child/learn"

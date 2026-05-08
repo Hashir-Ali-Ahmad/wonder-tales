@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   ];
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-[#FFFDD0]">
       <aside className="w-60 bg-[#4D455D] text-white flex flex-col">
         <div className="p-6 border-b border-white/10">
           <h2 className="text-xl font-bold text-[#FFD93D]">WonderTales</h2>

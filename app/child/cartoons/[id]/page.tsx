@@ -79,7 +79,7 @@ export default function CartoonPlayer({ params }: { params: Promise<{ id: string
 
   if (!cartoon) {
     return (
-      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#FFFDD0] flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-3xl font-black text-[#4D455D] mb-4">Cartoon not found</h2>
         <Link href="/child/cartoons" className="bg-purple-500 text-white px-8 py-4 rounded-2xl font-bold">
           Back to Cartoons
@@ -91,7 +91,7 @@ export default function CartoonPlayer({ params }: { params: Promise<{ id: string
   const youtubeId = getYouTubeId(cartoon.videoUrl);
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12">
+    <div className="min-h-screen bg-[#FFFDD0] p-6 md:p-12">
       <div className="max-w-5xl mx-auto">
         <PageHeader
           backHref="/child/cartoons"

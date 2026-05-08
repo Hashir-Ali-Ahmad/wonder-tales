@@ -94,7 +94,7 @@ export default function DashboardMenu({ xp, streak }: Props) {
         left: 0,
         right: 0,
         bottom: 0,
-        background: "#FDF9F0",
+        background: "#FFFDD0",
         zIndex: 9999,
         display: "flex",
         flexDirection: "column",
@@ -276,7 +276,7 @@ function ToggleRow({
     >
       <div
         className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-        style={{ background: active ? activeColor : "#FDF9F0" }}
+        style={{ background: active ? activeColor : "#FFFDD0" }}
       >
         {icon}
       </div>

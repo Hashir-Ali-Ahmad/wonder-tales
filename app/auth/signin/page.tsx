@@ -39,7 +39,7 @@ export default function SignIn() {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-[#FDF9F0] flex items-center justify-center p-4">
+    <div className="h-screen overflow-hidden bg-[#FFFDD0] flex items-center justify-center p-4">
       <div className="max-w-sm sm:max-w-md w-full max-h-full bg-white rounded-3xl shadow-xl overflow-hidden border-4 border-[#FFD93D] flex flex-col">
         {/* Compact yellow header with floating owl */}
         <div className="flex-shrink-0 px-5 pt-10 pb-3 sm:pb-4 text-center bg-[#FFD93D] relative">

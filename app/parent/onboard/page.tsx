@@ -74,7 +74,7 @@ export default function ParentOnboarding() {
       : "All done! You're ready to watch them learn.";
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12 flex items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen bg-[#FFFDD0] p-6 md:p-12 flex items-center justify-center relative overflow-hidden">
       <AmbientBackground variant="stars" density="low" />
 
       {/* Mascot companion (left side on desktop) */}
@@ -129,7 +129,7 @@ export default function ParentOnboarding() {
                   href="/safety"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 mt-4 bg-[#FDF9F0] border-2 border-[#F5C84B] hover:border-[#D9536C] text-[#3D3548] px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest transition-colors"
+                  className="inline-flex items-center gap-1.5 mt-4 bg-[#FFFDD0] border-2 border-[#F5C84B] hover:border-[#D9536C] text-[#3D3548] px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest transition-colors"
                 >
                   <span className="text-[#D9536C]">♥</span>
                   15 eye-health features included

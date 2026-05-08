@@ -115,7 +115,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
 
   if (!book) {
     return (
-      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#FFFDD0] flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-3xl font-black text-[#4D455D] mb-4">Book not found</h2>
         <Link href="/child/books" className="bg-[#E96479] text-white px-8 py-4 rounded-2xl font-bold">
           Back to Library
@@ -131,7 +131,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
 
   if (completed) {
     return (
-      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6">
+      <div className="min-h-screen bg-[#FFFDD0] flex flex-col items-center justify-center p-6">
         <div className="max-w-lg bg-white p-12 rounded-[50px] border-8 border-[#FFD93D] shadow-2xl text-center">
           <div className="text-8xl mb-6 animate-bounce">🎉</div>
           <h1 className="text-4xl font-black text-[#4D455D] mb-4">Book Complete!</h1>
@@ -164,7 +164,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
   }
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-6 md:p-12" style={{ paddingBottom: "120px" }}>
+    <div className="min-h-screen bg-[#FFFDD0] p-6 md:p-12" style={{ paddingBottom: "120px" }}>
       <BlinkReminder />
       <header className="max-w-4xl mx-auto flex items-center justify-between mb-6">
         <Link

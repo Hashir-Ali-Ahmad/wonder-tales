@@ -153,10 +153,13 @@ export default function FinishBar() {
               }}
             />
 
-            {/* Twinkling stars layer (calm-mode hidden) */}
+            {/* Twinkling stars layer (calm-mode hidden). Shown at every
+                breakpoint — they sit in the top half of the shelf
+                where the dock pill never reaches, so phones get the
+                same magical sky as tablets. */}
             <div
               data-calm-hide
-              className="absolute inset-0 hidden sm:block"
+              className="absolute inset-0"
               style={{
                 background:
                   "radial-gradient(3px 3px at 8% 22%, #FFFFFF, transparent 60%), radial-gradient(2px 2px at 22% 14%, #FFFFFF, transparent 60%), radial-gradient(2.5px 2.5px at 38% 26%, #FFFFFF, transparent 60%), radial-gradient(2px 2px at 58% 18%, #FFF7C4, transparent 60%), radial-gradient(3px 3px at 74% 28%, #FFFFFF, transparent 60%), radial-gradient(2.5px 2.5px at 88% 16%, #FFF7C4, transparent 60%), radial-gradient(2px 2px at 95% 34%, #FFFFFF, transparent 60%)",
@@ -164,26 +167,29 @@ export default function FinishBar() {
               }}
             />
 
-            {/* Moon — soft glowing disc in the upper-left, away from pill */}
+            {/* Moon — soft glowing disc in the upper-left, away from pill.
+                Slightly smaller on phones so it stays in proportion to
+                the narrower shelf width. */}
             <div
               data-calm-hide
-              className="absolute hidden sm:block"
+              className="absolute w-7 h-7 sm:w-[34px] sm:h-[34px]"
               style={{
-                top: "18px",
+                top: "16px",
                 left: "8%",
-                width: "34px",
-                height: "34px",
                 borderRadius: "50%",
                 background: "radial-gradient(circle at 35% 35%, #FFFBE6 0%, #FFE89A 70%, #FFD93D 100%)",
                 boxShadow: "0 0 24px rgba(255, 245, 180, 0.7), 0 0 48px rgba(255, 217, 61, 0.4)",
               }}
             />
 
-            {/* Floating balloons — left side */}
+            {/* Floating balloons — left side. The two left balloons live
+                near the left edge (16-22% on phone, 20-26% on tablets+)
+                so they stay clear of the centered dock pill at every
+                viewport width. Sizes scale with the breakpoint. */}
             <svg
               data-calm-hide
-              className="absolute hidden sm:block"
-              style={{ left: "20%", top: "20px", width: "26px", height: "60px" }}
+              className="absolute"
+              style={{ left: "16%", top: "18px", width: "22px", height: "52px" }}
               viewBox="0 0 26 60"
             >
               <ellipse cx="13" cy="14" rx="11" ry="13" fill="#9333EA" />
@@ -193,8 +199,8 @@ export default function FinishBar() {
             </svg>
             <svg
               data-calm-hide
-              className="absolute hidden sm:block"
-              style={{ left: "26%", top: "8px", width: "22px", height: "55px" }}
+              className="absolute"
+              style={{ left: "26%", top: "6px", width: "18px", height: "46px" }}
               viewBox="0 0 22 55"
             >
               <ellipse cx="11" cy="12" rx="9" ry="11" fill="#34D399" />
@@ -203,11 +209,13 @@ export default function FinishBar() {
               <ellipse cx="8" cy="8" rx="2.5" ry="3.5" fill="#FFFFFF" opacity="0.45" />
             </svg>
 
-            {/* Floating balloons — right side */}
+            {/* Floating balloons — right side. Mirrors the left, hugging
+                the right edge so the dock pill in the centre stays
+                visually clean on phones. */}
             <svg
               data-calm-hide
-              className="absolute hidden sm:block"
-              style={{ right: "22%", top: "14px", width: "24px", height: "58px" }}
+              className="absolute"
+              style={{ right: "16%", top: "12px", width: "20px", height: "50px" }}
               viewBox="0 0 24 58"
             >
               <ellipse cx="12" cy="13" rx="10" ry="12" fill="#60A5FA" />
@@ -265,24 +273,27 @@ export default function FinishBar() {
             </svg>
           </div>
 
-          {/* Wonder Owl peek — perched on the bottom-right of the shelf so
-              the dock has a friendly companion. Calm-mode hidden. */}
+          {/* Wonder Owl peek — perched on the bottom-right of the shelf
+              so the dock has a friendly companion. Calm-mode hidden.
+              Shows on every screen now (was tablet+ only); responsive
+              sizes keep the owl proportional to the dock pill — 50px
+              on phones, 60px on small tablets, 70px on desktop. */}
           <svg
             aria-hidden="true"
             data-calm-hide
-            className="pointer-events-none fixed bottom-1 z-20 hidden md:block"
-            style={{ right: "4%", width: "70px", height: "70px" }}
+            className="pointer-events-none fixed bottom-1 z-20 w-[50px] h-[50px] sm:w-[60px] sm:h-[60px] md:w-[70px] md:h-[70px]"
+            style={{ right: "4%" }}
             viewBox="-10 -10 140 140"
           >
             <ellipse cx="60" cy="115" rx="38" ry="6" fill="rgba(0,0,0,0.18)" />
             <ellipse cx="60" cy="68" rx="44" ry="46" fill="#7E6BA8" />
-            <ellipse cx="60" cy="76" rx="32" ry="34" fill="#FDF9F0" />
+            <ellipse cx="60" cy="76" rx="32" ry="34" fill="#FFFDD0" />
             {/* Wings */}
             <path d="M 18 60 Q 8 78, 22 100 Q 30 92, 28 70 Z" fill="#7E6BA8" />
             <path d="M 102 60 Q 112 78, 98 100 Q 90 92, 92 70 Z" fill="#7E6BA8" />
             {/* Open eyes — looking up at the dock */}
-            <circle cx="50" cy="58" r="6" fill="#FDF9F0" />
-            <circle cx="70" cy="58" r="6" fill="#FDF9F0" />
+            <circle cx="50" cy="58" r="6" fill="#FFFDD0" />
+            <circle cx="70" cy="58" r="6" fill="#FFFDD0" />
             <circle cx="50" cy="58" r="3" fill="#3D3548" />
             <circle cx="70" cy="58" r="3" fill="#3D3548" />
             <circle cx="51" cy="57" r="1" fill="#FFFFFF" />

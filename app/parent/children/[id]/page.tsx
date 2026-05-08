@@ -132,7 +132,7 @@ export default function ChildDetailPage({
           </h2>
           {!showForm && (
             pending.length > 0 ? (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#FDF9F0] border-2 border-[#F5C84B] text-[#3D3548] text-xs font-bold">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#FFFDD0] border-2 border-[#F5C84B] text-[#3D3548] text-xs font-bold">
                 <Sparkles size={14} className="text-[#D9536C]" />
                 One mission at a time — wait for it to be completed
               </div>
@@ -148,7 +148,7 @@ export default function ChildDetailPage({
         </div>
 
         {showForm && (
-          <form onSubmit={submit} className="bg-[#FDF9F0] p-6 rounded-2xl mb-6 space-y-4 border-2 border-[#FFD93D]">
+          <form onSubmit={submit} className="bg-[#FFFDD0] p-6 rounded-2xl mb-6 space-y-4 border-2 border-[#FFD93D]">
             <div>
               <label className="text-xs font-bold text-[#707070] uppercase tracking-wider">
                 Module
@@ -213,7 +213,7 @@ export default function ChildDetailPage({
             {pending.map((a) => (
               <div
                 key={a._id}
-                className="flex items-center gap-3 p-4 bg-[#FDF9F0] rounded-xl border border-[#FFD93D]/30"
+                className="flex items-center gap-3 p-4 bg-[#FFFDD0] rounded-xl border border-[#FFD93D]/30"
               >
                 <Clock className="text-[#E96479] flex-shrink-0" size={20} />
                 <div className="flex-1 min-w-0">

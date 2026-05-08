@@ -93,7 +93,7 @@ export default function TraceTestPage() {
   }
 
   return (
-    <div className="h-full overflow-hidden bg-[#FDF9F0] p-3 sm:p-4 md:p-6 relative flex flex-col gap-3 sm:gap-4">
+    <div className="h-full overflow-hidden bg-[#FFFDD0] p-3 sm:p-4 md:p-6 relative flex flex-col gap-3 sm:gap-4">
       <div className="max-w-3xl w-full mx-auto relative z-10 flex-shrink-0">
         <PremiumHero
           backHref="/child/learn"
@@ -133,7 +133,7 @@ export default function TraceTestPage() {
             <span className="sm:hidden">Ghost path</span>
           </label>
           <span className="hidden sm:block w-px h-5 bg-[#3D3548]/15" />
-          <div className="flex items-center gap-1 bg-[#FDF9F0]/80 p-1 rounded-xl">
+          <div className="flex items-center gap-1 bg-[#FFFDD0]/80 p-1 rounded-xl">
             {CATEGORIES.map((c) => {
               const active = c.key === category;
               return (
@@ -286,7 +286,7 @@ export default function TraceTestPage() {
               <button
                 onClick={() => setPickerOpen(false)}
                 aria-label="Close"
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-[#FDF9F0] text-[#3D3548] flex items-center justify-center shadow-sm border border-[#E5E5E5]"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-[#FFFDD0] text-[#3D3548] flex items-center justify-center shadow-sm border border-[#E5E5E5]"
               >
                 <X size={18} />
               </button>
@@ -316,7 +316,7 @@ export default function TraceTestPage() {
                       className={`aspect-square rounded-xl font-black text-lg transition-all ${
                         isActive
                           ? "bg-[#D9536C] text-white shadow-md ring-2 ring-[#FFD93D]"
-                          : "bg-white border border-[#E5E5E5] text-[#3D3548] hover:border-[#D9536C] hover:bg-[#FDF9F0]"
+                          : "bg-white border border-[#E5E5E5] text-[#3D3548] hover:border-[#D9536C] hover:bg-[#FFFDD0]"
                       }`}
                     >
                       {l.glyph}
@@ -357,7 +357,7 @@ export default function TraceTestPage() {
               <button
                 onClick={reset}
                 aria-label="Close"
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-[#FDF9F0] text-[#3D3548] flex items-center justify-center shadow-sm border border-[#E5E5E5] z-10"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-[#FFFDD0] text-[#3D3548] flex items-center justify-center shadow-sm border border-[#E5E5E5] z-10"
               >
                 <X size={18} />
               </button>

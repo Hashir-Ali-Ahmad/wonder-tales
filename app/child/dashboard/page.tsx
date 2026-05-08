@@ -61,7 +61,7 @@ export default async function ChildDashboard() {
   }
 
   return (
-    <div className="h-full overflow-hidden bg-[#FDF9F0] p-3 md:p-5 flex flex-col gap-3 relative">
+    <div className="h-full overflow-hidden bg-[#FFFDD0] p-3 md:p-5 flex flex-col gap-3 relative">
       <BadgeCelebration earned={earnedBadges} catalog={badgeCatalog} />
       <StreakCelebration streak={streak} />
       <KidsTour />

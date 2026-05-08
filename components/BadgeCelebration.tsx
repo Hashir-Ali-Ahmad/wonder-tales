@@ -82,7 +82,7 @@ export default function BadgeCelebration({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#FDF9F0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-sm w-full p-8 text-center relative animate-in zoom-in duration-300"
+        className="bg-[#FFFDD0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-sm w-full p-8 text-center relative animate-in zoom-in duration-300"
       >
         <button
           onClick={dismiss}

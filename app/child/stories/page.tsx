@@ -88,7 +88,7 @@ export default function MagicBookshelf() {
     // (matches Books page). Without this, the wrapping <main> (which is
     // `overflow-hidden` for list routes via ChromeAwareMain) clipped the
     // content and there was no scrollbar at all.
-    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-6 md:p-12">
+    <div className="h-full overflow-y-auto bg-[#FFFDD0] p-6 md:p-12">
       <div className="max-w-7xl mx-auto">
         <PageHeader
           backHref="/child/dashboard"

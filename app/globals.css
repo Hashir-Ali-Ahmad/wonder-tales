@@ -7,7 +7,7 @@
      - Softer foreground than pure black/very dark navy (lower contrast strain
        on small kids' developing eyes while still passing WCAG AA at body sizes).
      - Brand accents kept recognizable but pulled ~15% off full saturation. */
-  --background: #FDF9F0;
+  --background: #FFFDD0;
   --foreground: #3D3548;
 
   /* Eye-safe brand tokens (use with Tailwind arbitrary values: bg-[var(--brand-coral)]) */
@@ -15,7 +15,7 @@
   --brand-coral-deep: #B84158;  /* small-text safe coral */
   --brand-yellow: #F5C84B;      /* was #FFD93D — warmer, less glare */
   --brand-purple: #4D455D;      /* legacy ink, kept for parent chrome */
-  --brand-cream: #FDF9F0;
+  --brand-cream: #FFFDD0;
   --brand-cream-deep: #F4ECDA;
   color-scheme: light;
 }
@@ -27,6 +27,16 @@
      Falls back to system sans-serif if Baloo fails to load. */
   --font-sans: var(--font-baloo), ui-rounded, system-ui, -apple-system, sans-serif;
   --font-urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+}
+
+/* Apply the cream brand background to the html element too — covers
+   any layout that forgets to set its own bg, prevents the browser's
+   default white from flashing during route transitions, and ensures
+   the safe-area / overscroll regions on iOS PWAs match the rest of
+   the app. Pure white is too harsh on small kids' eyes per AAP/AAO
+   guidance, so the entire chrome stays warm cream by default. */
+html {
+  background: var(--background);
 }
 
 body {
@@ -313,6 +323,19 @@ body.soft-mode {
   55%  { transform: translateY(8%)    rotate(2deg)   scale(1.1); opacity: 1; }
   75%  { transform: translateY(-4%)   rotate(0deg)   scale(0.95); }
   100% { transform: translateY(0)     rotate(0deg)   scale(1); }
+}
+
+/* Brief shake — used on wrong-answer buttons in the v1.5 phonics
+   game. Single pass, gentle horizontal jitter. Pairs with a soft boop
+   sound so the feedback is multi-sensory but not punishing. */
+.sticker-shake {
+  animation: sticker-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes sticker-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
 }
 
 /* === Calm / low-stimulation mode ===

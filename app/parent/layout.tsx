@@ -29,7 +29,12 @@ export default async function ParentLayout({ children }: { children: ReactNode }
     // min-h-screen the flex container grew with its content, dragging
     // <main> taller than the viewport, so `overflow-y-auto` had nothing
     // to clip and the wheel/trackpad scroll did nothing.
-    <div className="flex h-screen bg-[#F4F7F8]">
+    //
+    // Cream background (was the cool-gray #F4F7F8) keeps the parent
+    // chrome consistent with the rest of the site — pure / cool white
+    // backgrounds are harsher on the eyes during long sessions reviewing
+    // a kid's progress.
+    <div className="flex h-screen bg-[#FFFDD0]">
       {/* Sidebar — trustworthy deep teal (parent chrome, not kid content) */}
       <aside className="w-64 bg-[#2D4356] text-white flex flex-col">
         <div className="p-6 border-b border-white/10">

@@ -56,7 +56,7 @@ export default function BlinkReminder() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed top-24 right-6 z-50 bg-[#FDF9F0] border-2 border-[#F5C84B] rounded-2xl shadow-xl px-5 py-3 flex items-center gap-3 animate-in slide-in-from-right duration-500"
+      className="fixed top-24 right-6 z-50 bg-[#FFFDD0] border-2 border-[#F5C84B] rounded-2xl shadow-xl px-5 py-3 flex items-center gap-3 animate-in slide-in-from-right duration-500"
     >
       <span className="text-2xl">😉</span>
       <p className="font-bold text-[#3D3548] text-sm">

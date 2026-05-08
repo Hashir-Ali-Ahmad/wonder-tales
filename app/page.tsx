@@ -5,7 +5,7 @@ import AmbientBackground from "@/components/AmbientBackground";
 
 export default function Home() {
   return (
-    <div className="h-screen overflow-hidden bg-[#FDF9F0] flex flex-col items-center justify-center px-4 sm:px-6 py-4 text-center relative">
+    <div className="h-screen overflow-hidden bg-[#FFFDD0] flex flex-col items-center justify-center px-4 sm:px-6 py-4 text-center relative">
       <AmbientBackground variant="stars" density="high" />
 
       <div className="relative z-10 w-full max-w-2xl lg:max-w-4xl flex flex-col items-center animate-in fade-in zoom-in duration-700">

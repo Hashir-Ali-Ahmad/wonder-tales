@@ -70,7 +70,7 @@ export default function PrivacyPanel({ kids }: { kids: ChildOption[] }) {
         {kids.map((c) => (
           <li
             key={c._id}
-            className="flex items-center justify-between gap-3 p-4 bg-[#FDF9F0] border border-[#F4ECDA] rounded-2xl"
+            className="flex items-center justify-between gap-3 p-4 bg-[#FFFDD0] border border-[#F4ECDA] rounded-2xl"
           >
             <div className="flex items-center gap-3 min-w-0">
               <span className="text-2xl">{c.avatar || "🧒"}</span>

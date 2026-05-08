@@ -38,7 +38,7 @@ export function SkeletonRow() {
 
 export function SkeletonPage({ message = "Loading..." }: { message?: string }) {
   return (
-    <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center">
+    <div className="min-h-screen bg-[#FFFDD0] flex flex-col items-center justify-center">
       <div className="w-16 h-16 bg-gray-200 rounded-full animate-pulse mb-4"></div>
       <p className="text-xl font-bold text-[#A0A0A0] animate-pulse">{message}</p>
     </div>

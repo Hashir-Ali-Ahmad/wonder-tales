@@ -119,7 +119,7 @@ export default async function StoryPrintPage({
       <div className="no-print" style={{
         position: "sticky",
         top: 0,
-        background: "#FDF9F0",
+        background: "#FFFDD0",
         borderBottom: "1px solid #E5E5E5",
         padding: "12px 24px",
         display: "flex",

@@ -24,7 +24,7 @@ export default function LoadingScreen({
     <div
       className={`${
         fullScreen ? "fixed inset-0" : "h-full w-full"
-      } bg-[#FDF9F0] flex flex-col items-center justify-center gap-4 p-6 z-30`}
+      } bg-[#FFFDD0] flex flex-col items-center justify-center gap-4 p-6 z-30`}
       role="status"
       aria-live="polite"
     >

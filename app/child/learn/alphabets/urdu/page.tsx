@@ -64,7 +64,7 @@ export default function UrduAlphabetPage() {
   const progress = Math.round((visited.size / URDU_ALPHABETS.length) * 100);
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-[#FDF9F0] p-6" dir="rtl">
+    <div ref={containerRef} className="min-h-screen bg-[#FFFDD0] p-6" dir="rtl">
       <div className="max-w-6xl mx-auto" dir="ltr">
         <PageHeader
           backHref="/child/learn"

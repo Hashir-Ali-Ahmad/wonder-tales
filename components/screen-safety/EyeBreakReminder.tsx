@@ -70,7 +70,7 @@ export default function EyeBreakReminder() {
       onClick={() => done && setShow(false)}
       className="fixed inset-0 z-[100] bg-[#3D3548]/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-300"
     >
-      <div className="bg-[#FDF9F0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-md w-full p-8 text-center">
+      <div className="bg-[#FFFDD0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-md w-full p-8 text-center">
         <div className="w-20 h-20 rounded-full bg-[#F5C84B] mx-auto mb-4 flex items-center justify-center">
           <Eye size={40} className="text-[#3D3548]" />
         </div>

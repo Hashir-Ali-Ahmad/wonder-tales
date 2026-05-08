@@ -175,7 +175,7 @@ export default function ReadingControls({
           bottom: "120px",
           width: 44,
           height: 44,
-          background: "#FDF9F0",
+          background: "#FFFDD0",
           borderColor: open ? ACTIVE_BG : "#F5C84B",
           color: INACTIVE_FG,
         }}

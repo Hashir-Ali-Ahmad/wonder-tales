@@ -40,7 +40,7 @@ export function WonderOwl({ size = 120, className = "", mood = "default" }: Prop
     >
       {/* Body */}
       <ellipse cx="60" cy="72" rx="40" ry="42" fill="#E96479" />
-      <ellipse cx="60" cy="72" rx="32" ry="34" fill="#FDF9F0" />
+      <ellipse cx="60" cy="72" rx="32" ry="34" fill="#FFFDD0" />
 
       {/* Left Wing */}
       <ellipse

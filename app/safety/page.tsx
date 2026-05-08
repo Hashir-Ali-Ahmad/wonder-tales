@@ -123,7 +123,7 @@ const features: {
 
 export default function SafetyPage() {
   return (
-    <div className="min-h-screen bg-[#FDF9F0]">
+    <div className="min-h-screen bg-[#FFFDD0]">
       {/* Header */}
       <header className="border-b border-[#F4ECDA] bg-white/60 backdrop-blur sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -145,7 +145,7 @@ export default function SafetyPage() {
 
       {/* Hero */}
       <section className="max-w-5xl mx-auto px-6 pt-16 pb-12 text-center">
-        <div className="inline-flex items-center gap-2 bg-[#FDF9F0] border-2 border-[#F5C84B] text-[#3D3548] px-5 py-2 rounded-full font-black text-xs uppercase tracking-widest mb-6">
+        <div className="inline-flex items-center gap-2 bg-[#FFFDD0] border-2 border-[#F5C84B] text-[#3D3548] px-5 py-2 rounded-full font-black text-xs uppercase tracking-widest mb-6">
           <Heart size={16} className="text-[#D9536C]" />
           Designed for Eye Health
         </div>
@@ -181,7 +181,7 @@ export default function SafetyPage() {
               className="bg-white border border-[#E5E5E5] rounded-3xl p-6 hover:border-[#F5C84B] transition-colors"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#FDF9F0] border border-[#F4ECDA] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-[#FFFDD0] border border-[#F4ECDA] flex items-center justify-center">
                   {f.icon}
                 </div>
                 <h3 className="font-black text-[#3D3548] text-lg leading-tight">
@@ -201,7 +201,7 @@ export default function SafetyPage() {
 
       {/* CTA */}
       <section className="max-w-3xl mx-auto px-6 pb-20 text-center">
-        <div className="bg-gradient-to-br from-[#FDF9F0] to-[#F4ECDA] border-2 border-[#F5C84B] rounded-[40px] p-10 shadow-lg">
+        <div className="bg-gradient-to-br from-[#FFFDD0] to-[#F4ECDA] border-2 border-[#F5C84B] rounded-[40px] p-10 shadow-lg">
           <div className="text-5xl mb-4">🦉</div>
           <h2 className="text-3xl font-black text-[#3D3548] mb-3">
             Give your child the safer choice.

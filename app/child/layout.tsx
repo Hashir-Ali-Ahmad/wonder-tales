@@ -30,7 +30,7 @@ export default function ChildLayout({
           Pages handle their own internal layout/scroll if absolutely
           necessary, but the page itself never scrolls — better UX for
           small hands and large fingers. */}
-      <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#FDF9F0]">
+      <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#FFFDD0]">
         {/* ChromeAwareMain pads its bottom on routes where floating
             chrome is visible (FinishBar, SoftMode, CalmMode, ReadingControls)
             so page content always scrolls cleanly above the chrome —

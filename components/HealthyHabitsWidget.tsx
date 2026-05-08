@@ -179,7 +179,7 @@ function Stat({
   status?: string;
 }) {
   return (
-    <div className="bg-[#FDF9F0] rounded-2xl p-3 border border-[#F4ECDA]">
+    <div className="bg-[#FFFDD0] rounded-2xl p-3 border border-[#F4ECDA]">
       <div className="flex items-center gap-1.5 mb-1">
         {icon}
         <span className="text-xs font-bold text-[#707070]">{label}</span>

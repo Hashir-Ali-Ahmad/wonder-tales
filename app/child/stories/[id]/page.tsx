@@ -79,14 +79,14 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
   if (loading) return <MascotLoader size="md" message="Opening the magic book" />;
 
   if (!story) return (
-    <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
+    <div className="min-h-screen bg-[#FFFDD0] flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-3xl font-black text-[#4D455D] mb-4">Oops! The magic vanished.</h2>
         <Link href="/child/stories" className="bg-[#E96479] text-white px-8 py-4 rounded-2xl font-bold">Go Back</Link>
     </div>
   );
 
   return (
-    <div className="h-full overflow-hidden bg-[#FDF9F0] p-3 md:p-5 relative flex flex-col gap-3">
+    <div className="h-full overflow-hidden bg-[#FFFDD0] p-3 md:p-5 relative flex flex-col gap-3">
       <BlinkReminder />
       <ThemedBackground theme={story.theme} />
 

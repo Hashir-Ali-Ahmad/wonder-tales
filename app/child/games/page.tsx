@@ -23,7 +23,7 @@ export default async function ChildGamesPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] p-8">
+    <div className="min-h-screen bg-[#FFFDD0] p-8">
       <PageHeader
         backHref="/child/dashboard"
         title="Games"

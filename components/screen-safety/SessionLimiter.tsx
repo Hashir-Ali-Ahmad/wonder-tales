@@ -175,7 +175,7 @@ export default function SessionLimiter() {
 
   return (
     <div className="fixed inset-0 z-[200] bg-[#3D3548] flex items-center justify-center p-6">
-      <div className="bg-[#FDF9F0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-lg w-full p-10 text-center">
+      <div className="bg-[#FFFDD0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-lg w-full p-10 text-center">
         <div className="text-7xl mb-4">☕</div>
         <h1 className="text-3xl font-black text-[#3D3548] mb-3">
           Time for a break!

@@ -159,7 +159,7 @@ export default function TraceLetterModal({
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-[#FDF9F0] text-[#3D3548] flex items-center justify-center shadow-sm border border-[#E5E5E5] z-10"
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-[#FFFDD0] text-[#3D3548] flex items-center justify-center shadow-sm border border-[#E5E5E5] z-10"
         >
           <X size={18} />
         </button>
@@ -299,7 +299,7 @@ export default function TraceLetterModal({
         <button
           onClick={reset}
           aria-label="Back to tracing"
-          className="rounded-full bg-white text-[#3D3548] flex items-center justify-center shadow-md border border-[#E5E5E5] hover:bg-[#FDF9F0] active:scale-95"
+          className="rounded-full bg-white text-[#3D3548] flex items-center justify-center shadow-md border border-[#E5E5E5] hover:bg-[#FFFDD0] active:scale-95"
           style={{
             position: "absolute",
             top: -12,

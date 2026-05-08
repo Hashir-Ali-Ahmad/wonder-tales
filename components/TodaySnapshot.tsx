@@ -86,7 +86,7 @@ export default function TodaySnapshot() {
             {summary.map((s) => (
               <div
                 key={s.childId}
-                className="bg-[#FDF9F0] border border-[#F4ECDA] rounded-2xl px-3 py-2 flex items-center gap-2"
+                className="bg-[#FFFDD0] border border-[#F4ECDA] rounded-2xl px-3 py-2 flex items-center gap-2"
               >
                 <span className="text-xl">{s.childAvatar || "🧒"}</span>
                 <div>
@@ -143,7 +143,7 @@ export default function TodaySnapshot() {
                 key={`${it.at}-${i}`}
                 className="flex items-start gap-3 py-2 border-b border-[#F0F0F0] last:border-b-0"
               >
-                <div className="w-7 h-7 rounded-full bg-[#FDF9F0] border border-[#F4ECDA] flex items-center justify-center flex-shrink-0">
+                <div className="w-7 h-7 rounded-full bg-[#FFFDD0] border border-[#F4ECDA] flex items-center justify-center flex-shrink-0">
                   {KIND_ICON[it.kind]}
                 </div>
                 <div className="flex-1 min-w-0">

@@ -61,7 +61,7 @@ export default function PoemsPage() {
   const isUrdu = language === "urdu";
 
   return (
-    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-4 sm:p-6 md:p-10 relative">
+    <div className="h-full overflow-y-auto bg-[#FFFDD0] p-4 sm:p-6 md:p-10 relative">
       <AnimatedSectionBg theme="poems" density="medium" />
 
       <div className="max-w-4xl mx-auto relative z-10">

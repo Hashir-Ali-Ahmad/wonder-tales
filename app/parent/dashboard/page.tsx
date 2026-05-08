@@ -137,7 +137,7 @@ export default async function ParentDashboard() {
               {[...children]
                 .sort((a, b) => (b.progress?.xp || 0) - (a.progress?.xp || 0))
                 .map((child, i) => (
-                  <div key={child._id} className="flex items-center gap-3 p-3 bg-[#FDF9F0] rounded-2xl">
+                  <div key={child._id} className="flex items-center gap-3 p-3 bg-[#FFFDD0] rounded-2xl">
                     <span className="text-2xl font-black text-[#E96479] w-8 text-center">
                       {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`}
                     </span>

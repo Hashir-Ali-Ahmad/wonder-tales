@@ -119,7 +119,7 @@ export default async function StoryHistoryPage({
                   <div className="flex items-start justify-between gap-4 mb-2">
                     <h3 className="font-bold text-[#4D455D] text-lg truncate">{s.title}</h3>
                     {s.theme && (
-                      <span className="bg-[#FDF9F0] px-3 py-1 rounded-xl text-xs font-black text-red-ink uppercase flex-shrink-0">
+                      <span className="bg-[#FFFDD0] px-3 py-1 rounded-xl text-xs font-black text-red-ink uppercase flex-shrink-0">
                         {s.theme}
                       </span>
                     )}

@@ -151,7 +151,7 @@ export default function QuizRunner({
 
   if (error && !quiz) {
     return (
-      <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#FFFDD0] flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-3xl font-black text-[#4D455D] mb-4">Oops!</h2>
         <p className="text-lg font-bold text-[#707070] mb-6">{error}</p>
         <Link href="/child/quiz" className="bg-[#E96479] text-white px-8 py-4 rounded-2xl font-bold">
@@ -168,7 +168,7 @@ export default function QuizRunner({
     const allCorrect = result.correct === result.total;
     const calm = typeof document !== "undefined" && document.body.classList.contains("calm-mode");
     return (
-      <div className="h-full overflow-y-auto bg-[#FDF9F0] flex flex-col items-center justify-center p-4 sm:p-6 relative">
+      <div className="h-full overflow-y-auto bg-[#FFFDD0] flex flex-col items-center justify-center p-4 sm:p-6 relative">
         <div
           aria-hidden="true"
           data-calm-hide
@@ -255,7 +255,7 @@ export default function QuizRunner({
   const progress = Math.round(((currentIdx + 1) / total) * 100);
 
   return (
-    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-4 sm:p-6 md:p-10 relative">
+    <div className="h-full overflow-y-auto bg-[#FFFDD0] p-4 sm:p-6 md:p-10 relative">
       {/* Themed animated bg behind the quiz */}
       <div
         aria-hidden="true"
@@ -443,7 +443,7 @@ export default function QuizRunner({
           aria-label="Quiz paused"
           className="fixed inset-0 z-[100] bg-[#3D3548]/70 backdrop-blur-sm flex items-center justify-center p-6"
         >
-          <div className="bg-[#FDF9F0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-md w-full p-10 text-center">
+          <div className="bg-[#FFFDD0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-md w-full p-10 text-center">
             <div className="text-6xl mb-3">😌</div>
             <h2 className="text-3xl font-black text-[#3D3548] mb-3">
               Take your time

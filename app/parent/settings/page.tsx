@@ -40,7 +40,7 @@ export default async function SettingsPage() {
           Account Information
         </h2>
         <div className="space-y-4">
-          <div className="flex items-center gap-4 p-4 bg-[#FDF9F0] rounded-2xl">
+          <div className="flex items-center gap-4 p-4 bg-[#FFFDD0] rounded-2xl">
             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#FFD93D]">
               <img
                 src={session.user?.image || "/api/placeholder/64/64"}

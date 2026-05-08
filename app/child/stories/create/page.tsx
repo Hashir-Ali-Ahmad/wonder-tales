@@ -119,7 +119,7 @@ export default function CreateStoryPage() {
   };
 
   return (
-    <div className="h-full overflow-hidden bg-[#FDF9F0] p-3 md:p-5 flex flex-col gap-3">
+    <div className="h-full overflow-hidden bg-[#FFFDD0] p-3 md:p-5 flex flex-col gap-3">
       {/* Compact header */}
       <header className="flex-shrink-0 flex items-center gap-3">
         <Link
@@ -182,7 +182,7 @@ export default function CreateStoryPage() {
                 onClick={() => setFormData({ ...formData, theme: t.name })}
                 className={`rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-1 p-1.5 active:scale-95 ${
                   formData.theme === t.name
-                    ? "border-[#E96479] bg-[#FDF9F0] shadow-md"
+                    ? "border-[#E96479] bg-[#FFFDD0] shadow-md"
                     : "border-transparent bg-[#FAFAFA] hover:bg-white hover:border-[#E5E5E5]"
                 }`}
               >
@@ -327,7 +327,7 @@ function GenerationProgress({ theme, character }: { theme: string; character: st
   }, [stage, stages.length]);
 
   return (
-    <div className="fixed inset-0 bg-[#FDF9F0]/95 backdrop-blur-md z-50 flex flex-col items-center justify-center text-center p-6">
+    <div className="fixed inset-0 bg-[#FFFDD0]/95 backdrop-blur-md z-50 flex flex-col items-center justify-center text-center p-6">
       <div className="w-48 h-48 sm:w-64 sm:h-64 relative mb-6">
         <div className="absolute inset-0 border-8 border-[#FFD93D] border-t-transparent rounded-full animate-spin" />
         <div className="absolute inset-4 border-8 border-[#E96479] border-b-transparent rounded-full animate-spin [animation-duration:1.5s] [animation-direction:reverse]" />

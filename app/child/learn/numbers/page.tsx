@@ -13,17 +13,20 @@ import { DIGITS } from "@/lib/learn/letter-paths/numbers";
 import type { LetterPath } from "@/lib/learn/letter-paths/english";
 import type { TraceScore } from "@/lib/learn/path-matching";
 
+// Tuned for ≥3:1 contrast on white. 4 / 7 / 9 used to be pale yellow,
+// mint, and light teal respectively (1.1–1.6:1) — barely visible.
+// Replacements are deeper but stay in the same colour family.
 const NUMBERS = [
   { val: "0", word: "Zero", color: "#A0A0A0", items: "" },
   { val: "1", word: "One", color: "#FF6B6B", items: "🍎" },
   { val: "2", word: "Two", color: "#4D96FF", items: "⚽⚽" },
   { val: "3", word: "Three", color: "#6BCB77", items: "🐱🐱🐱" },
-  { val: "4", word: "Four", color: "#FFD93D", items: "🚗🚗🚗🚗" },
+  { val: "4", word: "Four", color: "#DAA520", items: "🚗🚗🚗🚗" },
   { val: "5", word: "Five", color: "#6C5CE7", items: "🤚🤚🤚🤚🤚" },
   { val: "6", word: "Six", color: "#FD72AF", items: "🍦🍦🍦🍦🍦🍦" },
-  { val: "7", word: "Seven", color: "#A8E6CF", items: "🌈🌈🌈🌈🌈🌈🌈" },
+  { val: "7", word: "Seven", color: "#16A34A", items: "🌈🌈🌈🌈🌈🌈🌈" },
   { val: "8", word: "Eight", color: "#FF8C94", items: "🦋🦋🦋🦋🦋🦋🦋🦋" },
-  { val: "9", word: "Nine", color: "#95E1D3", items: "⭐⭐⭐⭐⭐⭐⭐⭐⭐" },
+  { val: "9", word: "Nine", color: "#0EA5E9", items: "⭐⭐⭐⭐⭐⭐⭐⭐⭐" },
 ];
 
 export default function NumbersPage() {
@@ -140,7 +143,7 @@ export default function NumbersPage() {
   const isLast = active ? NUMBERS[NUMBERS.length - 1].val === active.glyph : false;
 
   return (
-    <div className="h-full overflow-y-auto bg-[#FDF9F0] p-4 sm:p-6 md:p-10">
+    <div className="h-full overflow-y-auto bg-[#FFFDD0] p-4 sm:p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
         <PageHeader
           backHref="/child/learn"

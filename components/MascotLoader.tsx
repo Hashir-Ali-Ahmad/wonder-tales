@@ -21,7 +21,7 @@ export default function MascotLoader({ size = "md", message = "Loading magic..."
   const s = SIZES[size];
 
   return (
-    <div className="min-h-screen bg-[#FDF9F0] flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen bg-[#FFFDD0] flex flex-col items-center justify-center p-6">
       <div className="relative">
         <WonderOwl size={s.owl} mood="thinking" />
         {/* Orbit ring */}

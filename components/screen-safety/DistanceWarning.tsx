@@ -50,7 +50,7 @@ export default function DistanceWarning() {
       role="status"
       aria-live="polite"
       className="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl px-5 py-3 shadow-xl border-2 animate-in slide-in-from-top duration-500"
-      style={{ background: "#FDF9F0", borderColor: "#F5C84B" }}
+      style={{ background: "#FFFDD0", borderColor: "#F5C84B" }}
     >
       <span
         className="w-9 h-9 rounded-full flex items-center justify-center"

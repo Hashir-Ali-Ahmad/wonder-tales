@@ -96,7 +96,7 @@ export default function KidsTour() {
       }}
     >
       <div
-        className="bg-[#FDF9F0] rounded-[40px] border-4 border-[#FFD93D] shadow-2xl max-w-md w-full p-7 text-center relative"
+        className="bg-[#FFFDD0] rounded-[40px] border-4 border-[#FFD93D] shadow-2xl max-w-md w-full p-7 text-center relative"
       >
         <button
           onClick={complete}
