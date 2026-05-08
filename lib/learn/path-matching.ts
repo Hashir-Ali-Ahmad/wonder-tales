@@ -102,6 +102,24 @@ export const AGE_BAND_DEFAULTS: Record<
  * Sampling — convert an SVG path string into evenly-spaced reference points.
  * Browser-only (uses SVGPathElement.getPointAtLength).
  * ────────────────────────────────────────────────────────────────────────── */
+/**
+ * Strokes shorter than this many viewBox units are treated as
+ * "tap targets" — a single reference sample at the midpoint, instead
+ * of `count` samples spread along the stroke.
+ *
+ * Why: the dot of lowercase `i` and `j` is `M 100 45 L 100 55` (10
+ * units long). Sampling it into 50 evenly-spaced refs meant a kid
+ * tapping the dot only hit 1 / 50 refs (2 % hit ratio) and the stroke
+ * failed every time — no realistic finger-stroke can sweep a 10-unit
+ * line. With a single sample at the midpoint, any tap inside the
+ * normal tolerance counts as 1 / 1 = 100 % and passes naturally.
+ *
+ * The 15-unit threshold catches the dots/tittles in our font without
+ * accidentally turning real short strokes (the cross of `t`, the
+ * crossbar in `A`) into one-tap targets — those are all 50+ units.
+ */
+const TAP_TARGET_LENGTH = 15;
+
 export function samplePath(d: string, count = 50): SamplePoint[] {
   if (typeof document === "undefined") return [];
   const NS = "http://www.w3.org/2000/svg";
@@ -109,6 +127,12 @@ export function samplePath(d: string, count = 50): SamplePoint[] {
   path.setAttribute("d", d);
   const total = path.getTotalLength();
   if (!total || !isFinite(total)) return [];
+
+  if (total < TAP_TARGET_LENGTH) {
+    const p = path.getPointAtLength(total / 2);
+    return [{ x: p.x, y: p.y, t: 0.5 }];
+  }
+
   const points: SamplePoint[] = [];
   for (let i = 0; i < count; i++) {
     const t = i / (count - 1);

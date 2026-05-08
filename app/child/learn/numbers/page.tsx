@@ -8,6 +8,7 @@ import PageHeader from "@/components/PageHeader";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
 import TraceLetterModal from "@/components/learn/TraceLetterModal";
+import RowCompleteCelebration from "@/components/learn/RowCompleteCelebration";
 import { DIGITS } from "@/lib/learn/letter-paths/numbers";
 import type { LetterPath } from "@/lib/learn/letter-paths/english";
 import type { TraceScore } from "@/lib/learn/path-matching";
@@ -30,6 +31,8 @@ export default function NumbersPage() {
   const [active, setActive] = useState<LetterPath | null>(null);
   const [mastered, setMastered] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [justMastered, setJustMastered] = useState<string | null>(null);
+  const [rowComplete, setRowComplete] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,6 +66,15 @@ export default function NumbersPage() {
     );
   }, [loading]);
 
+  // 10/10 row-complete celebration. Fires once when the just-mastered
+  // glyph is a digit AND every digit is now mastered.
+  useEffect(() => {
+    if (!justMastered) return;
+    if (!NUMBERS.some((n) => n.val === justMastered)) return;
+    const allDone = NUMBERS.every((n) => mastered.has(n.val));
+    if (allDone) setRowComplete(true);
+  }, [justMastered, mastered]);
+
   function openNumber(val: string, word: string) {
     const path = DIGITS[val];
     if (!path) return;
@@ -80,6 +92,7 @@ export default function NumbersPage() {
 
   async function recordAttempt(result: TraceScore) {
     if (!active) return;
+    setJustMastered(null);
     try {
       const res = await fetch("/api/child/learn/trace-attempt", {
         method: "POST",
@@ -94,6 +107,9 @@ export default function NumbersPage() {
       const body = await res.json();
       if (body.masteredLetters) {
         setMastered(new Set<string>(body.masteredLetters));
+      }
+      if (body.justMastered && body.glyph) {
+        setJustMastered(String(body.glyph));
       }
     } catch {}
   }
@@ -193,6 +209,16 @@ export default function NumbersPage() {
         onAttempt={recordAttempt}
         noun="number"
         isLast={isLast}
+        justMastered={
+          active && justMastered === active.glyph ? justMastered : null
+        }
+      />
+      <RowCompleteCelebration
+        open={rowComplete}
+        groupName="Magic Numbers"
+        count={NUMBERS.length}
+        noun="number"
+        onClose={() => setRowComplete(false)}
       />
     </div>
   );

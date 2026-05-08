@@ -300,6 +300,21 @@ body.soft-mode {
   100% { transform: scale(1) rotate(0); }
 }
 
+/* Sticker drop-in — used by the v1.4 sticker celebration in
+   TraceFeedback. The emoji free-falls from above with a slight
+   over-shoot and lands with a tiny squash. Calm mode + reduced motion
+   strip the animation via the global rules at the top of this file. */
+.sticker-drop {
+  animation: sticker-drop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation-fill-mode: backwards;
+}
+@keyframes sticker-drop {
+  0%   { transform: translateY(-160%) rotate(-12deg) scale(0.6); opacity: 0; }
+  55%  { transform: translateY(8%)    rotate(2deg)   scale(1.1); opacity: 1; }
+  75%  { transform: translateY(-4%)   rotate(0deg)   scale(0.95); }
+  100% { transform: translateY(0)     rotate(0deg)   scale(1); }
+}
+
 /* === Calm / low-stimulation mode ===
    Activated by toggling `.calm-mode` on <body>. Strips animations,
    tilt/sparkle effects, ambient backgrounds, decorative emoji stickers,

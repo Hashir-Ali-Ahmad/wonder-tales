@@ -23,7 +23,17 @@ const ACTIVE_KEY = "wt-session-active-min";
 // max(existing, new) — once 45 was synced, max(45, 0..45) is still 45.
 const DAILY_KEY = "wt-session-daily-min";
 const ACTIVE_DATE_KEY = "wt-session-date";
-const COOLDOWN_KEY = "wt-session-cooldown-until";
+// Cool-down START timestamp. We compute the END live as
+// `start + cfg.cooldownMinutes`. This makes the cool-down REACTIVE to
+// parent setting changes — if the parent shortens cool-down from 15
+// min to 1 min while the kid is locked, the lock lifts the moment the
+// new (start + 1 min) elapses, instead of holding to a stale end-time
+// baked in when the cap originally fired.
+const COOLDOWN_START_KEY = "wt-session-cooldown-start";
+// Legacy key — used to store the *end* timestamp directly. We migrate
+// it to the start-based scheme on mount; remembered here only so we
+// can clean it up.
+const LEGACY_COOLDOWN_KEY = "wt-session-cooldown-until";
 const BREAKS_KEY = "wt-session-breaks";
 const LAST_SYNC_KEY = "wt-session-last-sync";
 
@@ -75,18 +85,40 @@ export default function SessionLimiter() {
       localStorage.setItem(BREAKS_KEY, "0");
       localStorage.setItem("wt-eyebreak-count", "0");
     }
+    // One-shot migration: legacy cool-down key stored an *end* time.
+    // The new key stores the *start* so cool-down is reactive to
+    // parent setting changes. Drop the legacy entry — kids who happen
+    // to be in an active legacy cool-down at deploy time get released
+    // (acceptable one-off).
+    if (localStorage.getItem(LEGACY_COOLDOWN_KEY)) {
+      localStorage.removeItem(LEGACY_COOLDOWN_KEY);
+    }
   }, []);
 
   // Tick every 30s while visible — increments active minutes & checks limit.
   useEffect(() => {
+    /** End timestamp = start + current cooldownMinutes. Recomputed on
+     *  every check, so any parent setting change is honoured live. */
+    function cooldownEnd(): number {
+      const start = parseInt(
+        localStorage.getItem(COOLDOWN_START_KEY) || "0",
+        10
+      );
+      if (!start) return 0;
+      return start + cfg.cooldownMinutes * 60_000;
+    }
+
     function check() {
-      const cooldownUntil = parseInt(localStorage.getItem(COOLDOWN_KEY) || "0", 10);
-      if (cooldownUntil && Date.now() < cooldownUntil) {
+      const end = cooldownEnd();
+      if (end && Date.now() < end) {
         setLocked(true);
-        setCooldownLeft(Math.max(0, cooldownUntil - Date.now()));
+        setCooldownLeft(Math.max(0, end - Date.now()));
         return;
-      } else if (cooldownUntil) {
-        localStorage.removeItem(COOLDOWN_KEY);
+      }
+      if (end) {
+        // Cool-down expired (or got retroactively shortened by a parent
+        // setting change). Release the kid and reset the session counter.
+        localStorage.removeItem(COOLDOWN_START_KEY);
         localStorage.setItem(ACTIVE_KEY, "0");
       }
       setLocked(false);
@@ -94,14 +126,10 @@ export default function SessionLimiter() {
 
     async function tickActive() {
       if (document.visibilityState !== "visible") return;
-      // While the lock screen is showing, do NOT accumulate active time.
-      // Otherwise tickActive keeps incrementing ACTIVE_KEY and re-fires the
-      // cap, extending the cooldown indefinitely.
-      const cooldownUntil = parseInt(
-        localStorage.getItem(COOLDOWN_KEY) || "0",
-        10
-      );
-      if (cooldownUntil && Date.now() < cooldownUntil) return;
+      // While locked, don't accumulate active time. Otherwise tickActive
+      // would keep incrementing ACTIVE_KEY and re-fire the cap, extending
+      // the cooldown indefinitely.
+      if (Date.now() < cooldownEnd()) return;
 
       const cur = parseFloat(localStorage.getItem(ACTIVE_KEY) || "0");
       const next = cur + 0.5; // 30s = 0.5 min
@@ -111,15 +139,14 @@ export default function SessionLimiter() {
       const daily = parseFloat(localStorage.getItem(DAILY_KEY) || "0");
       localStorage.setItem(DAILY_KEY, String(daily + 0.5));
       if (next >= cfg.maxSessionMinutes) {
-        // Cap reached. Force a fresh read of the latest config from the
-        // server BEFORE computing the cool-down — otherwise a parent
-        // change made between polls would lock the kid for the old
-        // (stale) cooldown duration.
-        const fresh = await refreshScreenSafetyNow();
+        // Cap reached. Pull the latest config so the BREAK count and any
+        // server-side changes are honoured, but cool-down DURATION is
+        // now applied dynamically on read — we just record when the
+        // cool-down started.
+        await refreshScreenSafetyNow();
         const breaks = parseInt(localStorage.getItem(BREAKS_KEY) || "0", 10);
         localStorage.setItem(BREAKS_KEY, String(breaks + 1));
-        const until = Date.now() + fresh.cooldownMinutes * 60_000;
-        localStorage.setItem(COOLDOWN_KEY, String(until));
+        localStorage.setItem(COOLDOWN_START_KEY, String(Date.now()));
         syncToServer();
         check();
       }

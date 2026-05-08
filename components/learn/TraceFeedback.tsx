@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { Star, RefreshCcw, ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
+import { Star, RefreshCcw, ArrowRight, Check, Sparkles } from "lucide-react";
 import { WonderOwl } from "@/components/Mascot";
 import { ConfettiBurst } from "@/components/Celebration";
 import { playChime, playFanfare } from "@/lib/sounds";
@@ -23,6 +24,10 @@ interface Props {
   isLast?: boolean;
   /** Used in the CTA copy ("Next Letter" vs "Next Number"). */
   noun?: "letter" | "number";
+  /** Set to the glyph if THIS attempt was the one that mastered it.
+   *  Triggers the sticker drop-in cutscene above the stars + a CTA to
+   *  the album. Null for non-mastery attempts. */
+  justMastered?: string | null;
 }
 
 /**
@@ -39,6 +44,7 @@ export default function TraceFeedback({
   onNext,
   isLast = false,
   noun = "letter",
+  justMastered = null,
 }: Props) {
   // One-shot celebration sound + confetti when result arrives.
   useEffect(() => {
@@ -99,6 +105,56 @@ export default function TraceFeedback({
       {result.stars === 3 && !calm && <ConfettiBurst trigger={true} />}
 
       <div className="flex flex-col items-center gap-3">
+        {/* Sticker drop-in — only on the attempt that JUST crossed the
+            mastery threshold. Plays once per glyph since the page
+            clears `justMastered` on the next attempt. The emoji
+            "drops" via a CSS keyframe; calm-mode strips the animation
+            but keeps the static sticker so the kid still sees a
+            reward. */}
+        {justMastered && (
+          <Link
+            href="/child/achievements/stickers"
+            className="block w-full"
+            aria-label="Open sticker book"
+          >
+            <div
+              className="relative mx-auto rounded-2xl px-4 py-3 text-center overflow-hidden border border-white/70 active:scale-95 transition-transform"
+              style={{
+                background:
+                  "linear-gradient(135deg, rgba(255,217,61,0.95) 0%, rgba(255,159,102,0.95) 50%, rgba(217,83,108,0.95) 100%)",
+                boxShadow:
+                  "0 14px 30px -10px rgba(217,83,108,0.45), inset 0 1px 0 rgba(255,255,255,0.55)",
+              }}
+            >
+              <div className="text-[10px] font-black uppercase tracking-widest text-white/95 mb-1 flex items-center justify-center gap-1">
+                <Sparkles size={10} /> New sticker unlocked
+              </div>
+              <div className="flex items-center justify-center gap-3">
+                <div
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white flex items-center justify-center text-3xl sm:text-4xl shadow-md sticker-drop"
+                  data-calm-hide
+                  aria-hidden
+                >
+                  {exampleEmoji || justMastered}
+                </div>
+                <div className="text-left">
+                  <div className="text-base sm:text-lg font-black text-white drop-shadow-sm">
+                    {justMastered}
+                    {exampleWord && (
+                      <span className="text-xs font-bold text-white/90 ml-1.5">
+                        · {exampleWord}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[10px] font-bold text-white/85 uppercase tracking-wider">
+                    Tap to view album
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Link>
+        )}
+
         <div data-calm-hide className="flex-shrink-0">
           <WonderOwl size={64} mood={mood} />
         </div>

@@ -26,6 +26,10 @@ interface Props {
   /** True when the kid is on the final glyph in the set — flips the
    *  "Next" CTA to "Finish" so they get closure instead of looping. */
   isLast?: boolean;
+  /** Glyph the kid just earned a sticker for (from the API response).
+   *  Triggers the sticker drop-in celebration above the stars. Null
+   *  for normal passes / failures. */
+  justMastered?: string | null;
 }
 
 /**
@@ -48,6 +52,7 @@ export default function TraceLetterModal({
   onAttempt,
   noun = "letter",
   isLast = false,
+  justMastered = null,
 }: Props) {
   const [previewSignal, setPreviewSignal] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
@@ -315,6 +320,9 @@ export default function TraceLetterModal({
           onNext={onNext}
           isLast={isLast}
           noun={noun}
+          justMastered={
+            justMastered && justMastered === letter.glyph ? justMastered : null
+          }
         />
       </div>
     </div>
