@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, RefreshCcw, Sparkles, X } from "lucide-react";
+import Link from "next/link";
+import { Check, Home, RefreshCcw, Sparkles, X } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { speak } from "@/lib/speech-utils";
 import { playChime, playBoop, playFanfare } from "@/lib/sounds";
@@ -293,12 +294,20 @@ function DoneScreen({
               />
             ))}
           </div>
-          <button
-            onClick={onRestart}
-            className="mt-5 inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#F5C84B] text-[#3D3548] px-5 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
-          >
-            <RefreshCcw size={16} /> Play again
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2 mt-5 w-full">
+            <button
+              onClick={onRestart}
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#F5C84B] text-[#3D3548] px-5 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
+            >
+              <RefreshCcw size={16} /> Play again
+            </button>
+            <Link
+              href="/child/learn/math"
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-[#15803D] hover:bg-[#166534] text-white px-5 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
+            >
+              <Home size={16} /> Back to Math
+            </Link>
+          </div>
         </div>
       </div>
     </div>,

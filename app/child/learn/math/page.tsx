@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Play, Hash, Scale, Calculator } from "lucide-react";
+import { Play, Calculator } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import EntranceStagger from "@/components/premium/EntranceStagger";
 import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
@@ -27,6 +27,50 @@ const MODULES: MathModule[] = [
     gradient: "linear-gradient(135deg, #E11D48 0%, #FB7185 50%, #FBBF24 100%)",
     solid: "#E11D48",
     badge: "TABLES",
+    pattern: "dots",
+    tilt: "-1",
+  },
+  {
+    title: "Adding Magic",
+    desc: "1+1, 5+3, 12+7 — easy, medium, hard!",
+    link: "/child/learn/math/add",
+    emoji: "➕",
+    gradient: "linear-gradient(135deg, #0284C7 0%, #38BDF8 50%, #7DD3FC 100%)",
+    solid: "#0284C7",
+    badge: "ADD",
+    pattern: "stripes",
+    tilt: "1",
+  },
+  {
+    title: "Take Away Time",
+    desc: "Subtract little, subtract big — find what's left!",
+    link: "/child/learn/math/subtract",
+    emoji: "➖",
+    gradient: "linear-gradient(135deg, #A21CAF 0%, #C084FC 50%, #DDD6FE 100%)",
+    solid: "#A21CAF",
+    badge: "SUBTRACT",
+    pattern: "dots",
+    tilt: "-1",
+  },
+  {
+    title: "Rupee Magic",
+    desc: "Count rupees and coins — Pakistani money!",
+    link: "/child/learn/math/money",
+    emoji: "💰",
+    gradient: "linear-gradient(135deg, #CA8A04 0%, #FBBF24 50%, #FCD34D 100%)",
+    solid: "#CA8A04",
+    badge: "RUPEES",
+    pattern: "stripes",
+    tilt: "1",
+  },
+  {
+    title: "Even or Odd?",
+    desc: "Spot pairs and lonely numbers!",
+    link: "/child/learn/math/even-odd",
+    emoji: "🎲",
+    gradient: "linear-gradient(135deg, #0D9488 0%, #2DD4BF 50%, #99F6E4 100%)",
+    solid: "#0D9488",
+    badge: "PAIRS",
     pattern: "dots",
     tilt: "-1",
   },
