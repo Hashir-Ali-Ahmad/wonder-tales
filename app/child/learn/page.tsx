@@ -12,6 +12,7 @@ import {
   Eye,
   Volume2,
   BookOpen,
+  Calculator,
   type LucideIcon,
 } from "lucide-react";
 import PremiumHero from "@/components/premium/PremiumHero";
@@ -115,6 +116,17 @@ const MODULES: LearnModule[] = [
     pattern: "dots",
     tilt: "-1",
     badge: "VOCAB",
+  },
+  {
+    title: "Math Magic",
+    desc: "Pahaday tables, counting and number wizardry!",
+    Icon: Calculator,
+    link: "/child/learn/math",
+    gradient: "linear-gradient(135deg, #E11D48 0%, #FB7185 50%, #FBBF24 100%)",
+    solid: "#E11D48",
+    pattern: "dots",
+    tilt: "1",
+    badge: "MATH",
   },
   {
     title: "اردو الف ب",
