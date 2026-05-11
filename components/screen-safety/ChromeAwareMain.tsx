@@ -40,18 +40,20 @@ export default function ChromeAwareMain({
   // overflow instead of triggering scrollbars. Activity routes need
   // overflow-y-auto because long lessons / story pages can be tall.
   //
-  // 160px bottom padding clears the entire FinishBar footprint:
-  //   - 150px sunset shelf (fixed, pointer-events-none)
-  //   - dock pill at `bottom-4` ≈ 66px tall total
-  // Earlier we used 112px which only cleared the dock — content would
-  // scroll INTO the upper half of the shelf gradient and read as
-  // "stuck behind the footer". Padding propagates to inner page
-  // wrappers via h-full (percentage height = parent's content box),
-  // so the scrollable region naturally caps at 100vh − 160px.
+  // 115px bottom padding clears the FinishBar footprint:
+  //   - 110px sunset shelf (fixed, pointer-events-none)
+  //   - dock pill at `bottom-2` ≈ 56px tall total (overlaps shelf)
+  // Earlier we used 160px paired with a 150px shelf; the shelf was
+  // visually tall enough to cut into vocab flashcards on short laptop
+  // viewports (~700 px tall). Lowering the shelf to 110px gave back
+  // 40-50px to every lesson page — meaningful breathing room on the
+  // word-card stack. Padding propagates to inner page wrappers via
+  // h-full (percentage height = parent's content box), so the
+  // scrollable region naturally caps at 100vh − 115px.
   return (
     <main
       className={`flex-1 min-h-0 ${hasChrome ? "overflow-y-auto" : "overflow-hidden"}`}
-      style={hasChrome ? { paddingBottom: "160px" } : undefined}
+      style={hasChrome ? { paddingBottom: "115px" } : undefined}
     >
       {children}
     </main>

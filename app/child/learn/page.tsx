@@ -11,6 +11,7 @@ import {
   ScanFace,
   Eye,
   Volume2,
+  BookOpen,
   type LucideIcon,
 } from "lucide-react";
 import PremiumHero from "@/components/premium/PremiumHero";
@@ -103,6 +104,17 @@ const MODULES: LearnModule[] = [
     pattern: "stripes",
     tilt: "1",
     badge: "RECALL",
+  },
+  {
+    title: "Word Adventures",
+    desc: "Animals, fruits, colors, family — words from your world!",
+    Icon: BookOpen,
+    link: "/child/learn/vocab",
+    gradient: "linear-gradient(135deg, #F97316 0%, #FBBF24 50%, #84CC16 100%)",
+    solid: "#EA580C",
+    pattern: "dots",
+    tilt: "-1",
+    badge: "VOCAB",
   },
   {
     title: "اردو الف ب",

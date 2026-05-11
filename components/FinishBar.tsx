@@ -142,7 +142,7 @@ export default function FinishBar() {
           <div
             aria-hidden="true"
             className="pointer-events-none fixed inset-x-0 bottom-0 z-20 overflow-hidden"
-            style={{ height: "150px" }}
+            style={{ height: "110px" }}
           >
             {/* Sky gradient — yellow horizon → coral → deep magenta */}
             <div
@@ -172,9 +172,9 @@ export default function FinishBar() {
                 the narrower shelf width. */}
             <div
               data-calm-hide
-              className="absolute w-7 h-7 sm:w-[34px] sm:h-[34px]"
+              className="absolute w-6 h-6 sm:w-7 sm:h-7"
               style={{
-                top: "16px",
+                top: "8px",
                 left: "8%",
                 borderRadius: "50%",
                 background: "radial-gradient(circle at 35% 35%, #FFFBE6 0%, #FFE89A 70%, #FFD93D 100%)",
@@ -189,7 +189,7 @@ export default function FinishBar() {
             <svg
               data-calm-hide
               className="absolute"
-              style={{ left: "16%", top: "18px", width: "22px", height: "52px" }}
+              style={{ left: "16%", top: "10px", width: "18px", height: "42px" }}
               viewBox="0 0 26 60"
             >
               <ellipse cx="13" cy="14" rx="11" ry="13" fill="#9333EA" />
@@ -200,7 +200,7 @@ export default function FinishBar() {
             <svg
               data-calm-hide
               className="absolute"
-              style={{ left: "26%", top: "6px", width: "18px", height: "46px" }}
+              style={{ left: "26%", top: "2px", width: "15px", height: "38px" }}
               viewBox="0 0 22 55"
             >
               <ellipse cx="11" cy="12" rx="9" ry="11" fill="#34D399" />
@@ -215,7 +215,7 @@ export default function FinishBar() {
             <svg
               data-calm-hide
               className="absolute"
-              style={{ right: "16%", top: "12px", width: "20px", height: "50px" }}
+              style={{ right: "16%", top: "6px", width: "16px", height: "40px" }}
               viewBox="0 0 24 58"
             >
               <ellipse cx="12" cy="13" rx="10" ry="12" fill="#60A5FA" />
@@ -230,7 +230,7 @@ export default function FinishBar() {
               className="absolute bottom-0 inset-x-0 w-full"
               viewBox="0 0 1440 80"
               preserveAspectRatio="none"
-              style={{ height: "80px" }}
+              style={{ height: "55px" }}
             >
               {/* Far hill — purple haze */}
               <path
@@ -281,7 +281,7 @@ export default function FinishBar() {
           <svg
             aria-hidden="true"
             data-calm-hide
-            className="pointer-events-none fixed bottom-1 z-20 w-[50px] h-[50px] sm:w-[60px] sm:h-[60px] md:w-[70px] md:h-[70px]"
+            className="pointer-events-none fixed bottom-0.5 z-20 w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] md:w-[56px] md:h-[56px]"
             style={{ right: "4%" }}
             viewBox="-10 -10 140 140"
           >
@@ -316,7 +316,7 @@ export default function FinishBar() {
         </>
       )}
     <div
-      className="fixed bottom-4 sm:bottom-6 z-30 pointer-events-none flex justify-center"
+      className="fixed bottom-2 sm:bottom-3 z-30 pointer-events-none flex justify-center"
       style={{ left: 12, right: 12 }}
     >
       <div

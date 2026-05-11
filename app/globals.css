@@ -338,6 +338,18 @@ body.soft-mode {
   40%, 60% { transform: translateX(6px); }
 }
 
+/* Vocabulary flashcard transitions — used by FlashCardDeck. The
+   directional pair lets the card animate IN from whichever side the
+   kid swiped from (Next = slides in from right, Prev = from left). */
+@keyframes card-slide-in-r {
+  0%   { transform: translateX(24px) scale(0.96); opacity: 0; }
+  100% { transform: translateX(0)    scale(1);    opacity: 1; }
+}
+@keyframes card-slide-in-l {
+  0%   { transform: translateX(-24px) scale(0.96); opacity: 0; }
+  100% { transform: translateX(0)     scale(1);    opacity: 1; }
+}
+
 /* === Calm / low-stimulation mode ===
    Activated by toggling `.calm-mode` on <body>. Strips animations,
    tilt/sparkle effects, ambient backgrounds, decorative emoji stickers,
