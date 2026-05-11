@@ -296,7 +296,7 @@ export default function TraceCanvas({
             on LetterPath). Default 0 so the rest of the alphabet looks
             unchanged. */}
         <g transform={shift ? `translate(0, ${-shift})` : undefined}>
-          {/* Big outlined letter — the path itself, fat + faded */}
+          {/* Big outlined letter — the path itself, fat + faded. */}
           {letter.strokes.map((s, i) => (
             <path
               key={`outline-${i}`}
@@ -308,7 +308,7 @@ export default function TraceCanvas({
               strokeLinejoin="round"
             />
           ))}
-          {/* Dotted ghost — the inner guide line for the current stroke */}
+          {/* Dotted ghost — the inner guide line for the current stroke. */}
           {showGhostPath && strokeIdx < letter.strokes.length && (
             <path
               d={letter.strokes[strokeIdx].d}

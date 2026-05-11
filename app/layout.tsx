@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2 } from "next/font/google";
+import { Baloo_2, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/providers/SessionProvider";
 import PWAInstall from "@/components/PWAInstall";
@@ -10,6 +10,22 @@ const baloo = Baloo_2({
   variable: "--font-baloo",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+// Nastaliq webfont — `--font-urdu` in globals.css already lists this
+// face first, but until v2.5a it was only loaded if the user happened
+// to have Jameel Noori Nastaleeq installed locally (Windows-only). On
+// macOS / Linux / phone browsers the cascade fell through to system
+// `serif`, which renders Urdu as bald Naskh — looks NOTHING like the
+// workbook Nastaliq the kid needs to learn. Loading it via next/font
+// self-hosts the file with the bundle so every device gets real
+// Nastaliq calligraphy. The bold (700) weight is what the trace
+// canvas + sticker tiles use for the big glyph.
+const nastaliq = Noto_Nastaliq_Urdu({
+  variable: "--font-nastaliq",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
   display: "swap",
 });
 
@@ -47,7 +63,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={baloo.variable}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${baloo.variable} ${nastaliq.variable}`}
+    >
       <body className="antialiased font-sans" suppressHydrationWarning>
         <AuthProvider>
           <I18nProvider>

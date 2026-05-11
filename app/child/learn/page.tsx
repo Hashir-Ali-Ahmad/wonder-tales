@@ -133,6 +133,7 @@ const MODULES: LearnModule[] = [
     solid: "#2563EB",
     pattern: "none",
     tilt: "1",
+    badge: "LEARN",
   },
   {
     title: "Magic Numbers",

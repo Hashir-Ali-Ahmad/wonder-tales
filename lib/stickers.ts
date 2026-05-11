@@ -1,10 +1,13 @@
 /**
  * Sticker book data layer.
  *
- * Every glyph the kid can master in v1 (26 uppercase, 26 lowercase, 10
- * digits — 62 total) maps to a sticker. The sticker face is the glyph's
- * `exampleEmoji` (🍎 for "A is for Apple"), the locked state shows the
- * glyph itself behind a frosted overlay.
+ * Every glyph the kid can master maps to a sticker. The sticker face is
+ * the glyph's `exampleEmoji` (🍎 for "A is for Apple"), the locked
+ * state shows the glyph itself behind a frosted overlay.
+ *
+ * As of v2.5a, four groups: Capital (26), Small (26), Numbers (10), and
+ * Urdu Letters (12 tracable — expands as v2.5b authors the rest). Total
+ * 74 stickers.
  *
  * This file is the single source of truth that both the album page and
  * the celebration overlay read from. Pure data so it works in server
@@ -17,6 +20,7 @@ import {
   type LetterPath,
 } from "@/lib/learn/letter-paths/english";
 import { DIGITS_LIST } from "@/lib/learn/letter-paths/numbers";
+import { URDU_LIST, type UrduLetter } from "@/lib/learn/letter-paths/urdu";
 
 export interface StickerMeta {
   glyph: string;
@@ -27,17 +31,25 @@ export interface StickerMeta {
 }
 
 export interface StickerGroup {
-  key: "uppercase" | "lowercase" | "numbers";
+  key: "uppercase" | "lowercase" | "numbers" | "urdu";
   title: string;
   subtitle: string;
   /** Each group has its own gradient + tint so the album reads as
-   *  three distinct collections rather than 62 identical tiles. */
+   *  distinct collections rather than identical tiles. */
   gradient: string;
   emoji: string;
   items: StickerMeta[];
 }
 
 function toMeta(list: LetterPath[]): StickerMeta[] {
+  return list.map((l) => ({
+    glyph: l.glyph,
+    exampleEmoji: l.exampleEmoji,
+    exampleWord: l.exampleWord,
+  }));
+}
+
+function urduToMeta(list: UrduLetter[]): StickerMeta[] {
   return list.map((l) => ({
     glyph: l.glyph,
     exampleEmoji: l.exampleEmoji,
@@ -69,6 +81,14 @@ export const STICKER_GROUPS: StickerGroup[] = [
     gradient: "linear-gradient(135deg, #34D399 0%, #10B981 50%, #059669 100%)",
     emoji: "🔢",
     items: toMeta(DIGITS_LIST),
+  },
+  {
+    key: "urdu",
+    title: "اردو حروف",
+    subtitle: "Urdu Letters",
+    gradient: "linear-gradient(135deg, #2563EB 0%, #60A5FA 50%, #A78BFA 100%)",
+    emoji: "✍️",
+    items: urduToMeta(URDU_LIST),
   },
 ];
 

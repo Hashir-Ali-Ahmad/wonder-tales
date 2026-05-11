@@ -71,11 +71,15 @@ export default function TraceArrowPreview({
       a.style.opacity = "0";
     });
 
-    // Animate stroke-by-stroke.
+    // Animate stroke-by-stroke. Arrow cursor rides along each path
+    // and fades out at the end of every stroke. For glyphChar letters
+    // the yellow path itself is invisible (suppressed below in JSX),
+    // so only the moving cursor signals direction — clean canvas
+    // for the kid to trace on afterwards.
     paths.forEach((p, i) => {
       const arrow = arrows[i];
       const len = p.getTotalLength();
-      const stepDur = Math.max(0.6, len / 220); // longer paths take more time
+      const stepDur = Math.max(0.6, len / 220);
 
       tl.to(
         p,
@@ -87,7 +91,6 @@ export default function TraceArrowPreview({
         i === 0 ? 0 : `+=${strokeDelay / 1000}`
       );
 
-      // Arrow rides along the path.
       if (arrow) {
         tl.fromTo(
           arrow,
@@ -111,7 +114,9 @@ export default function TraceArrowPreview({
       }
     });
 
-    // Brief hold then fade everything out so the kid can start tracing.
+    // Fade the (visible) yellow paths back at the end so the kid has
+    // a faint outline reference while tracing. For glyphChar letters
+    // the paths are already transparent — this is a no-op.
     tl.to(paths, { opacity: 0.18, duration: 0.4 }, "+=0.3");
 
     return () => {

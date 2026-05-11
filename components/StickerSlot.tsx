@@ -16,7 +16,18 @@ interface Props {
  * Calm-mode strips the bounce + animated chip via `data-calm-hide` on the
  * decorative bits.
  */
+// Non-Latin glyphs (Urdu Nastaliq letters) need the Jameel Noori-style
+// font stack to render readably. Default system fonts produce skeletal
+// shapes that don't look like the workbook letters the kid sees in the
+// trace modal. Test by ASCII-range — anything outside A-Z, a-z, 0-9
+// gets `font-urdu` applied. Cheap, covers all current + future
+// non-Latin glyphs (Arabic letters for v4 will use the same stack).
+function glyphFont(glyph: string): string {
+  return /^[\x00-\x7F]+$/.test(glyph) ? "" : "font-urdu";
+}
+
 export default function StickerSlot({ sticker, earned }: Props) {
+  const font = glyphFont(sticker.glyph);
   if (!earned) {
     return (
       <div
@@ -29,7 +40,7 @@ export default function StickerSlot({ sticker, earned }: Props) {
         aria-label={`Sticker for ${sticker.glyph} — not yet earned`}
       >
         <span
-          className="text-3xl sm:text-4xl font-black opacity-25 select-none"
+          className={`text-3xl sm:text-4xl font-black opacity-25 select-none ${font}`}
           style={{ color: "#707070" }}
         >
           {sticker.glyph}
@@ -66,7 +77,7 @@ export default function StickerSlot({ sticker, earned }: Props) {
       >
         {sticker.exampleEmoji || sticker.glyph}
       </div>
-      <div className="text-xs sm:text-sm font-black text-[#3D3548]">
+      <div className={`text-xs sm:text-sm font-black text-[#3D3548] ${font}`}>
         {sticker.glyph}
       </div>
     </div>

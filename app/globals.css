@@ -26,7 +26,15 @@
   /* Baloo 2 is a rounded, playful typeface — free via Google Fonts.
      Falls back to system sans-serif if Baloo fails to load. */
   --font-sans: var(--font-baloo), ui-rounded, system-ui, -apple-system, sans-serif;
-  --font-urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+  /* --font-nastaliq is set by next/font/google in app/layout.tsx — the
+     real Noto Nastaliq Urdu webfont is bundled with the app, so every
+     device renders proper Pakistani Nastaliq calligraphy (previously
+     fell back to system serif on macOS/Linux/phones, which looked
+     nothing like the workbook letters the kid needs to learn). The
+     local font names + serif stay as a defence-in-depth fallback. */
+  --font-urdu:
+    var(--font-nastaliq), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq",
+    serif;
 }
 
 /* Apply the cream brand background to the html element too — covers
