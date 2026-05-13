@@ -157,12 +157,16 @@ export default function UrduAlphabetPage() {
         >
           {URDU_LIST.map((item) => {
             const isMastered = mastered.has(item.glyph);
+            // Tile interior padding + `overflow-visible` guarantee
+            // Nastaliq dots and tashkeel draw fully on every viewport —
+            // earlier inline overflow on the inner spans alone wasn't
+            // enough on the tightest 3-column mobile width.
             return (
               <button
                 key={item.glyph}
                 dir="ltr"
                 onClick={() => openLetter(item)}
-                className={`relative aspect-square bg-white rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1 transition-all hover:-translate-y-1 active:scale-95 ${
+                className={`relative aspect-square bg-white rounded-2xl shadow-sm flex flex-col items-center justify-center gap-2 pt-3 pb-3 overflow-visible transition-all hover:-translate-y-1 active:scale-95 ${
                   isMastered
                     ? "border-2 border-green-400"
                     : "border-2 border-transparent hover:border-[#FFD93D]"
@@ -170,31 +174,38 @@ export default function UrduAlphabetPage() {
               >
                 {isMastered && (
                   <div
-                    className="absolute top-1.5 right-1.5 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center shadow-sm"
+                    className="absolute top-1.5 right-1.5 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center shadow-sm z-10"
                     aria-label="Mastered"
                   >
                     <Check size={14} className="text-white" />
                   </div>
                 )}
-                {/* Letter + example word laid out with flex + gaps.
-                    No overflow:hidden — Nastaliq letters have dots
-                    ABOVE (ت ث ن) and BELOW (ب پ ٹ ج چ) the main body
-                    and clipping either makes the letter unreadable
-                    (the ب bowl without its dot looks like ل!). The
-                    fixed aspect-square tile gives enough vertical
-                    space for letter + dots + example word at the
-                    sizes below. */}
                 <span
                   className="text-2xl sm:text-3xl md:text-4xl font-black font-urdu"
                   style={{
                     color: item.color,
-                    lineHeight: 1.5,
-                    paddingTop: "0.5rem",
+                    display: "inline-block",
+                    lineHeight: 1.4,
+                    paddingTop: "0.75rem",
+                    paddingBottom: "0.1rem",
+                    overflow: "visible",
                   }}
                 >
                   {item.glyph}
                 </span>
-                <span className="text-[10px] sm:text-xs font-bold text-[#707070] truncate max-w-[90%] font-urdu mt-1 sm:mt-2 pb-1">
+                {/* Example word — display:inline-block + ample paddingTop
+                    keeps the tashkeel + 3-dot stacks (ش / ت / ث) inside
+                    the visible span box across every grid breakpoint. */}
+                <span
+                  className="text-[11px] sm:text-xs font-bold text-[#707070] font-urdu whitespace-nowrap"
+                  style={{
+                    display: "inline-block",
+                    lineHeight: 1.4,
+                    paddingTop: "0.6rem",
+                    paddingBottom: "0.1rem",
+                    overflow: "visible",
+                  }}
+                >
                   {item.exampleWord}
                 </span>
               </button>

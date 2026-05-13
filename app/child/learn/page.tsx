@@ -13,6 +13,7 @@ import {
   Volume2,
   BookOpen,
   Calculator,
+  Star,
   type LucideIcon,
 } from "lucide-react";
 import PremiumHero from "@/components/premium/PremiumHero";
@@ -129,6 +130,17 @@ const MODULES: LearnModule[] = [
     badge: "MATH",
   },
   {
+    title: "Islamic Studies",
+    desc: "Qaida, Kalimas and daily duas — اسلامیات",
+    Icon: Star,
+    link: "/child/learn/islamic",
+    gradient: "linear-gradient(135deg, #0F766E 0%, #14B8A6 50%, #FBBF24 100%)",
+    solid: "#0F766E",
+    pattern: "dots",
+    tilt: "-1",
+    badge: "ISLAMIAT",
+  },
+  {
     title: "اردو الف ب",
     desc: "اردو حروف تہجی سیکھیں",
     // Lucide doesn't ship Nastaliq glyphs; we render the script
@@ -136,7 +148,10 @@ const MODULES: LearnModule[] = [
     // tile container keeps it inside the rounded badge.
     Icon: Languages, // unused — customIcon takes precedence
     customIcon: (
-      <span className="text-2xl sm:text-3xl font-black text-white font-urdu leading-none">
+      <span
+        className="text-2xl sm:text-3xl font-black text-white font-urdu"
+        style={{ lineHeight: 1.6, display: "inline-block" }}
+      >
         ا ب ج
       </span>
     ),

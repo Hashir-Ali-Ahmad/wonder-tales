@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Noto_Nastaliq_Urdu } from "next/font/google";
+import { Amiri, Baloo_2, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/providers/SessionProvider";
 import PWAInstall from "@/components/PWAInstall";
@@ -24,6 +24,20 @@ const baloo = Baloo_2({
 // canvas + sticker tiles use for the big glyph.
 const nastaliq = Noto_Nastaliq_Urdu({
   variable: "--font-nastaliq",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+// Amiri — Quranic-grade Naskh, designed for sacred Arabic text with
+// prominent tashkeel (zer/zabar/pesh, shadda, sukun, hamza all draw
+// clearly above and below the baseline). Switched to from Noto Naskh
+// Arabic in v4 because Noto rendered diacritics smaller and sometimes
+// dropped them visually at the 16-20px sizes the Kalimas/Duas cards
+// use — Amiri shows every mark at the same body size. Self-hosted via
+// next/font for offline-safety.
+const naskh = Amiri({
+  variable: "--font-naskh",
   subsets: ["arabic"],
   weight: ["400", "700"],
   display: "swap",
@@ -66,7 +80,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${baloo.variable} ${nastaliq.variable}`}
+      className={`${baloo.variable} ${nastaliq.variable} ${naskh.variable}`}
     >
       <body className="antialiased font-sans" suppressHydrationWarning>
         <AuthProvider>

@@ -100,8 +100,15 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
           <ArrowLeft size={20} />
         </Link>
         <h1
-          className={`flex-1 min-w-0 truncate text-lg md:text-xl font-black text-[#4D455D] text-center ${isUrdu ? "font-urdu" : ""}`}
+          className={`flex-1 min-w-0 text-lg md:text-xl font-black text-[#4D455D] text-center ${
+            isUrdu ? "font-urdu whitespace-nowrap" : "truncate"
+          }`}
           dir={isUrdu ? "rtl" : "ltr"}
+          style={
+            isUrdu
+              ? { lineHeight: 1.8, overflow: "visible", paddingTop: "0.25rem" }
+              : undefined
+          }
         >
           {story.title}
         </h1>

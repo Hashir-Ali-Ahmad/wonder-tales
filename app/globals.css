@@ -35,6 +35,16 @@
   --font-urdu:
     var(--font-nastaliq), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq",
     serif;
+  /* Amiri — Quranic-grade Naskh used for v4 Islamic Studies content
+     (Qaida, Kalimas, Duas, Asma-ul-Husna). Switched from Noto Naskh
+     Arabic in v4 because Amiri renders tashkeel (zer/zabar/pesh,
+     shadda, sukun) prominently at body sizes — the way the kid sees
+     them in a printed Madani Qaida — while Noto rendered marks too
+     small and dropped some visually at 16-20px. Fallbacks listed in
+     priority order for older browsers or font-load failures. */
+  --font-arabic:
+    var(--font-naskh), "Amiri", "Amiri Quran", "Scheherazade New",
+    "Noto Naskh Arabic", serif;
 }
 
 /* Apply the cream brand background to the html element too — covers
@@ -194,24 +204,73 @@ body::-webkit-scrollbar-corner,
   background: transparent !important;
 }
 
-/* Soft mode dampens the gradient — quieter for bedtime use. */
-body.soft-mode * {
+/* Soft mode dampens the gradient — quieter for bedtime use.
+   `:not(.themed-scrollbar)` exempts the per-card themed scrollbars
+   used by the Islamic flashcard pages so each card keeps its own
+   theme colour even when the kid switches into soft mode. */
+body.soft-mode *:not(.themed-scrollbar) {
   scrollbar-color: #B84158 rgba(244, 236, 218, 0.3) !important;
 }
-body.soft-mode *::-webkit-scrollbar-thumb {
+body.soft-mode *:not(.themed-scrollbar)::-webkit-scrollbar-thumb {
   background-color: #B84158 !important;
   background-image: none !important;
   background-clip: padding-box !important;
 }
 
-/* Calm mode goes muted sage — fits the green-grounded calm aesthetic. */
-body.calm-mode * {
+/* Calm mode goes muted sage — fits the green-grounded calm aesthetic.
+   Same `:not(.themed-scrollbar)` exemption — calm mode shouldn't
+   override the per-card scrollbar colours on the Islamic flashcards. */
+body.calm-mode *:not(.themed-scrollbar) {
   scrollbar-color: #8AA08F rgba(244, 236, 218, 0.3) !important;
 }
-body.calm-mode *::-webkit-scrollbar-thumb {
+body.calm-mode *:not(.themed-scrollbar)::-webkit-scrollbar-thumb {
   background-color: #8AA08F !important;
   background-image: none !important;
   background-clip: padding-box !important;
+}
+
+/* === Themed scrollbar (opt-in via .themed-scrollbar class) ===
+   The global rules above paint every scrollbar with the coral
+   gradient. Each Islamic flashcard has its own theme colour (green
+   Qiyam, golden Israfil, purple Izrail…), and the scrollbar inside
+   each card should match that card's theme.
+   Selectors are `html body .themed-scrollbar…` (specificity 0,1,2,1)
+   so they beat BOTH the global `div::-webkit-scrollbar-thumb` rule
+   AND the `body.soft-mode *::-webkit-scrollbar-thumb` rule (which
+   would otherwise win at specificity 0,1,1,1 when soft-mode is on).
+   The thumb colour reads from a CSS variable `--scrollbar-thumb`
+   that each card sets inline. */
+html body .themed-scrollbar {
+  scrollbar-color: var(--scrollbar-thumb, #D9536C) transparent !important;
+  scrollbar-width: thin !important;
+}
+html body .themed-scrollbar::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+  background: transparent !important;
+}
+html body .themed-scrollbar::-webkit-scrollbar-track {
+  background: transparent !important;
+  margin: 8px !important;
+  box-shadow: none !important;
+  border-radius: 9999px !important;
+}
+html body .themed-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb, #D9536C) !important;
+  background-image: none !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  min-height: 28px !important;
+  box-shadow: none !important;
+}
+html body .themed-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb, #D9536C) !important;
+  filter: brightness(0.9);
+}
+html body .themed-scrollbar::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb, #D9536C) !important;
+  filter: brightness(0.8);
 }
 
 /* === Visible focus rings (WCAG 2.4.7) ===
@@ -245,6 +304,9 @@ body.soft-mode {
 
 .font-urdu {
   font-family: var(--font-urdu);
+}
+.font-arabic {
+  font-family: var(--font-arabic);
 }
 
 /* Darker red for small body text (passes WCAG AA on cream/white backgrounds).

@@ -234,7 +234,12 @@ export default function FlashCardDeck({
                 aria-label={`اردو میں سنیں — ${item.ur.sentence}`}
               >
                 <Volume2 size={14} />
-                <span className="font-urdu text-base leading-none">اردو</span>
+                <span
+                  className="font-urdu text-base"
+                  style={{ lineHeight: 1.6, display: "inline-block" }}
+                >
+                  اردو
+                </span>
               </button>
             )}
           </div>

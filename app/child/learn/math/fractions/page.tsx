@@ -524,22 +524,23 @@ function DoneScreen({
               />
             ))}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-5 w-full">
+          {/* Column-stacked buttons + shared pink section-escape. */}
+          <div className="flex flex-col gap-2 mt-5 w-full">
             <button
               onClick={onRestart}
-              className="inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#F5C84B] text-[#3D3548] px-4 py-3 rounded-full font-black text-xs sm:text-sm shadow-md active:scale-95"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#F5C84B] text-[#3D3548] px-4 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
             >
               <RefreshCcw size={14} /> Play again
             </button>
             <button
               onClick={onChangeLevel}
-              className="inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#C2410C] text-white px-4 py-3 rounded-full font-black text-xs sm:text-sm shadow-md active:scale-95"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#C2410C] text-white px-4 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
             >
               Change level
             </button>
             <Link
               href="/child/learn/math"
-              className="inline-flex items-center justify-center gap-2 bg-white border-2 border-[#E5E5E5] hover:border-[#3D3548] text-[#3D3548] px-4 py-3 rounded-full font-black text-xs sm:text-sm shadow-sm active:scale-95"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-4 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
             >
               <Home size={14} /> Back to Math
             </Link>

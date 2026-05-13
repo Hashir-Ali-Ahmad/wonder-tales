@@ -396,7 +396,12 @@ function LearnView({
             aria-label="Listen to this line in Urdu"
           >
             <Volume2 size={14} />
-            <span className="font-urdu text-base leading-none">اردو</span>
+            <span
+              className="font-urdu text-base"
+              style={{ lineHeight: 1.6, display: "inline-block" }}
+            >
+              اردو
+            </span>
           </button>
         </div>
 
@@ -444,6 +449,16 @@ function LearnView({
         >
           <ArrowRight size={20} />
         </button>
+        {/* Persistent Home shortcut — same pattern as the Kalimas/Duas
+            nav rows so the kid can bail back to Math Hub without
+            tapping the header. */}
+        <Link
+          href="/child/learn/math"
+          className="w-12 h-12 rounded-full bg-white shadow-md text-[#3D3548] flex items-center justify-center hover:shadow-lg active:scale-95"
+          aria-label="Back to Math"
+        >
+          <Home size={18} />
+        </Link>
       </div>
 
       {/* Quiz CTA — bottom of focus card */}
@@ -740,23 +755,25 @@ function DoneView({
               <Sparkles key={s} className="text-[#FFD93D]" fill="#FFD93D" size={28} />
             ))}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-5 w-full">
+          {/* Buttons stack vertically on every viewport — uniform
+              done-modal pattern across the app. */}
+          <div className="flex flex-col gap-2 mt-5 w-full">
             <button
               onClick={onAgain}
-              className="inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#F5C84B] text-[#3D3548] px-4 py-3 rounded-full font-black text-xs sm:text-sm shadow-md active:scale-95"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#F5C84B] text-[#3D3548] px-4 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
             >
               <RefreshCcw size={14} /> Play again
             </button>
             <button
               onClick={onPickAnother}
-              className="inline-flex items-center justify-center gap-2 text-white px-4 py-3 rounded-full font-black text-xs sm:text-sm shadow-md active:scale-95"
+              className="w-full inline-flex items-center justify-center gap-2 text-white px-4 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
               style={{ background: table.color }}
             >
               Another table <ArrowRight size={14} />
             </button>
             <Link
               href="/child/learn/math"
-              className="inline-flex items-center justify-center gap-2 bg-white border-2 border-[#E5E5E5] hover:border-[#3D3548] text-[#3D3548] px-4 py-3 rounded-full font-black text-xs sm:text-sm shadow-sm active:scale-95"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-4 py-3 rounded-full font-black text-sm shadow-md active:scale-95"
             >
               <Home size={14} /> Back to Math
             </Link>

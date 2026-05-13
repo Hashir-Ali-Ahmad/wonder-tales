@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Check,
+  Home,
   RefreshCcw,
   Sparkles,
   ScanFace,
@@ -309,10 +310,11 @@ export default function CaseMatchPage() {
                 {PAIR_COUNT} pairs in <strong>{moves}</strong> moves
               </p>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mt-3">
+              {/* Column-stacked buttons + shared pink section-escape. */}
+              <div className="flex flex-col gap-2 mt-3 w-full">
                 <button
                   onClick={newRound}
-                  className="inline-flex items-center justify-center gap-2 text-white px-5 py-3 rounded-2xl font-black text-sm active:scale-95 transition-all"
+                  className="w-full inline-flex items-center justify-center gap-2 text-white px-5 py-3 rounded-2xl font-black text-sm active:scale-95 transition-all"
                   style={{
                     background:
                       "linear-gradient(135deg, #7C3AED 0%, #C084FC 100%)",
@@ -325,9 +327,9 @@ export default function CaseMatchPage() {
                 </button>
                 <Link
                   href="/child/learn"
-                  className="inline-flex items-center justify-center gap-2 bg-white border-2 border-[#E5E5E5] hover:border-[#3D3548] text-[#3D3548] px-5 py-3 rounded-2xl font-black text-sm active:scale-95 transition-all"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-5 py-3 rounded-2xl font-black text-sm shadow-md active:scale-95 transition-all"
                 >
-                  Back to learn <ArrowRight size={16} />
+                  <Home size={16} /> Back to Learn
                 </Link>
               </div>
             </div>

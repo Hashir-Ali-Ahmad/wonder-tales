@@ -26,11 +26,52 @@ interface AttemptDoc {
 
 /**
  * Map a glyph to the module name that the badge engine + parent
- * dashboard already understand. Digits → "numbers", non-Latin chars →
- * "urdu_alphabet", everything else → "english_alphabet" (covers both
- * uppercase and lowercase since they target the same badge bucket).
+ * dashboard already understand.
+ *
+ *   - "qaida:<letter>" (namespaced) → "islamic_qaida". Used by v4
+ *     Arabic Qaida — Arabic letters share Unicode codepoints with
+ *     Urdu (ا، ب، ت…) so we namespace Qaida mastery to prevent the
+ *     Urdu module's progress from bleeding into Qaida tiles (kid
+ *     learns ا in Urdu → it auto-marks "Alif" in Qaida as learnt).
+ *   - "asma:<n>" (namespaced) → "islamic_asma". Used by v4.5 Asma-ul-
+ *     Husna — keys are the position 1..99 in the Tirmidhi list, so
+ *     the namespace prevents numeric digits clashing with the
+ *     "numbers" module.
+ *   - "wudu:<n>" (namespaced) → "islamic_wudu". v4.6 Wudu trainer —
+ *     keys are step 1..9 in the Hanafi sequence.
+ *   - "salah:<n>" (namespaced) → "islamic_salah". v4.6 Salah position
+ *     cards — keys are rakat-step 1..7 (Takbeer..Salam, with Qaumah).
+ *   - "recite:<n>" (namespaced) → "islamic_recite". v4.6.1 Namaz
+ *     Recitations — keys are recitation 1..13 incl. Surah Fatiha,
+ *     Ikhlas, full Tashahhud, Durood, Rabbi-j'alni dua.
+ *   - "surah:<n>" (namespaced) → "islamic_surah". v4.7 Surah
+ *     Memoriser — keys are the Qur'anic surah numbers (1, 103, 108,
+ *     109, 112, 113, 114 in launch deck).
+ *   - "iman:<n>" (namespaced) → "islamic_iman". v4.7 Iman & Arkan —
+ *     keys are 1..11 (5 Pillars + 6 Articles of Faith).
+ *   - "akhlaq:<n>" (namespaced) → "islamic_akhlaq". v4.8 Akhlaq & Adab
+ *     — keys are 1..12 (8 character cards + 4 manners cards).
+ *   - "hadith:<n>" (namespaced) → "islamic_hadith". v4.9 Hadith for
+ *     Kids — keys are 1..20, each one from Bukhari/Muslim/Sunan with
+ *     verifiable citation.
+ *   - "fdn:<n>" (namespaced) → "islamic_foundations". v5.0 Iman &
+ *     Namaz Foundations — keys are 1..13 (4 Angels + 4 Books + 5
+ *     Prayers with Hanafi rakat breakdowns).
+ *   - Single digit 0..9 → "numbers"
+ *   - Single Latin letter → "english_alphabet"
+ *   - Anything else (Urdu Nastaliq codepoints) → "urdu_alphabet"
  */
 function inferLearningModule(glyph: string): string {
+  if (glyph.startsWith("qaida:")) return "islamic_qaida";
+  if (glyph.startsWith("asma:")) return "islamic_asma";
+  if (glyph.startsWith("wudu:")) return "islamic_wudu";
+  if (glyph.startsWith("salah:")) return "islamic_salah";
+  if (glyph.startsWith("recite:")) return "islamic_recite";
+  if (glyph.startsWith("surah:")) return "islamic_surah";
+  if (glyph.startsWith("iman:")) return "islamic_iman";
+  if (glyph.startsWith("akhlaq:")) return "islamic_akhlaq";
+  if (glyph.startsWith("hadith:")) return "islamic_hadith";
+  if (glyph.startsWith("fdn:")) return "islamic_foundations";
   if (/^[0-9]$/.test(glyph)) return "numbers";
   if (/^[A-Za-z]$/.test(glyph)) return "english_alphabet";
   return "urdu_alphabet";
@@ -62,7 +103,11 @@ export async function POST(req: Request) {
   const stars = Number(body?.stars);
   const score = Number(body?.score);
 
-  if (!glyph || glyph.length > 4 || isNaN(stars) || isNaN(score)) {
+  // 30-char glyph limit accommodates namespaced module keys like
+  // "qaida:ا" (used to separate Arabic Qaida mastery from Urdu
+  // alphabet mastery — they share Unicode codepoints). Bare-glyph
+  // entries (used by English / Urdu / Numbers) are still 1-2 chars.
+  if (!glyph || glyph.length > 30 || isNaN(stars) || isNaN(score)) {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
   if (stars < 0 || stars > 3 || score < 0 || score > 100) {
