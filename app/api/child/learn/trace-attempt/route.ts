@@ -57,6 +57,11 @@ interface AttemptDoc {
  *   - "fdn:<n>" (namespaced) → "islamic_foundations". v5.0 Iman &
  *     Namaz Foundations — keys are 1..13 (4 Angels + 4 Books + 5
  *     Prayers with Hanafi rakat breakdowns).
+ *   - "hh:<n>" (namespaced) → "islamic_halal_haram". v5.1 Halal &
+ *     Haram basics — keys are 1..12.
+ *   - "tjwd:<n>" (namespaced) → "islamic_tajweed". v5.1 Tajweed
+ *     basics — keys are 1..5 (intro + Madd + Ghunnah + Shaddah +
+ *     Qalqalah).
  *   - Single digit 0..9 → "numbers"
  *   - Single Latin letter → "english_alphabet"
  *   - Anything else (Urdu Nastaliq codepoints) → "urdu_alphabet"
@@ -72,6 +77,8 @@ function inferLearningModule(glyph: string): string {
   if (glyph.startsWith("akhlaq:")) return "islamic_akhlaq";
   if (glyph.startsWith("hadith:")) return "islamic_hadith";
   if (glyph.startsWith("fdn:")) return "islamic_foundations";
+  if (glyph.startsWith("hh:")) return "islamic_halal_haram";
+  if (glyph.startsWith("tjwd:")) return "islamic_tajweed";
   if (/^[0-9]$/.test(glyph)) return "numbers";
   if (/^[A-Za-z]$/.test(glyph)) return "english_alphabet";
   return "urdu_alphabet";

@@ -92,7 +92,6 @@ export default function KalimasPage() {
             backHref="/child/learn/islamic"
             title="چھ کلمے"
             subtitle={`${idx + 1} / ${KALIMAS.length}`}
-            icon={<span className="text-2xl sm:text-3xl">🌙</span>}
           />
 
           {/* Progress dots */}
@@ -149,8 +148,7 @@ export default function KalimasPage() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest mb-3"
                   style={{ background: `${k.color}15`, color: k.color }}
                 >
-                  <Sparkles size={10} />
-                  {/* leading-none was clipping the upper marks of
+                                    {/* leading-none was clipping the upper marks of
                       نمبر when the chip's rounded background trimmed
                       anything outside its line-box. Switched to a
                       generous line-height + display:inline-block so

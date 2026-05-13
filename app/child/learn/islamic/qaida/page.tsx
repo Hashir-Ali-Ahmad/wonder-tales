@@ -138,7 +138,6 @@ export default function QaidaPage() {
           backHref="/child/learn/islamic"
           title="عربی قاعدہ"
           subtitle={`${masteredCount}/${total} · ${progress}%${progress === 100 ? " · مکمل" : ""}`}
-          icon={<Sparkles className="text-[#0F766E]" />}
         />
 
         <div className="mt-4 mb-6 h-2 rounded-full bg-[#F4ECDA] overflow-hidden">
@@ -319,8 +318,7 @@ function LearnLetterModal({
         </button>
 
         <div className="inline-flex items-center gap-1.5 bg-[#FFD93D]/40 border border-[#F5C84B] text-[#3D3548] px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest mb-2">
-          <Sparkles size={10} className="text-[#0F766E]" />
-          <span
+                    <span
             className="font-urdu text-sm"
             style={{ lineHeight: 1.8, display: "inline-block" }}
           >

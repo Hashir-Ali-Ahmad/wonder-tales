@@ -107,7 +107,6 @@ export default function ImanArkanPage() {
             backHref="/child/learn/islamic"
             title="ایمان اور ارکان"
             subtitle={`${idx + 1} / ${ISLAMIC_TEACHINGS.length} · ${learnt.size} ✓`}
-            icon={<Sparkles className="text-[#0F766E]" />}
           />
 
           {/* Progress dots — visually grouped into 5 + 6 */}
@@ -176,8 +175,7 @@ export default function ImanArkanPage() {
                       color: teaching.color,
                     }}
                   >
-                    <Sparkles size={10} />
-                    <span>{sectionLabel}</span>
+                                        <span>{sectionLabel}</span>
                   </div>
                   <div
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-[#FFFDD0] text-[#3D3548] border"
@@ -195,16 +193,8 @@ export default function ImanArkanPage() {
                   </div>
                 </div>
 
-                {/* Big emoji */}
-                <div
-                  className="text-6xl sm:text-7xl mb-3"
-                  style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.12))" }}
-                  aria-hidden
-                >
-                  {teaching.emoji}
-                </div>
-
-                {/* Urdu title */}
+                {/* Urdu title — text-only Islamic content, no
+                    decorative emoji. */}
                 <h2
                   className="font-urdu font-black mb-1"
                   style={{
@@ -273,8 +263,7 @@ export default function ImanArkanPage() {
                     textAlign: "left",
                   }}
                 >
-                  <BookOpen size={10} className="flex-shrink-0 mt-0.5" />
-                  <span className="text-left leading-snug">{teaching.source}</span>
+                                    <span className="text-left leading-snug">{teaching.source}</span>
                 </div>
 
                 <button

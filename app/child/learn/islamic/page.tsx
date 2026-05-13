@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, HandHeart, Play, Sparkles, Star } from "lucide-react";
+import { Play } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import EntranceStagger from "@/components/premium/EntranceStagger";
 import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
@@ -177,6 +177,30 @@ const MODULES: IslamicModule[] = [
     pattern: "stripes",
     tilt: "1",
   },
+  {
+    title: "Halal & Haram",
+    titleUrdu: "حلال اور حرام",
+    desc: "What's allowed and what's forbidden — food + drink basics",
+    link: "/child/learn/islamic/halal-haram",
+    emoji: "✅",
+    gradient: "linear-gradient(135deg, #15803D 0%, #4ADE80 50%, #FCA5A5 100%)",
+    solid: "#15803D",
+    badge: "HALAL",
+    pattern: "dots",
+    tilt: "-1",
+  },
+  {
+    title: "Tajweed Basics",
+    titleUrdu: "تجوید کے اصول",
+    desc: "Madd, Ghunnah, Shaddah, Qalqalah — read Qur'an beautifully",
+    link: "/child/learn/islamic/tajweed",
+    emoji: "🎨",
+    gradient: "linear-gradient(135deg, #DC2626 0%, #15803D 50%, #7C3AED 100%)",
+    solid: "#0F766E",
+    badge: "TAJWEED",
+    pattern: "stripes",
+    tilt: "1",
+  },
 ];
 
 export default function IslamicHubPage() {
@@ -189,7 +213,6 @@ export default function IslamicHubPage() {
           backHref="/child/learn"
           title="Islamic Studies"
           subtitle="اسلامیات — Qaida, Kalimas, Duas"
-          icon={<Star className="text-[#0F766E]" />}
         />
 
         <EntranceStagger
@@ -229,6 +252,11 @@ export default function IslamicHubPage() {
                 )}
 
                 <div className="relative z-10 flex flex-col h-full">
+                  {/* Hub tile header — emoji indicator + badge.
+                      Emoji visible only on the section-hub tile cards
+                      (per UX feedback); the in-module flashcards stay
+                      text-only since Islamic content within a card
+                      should read seriously. */}
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="bg-white/25 backdrop-blur-sm rounded-xl w-fit px-3 py-2 -rotate-6 group-hover:rotate-6 transition-transform">
                       <span className="text-2xl sm:text-3xl leading-none" aria-hidden>

@@ -104,7 +104,6 @@ export default function AkhlaqAdabPage() {
             backHref="/child/learn/islamic"
             title="اخلاق اور آداب"
             subtitle={`${idx + 1} / ${AKHLAQ_TEACHINGS.length} · ${learnt.size} ✓`}
-            icon={<Heart className="text-[#DB2777]" />}
           />
 
           {/* Progress dots */}
@@ -164,8 +163,7 @@ export default function AkhlaqAdabPage() {
                       color: teaching.color,
                     }}
                   >
-                    <Sparkles size={10} />
-                    <span>{sectionLabel}</span>
+                                        <span>{sectionLabel}</span>
                   </div>
                   <div
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-[#FFFDD0] text-[#3D3548] border"
@@ -183,16 +181,9 @@ export default function AkhlaqAdabPage() {
                   </div>
                 </div>
 
-                {/* Big emoji */}
-                <div
-                  className="text-6xl sm:text-7xl mb-3"
-                  style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.12))" }}
-                  aria-hidden
-                >
-                  {teaching.emoji}
-                </div>
-
-                {/* Urdu title */}
+                {/* Urdu title — text-only Islamic content, no
+                    decorative emoji (Salah Positions are the only
+                    exception, using commissioned PNG illustrations). */}
                 <h2
                   className="font-urdu font-black mb-1"
                   style={{
@@ -271,8 +262,7 @@ export default function AkhlaqAdabPage() {
                     textAlign: "left",
                   }}
                 >
-                  <BookOpen size={10} className="flex-shrink-0 mt-0.5" />
-                  <span className="text-left leading-snug">{teaching.source}</span>
+                                    <span className="text-left leading-snug">{teaching.source}</span>
                 </div>
 
                 <button

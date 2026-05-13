@@ -108,7 +108,6 @@ export default function SurahsPage() {
           backHref="/child/learn/islamic"
           title="سورتیں یاد کریں"
           subtitle={`${masteredCount}/${total} · ${progress}%${progress === 100 ? " · مکمل" : ""}`}
-          icon={<BookOpen className="text-[#0F766E]" />}
         />
 
         {/* Progress bar */}
@@ -335,8 +334,7 @@ function SurahDetailModal({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest mb-2"
               style={{ background: `${surah.color}15`, color: surah.color }}
             >
-              <Sparkles size={10} />
-              <span>
+                            <span>
                 Surah {surah.number} · {surah.revealed} · {surah.ayahCount} ayahs
               </span>
             </div>

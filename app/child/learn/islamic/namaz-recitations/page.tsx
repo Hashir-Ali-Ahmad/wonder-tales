@@ -103,7 +103,6 @@ export default function NamazRecitationsPage() {
             backHref="/child/learn/islamic"
             title="نماز کی دعائیں"
             subtitle={`${idx + 1} / ${NAMAZ_RECITATIONS.length} · ${learnt.size} ✓`}
-            icon={<BookOpen className="text-[#CA8A04]" />}
           />
 
           {/* Progress dots */}
@@ -160,8 +159,7 @@ export default function NamazRecitationsPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest"
                     style={{ background: `${rec.color}15`, color: rec.color }}
                   >
-                    <Sparkles size={10} />
-                    <span>
+                                        <span>
                       {rec.number} / {NAMAZ_RECITATIONS.length}
                     </span>
                   </div>
@@ -234,8 +232,7 @@ export default function NamazRecitationsPage() {
                     textAlign: "left",
                   }}
                 >
-                  <BookOpen size={10} className="flex-shrink-0 mt-0.5" />
-                  <span className="text-left leading-snug">{rec.source}</span>
+                                    <span className="text-left leading-snug">{rec.source}</span>
                 </div>
 
                 <button

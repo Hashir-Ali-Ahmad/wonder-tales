@@ -195,7 +195,6 @@ export default function AsmaUlHusnaPage() {
           backHref="/child/learn/islamic"
           title="اسماء الحسنیٰ"
           subtitle={`${totalMasteredCount}/${ASMA_TOTAL} · ${totalProgress}%${totalProgress === 100 ? " · مکمل" : ""}`}
-          icon={<Sparkles className="text-[#0F766E]" />}
         />
 
         {/* Overall progress bar */}
@@ -480,8 +479,7 @@ function LearnNameModal({
           className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest mb-3"
           style={{ background: `${stage.color}15`, color: stage.color }}
         >
-          <Sparkles size={10} />
-          <span>Name #{name.number}</span>
+                    <span>Name #{name.number}</span>
         </div>
 
         {/* Big Arabic name — Amiri */}

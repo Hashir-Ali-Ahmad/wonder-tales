@@ -98,7 +98,6 @@ export default function DuasPage() {
             backHref="/child/learn/islamic"
             title="روزمرہ کی دعائیں"
             subtitle={`${idx + 1} / ${DUAS.length} · ${learnt.size} ✓`}
-            icon={<span className="text-2xl sm:text-3xl">🤲</span>}
           />
 
           {/* Progress dots */}
@@ -150,14 +149,12 @@ export default function DuasPage() {
                 } as React.CSSProperties
               }
             >
-                {/* Moment emoji + Urdu title (English "Before Eating"
-                    style label removed — Urdu only). */}
-                <div className="flex items-center justify-center gap-3 mb-3">
-                  <span className="text-3xl sm:text-4xl" aria-hidden>
-                    {d.emoji}
-                  </span>
+                {/* Urdu title — text-only, no decorative moment emoji
+                    (Islamic content stays clean — only Salah Positions
+                    use illustrations). */}
+                <div className="text-center mb-3">
                   <div
-                    className="font-urdu font-black"
+                    className="font-urdu font-black inline-block"
                     style={{
                       color: d.color,
                       fontSize: "clamp(1.125rem, 3.5vh, 1.5rem)",

@@ -98,7 +98,6 @@ export default function HadithPage() {
             backHref="/child/learn/islamic"
             title="بچوں کے لیے احادیث"
             subtitle={`${idx + 1} / ${HADITH_CARDS.length} · ${learnt.size} ✓`}
-            icon={<ScrollText className="text-[#0F766E]" />}
           />
 
           {/* Progress dots */}
@@ -158,8 +157,7 @@ export default function HadithPage() {
                       color: hadith.color,
                     }}
                   >
-                    <Sparkles size={10} />
-                    <span>Hadith {hadith.number} / {HADITH_CARDS.length}</span>
+                                        <span>Hadith {hadith.number} / {HADITH_CARDS.length}</span>
                   </div>
                   <div
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-[#FFFDD0] text-[#3D3548] border"
@@ -185,16 +183,9 @@ export default function HadithPage() {
                   </div>
                 </div>
 
-                {/* Emoji */}
-                <div
-                  className="text-6xl sm:text-7xl mb-3"
-                  style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.12))" }}
-                  aria-hidden
-                >
-                  {hadith.emoji}
-                </div>
-
-                {/* English title */}
+                {/* English title — Islamic content stays text-only,
+                    no decorative emojis (kept for Salah Positions only,
+                    which use commissioned PNG illustrations). */}
                 <div
                   className="text-base sm:text-lg font-black mb-1"
                   style={{ color: hadith.color }}
@@ -277,8 +268,7 @@ export default function HadithPage() {
                     textAlign: "left",
                   }}
                 >
-                  <BookOpen size={10} className="flex-shrink-0 mt-0.5" />
-                  <span className="text-left leading-snug">{hadith.source}</span>
+                                    <span className="text-left leading-snug">{hadith.source}</span>
                 </div>
 
                 <button

@@ -99,7 +99,6 @@ export default function FoundationsPage() {
             backHref="/child/learn/islamic"
             title="بنیادی معلومات"
             subtitle={`${idx + 1} / ${FOUNDATION_CARDS.length} · ${learnt.size} ✓`}
-            icon={<Library className="text-[#0F766E]" />}
           />
 
           {/* Progress dots — visually grouped 4 + 4 + 5 */}
@@ -166,8 +165,7 @@ export default function FoundationsPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest"
                     style={{ background: `${card.color}15`, color: card.color }}
                   >
-                    <Sparkles size={10} />
-                    <span>{sectionLabel}</span>
+                                        <span>{sectionLabel}</span>
                   </div>
                   <div
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-[#FFFDD0] text-[#3D3548] border"
@@ -177,16 +175,8 @@ export default function FoundationsPage() {
                   </div>
                 </div>
 
-                {/* Big emoji */}
-                <div
-                  className="text-6xl sm:text-7xl mb-3"
-                  style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.12))" }}
-                  aria-hidden
-                >
-                  {card.emoji}
-                </div>
-
-                {/* Urdu title */}
+                {/* Urdu title — text-only Islamic content, no
+                    decorative emoji. */}
                 <h2
                   className="font-urdu font-black mb-1"
                   style={{
@@ -265,8 +255,7 @@ export default function FoundationsPage() {
                     textAlign: "left",
                   }}
                 >
-                  <BookOpen size={10} className="flex-shrink-0 mt-0.5" />
-                  <span className="text-left leading-snug">{card.source}</span>
+                                    <span className="text-left leading-snug">{card.source}</span>
                 </div>
 
                 <button

@@ -109,7 +109,6 @@ export default function WuduTrainerPage() {
             backHref="/child/learn/islamic"
             title="وضو کا طریقہ"
             subtitle={`${done.size} / ${WUDU_STEPS.length} steps · ${step.fiqhStatus === "fard" ? "Fard step" : "Sunnah step"}`}
-            icon={<Droplets className="text-[#0891B2]" />}
           />
 
           {/* Step progress dots — 9 circles, current/done/locked. */}
@@ -191,8 +190,7 @@ export default function WuduTrainerPage() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest mb-3"
                   style={{ background: `${step.color}15`, color: step.color }}
                 >
-                  <Sparkles size={10} />
-                  <span>Step {step.number} of {WUDU_STEPS.length}</span>
+                                    <span>Step {step.number} of {WUDU_STEPS.length}</span>
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[8px] ${
                       step.fiqhStatus === "fard"
@@ -204,19 +202,9 @@ export default function WuduTrainerPage() {
                   </span>
                 </div>
 
-                {/* Water-droplet animated wreath around the emoji.
-                    SVG decorative — purely visual, hidden from SR. */}
-                <div className="relative inline-block mb-3" aria-hidden>
-                  <WaterRipple color={step.color} />
-                  <span
-                    className="relative text-6xl sm:text-7xl drop-shadow-md"
-                    style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.12))" }}
-                  >
-                    {step.emoji}
-                  </span>
-                </div>
-
-                {/* Urdu title — Nastaliq */}
+                {/* Urdu title — Nastaliq. Islamic content stays
+                    text-only (no decorative emoji); the step number
+                    progress dots above carry the visual identity. */}
                 <h2
                   className="font-urdu font-black mb-1"
                   style={{
