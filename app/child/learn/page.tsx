@@ -16,6 +16,7 @@ import {
   Star,
   Flag,
   Microscope,
+  BookText,
   type LucideIcon,
 } from "lucide-react";
 import PremiumHero from "@/components/premium/PremiumHero";
@@ -43,6 +44,17 @@ interface LearnModule {
 }
 
 const MODULES: LearnModule[] = [
+  {
+    title: "Reading Ladder",
+    desc: "Blend letters → words → sentences → stories!",
+    Icon: BookText,
+    link: "/child/learn/reading",
+    gradient: "linear-gradient(135deg, #E11D48 0%, #F97316 50%, #FBBF24 100%)",
+    solid: "#E11D48",
+    pattern: "dots",
+    tilt: "-1",
+    badge: "READ",
+  },
   {
     title: "Trace & Practice",
     desc: "Practise any letter or number — uppercase, lowercase, digits!",

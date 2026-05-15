@@ -66,6 +66,11 @@ interface AttemptDoc {
  *     Anbiya — keys are 1..7 (Adam · Nuh · Ibrahim · Yusuf · Musa ·
  *     Isa · Muhammad ﷺ). Every story sourced from Qur'an + Sahih
  *     hadith; Israeliyat avoided.
+ *   - "read_blend:<n>" (namespaced) → "reading_english_blend". v6.0
+ *     Reading Ladder M1 — keys are 1..50 (CVC words across 5 short-
+ *     vowel groups). First module of the Reading Ladder pillar
+ *     (extreme.md). More read_* prefixes (build / family / sight /
+ *     sentence / blank / story) will land with subsequent waves.
  *   - "pk_flag:<n>" / "pk_sym:<n>" / "pk_prov:<n>" / "pk_hero:<n>" →
  *     v5.2 Pakistan/GK — flag symbolism, national symbols, provinces,
  *     and heroes (Quaid + Iqbal + Bachay ki Dua).
@@ -96,6 +101,7 @@ function inferLearningModule(glyph: string): string {
   if (glyph.startsWith("hh:")) return "islamic_halal_haram";
   if (glyph.startsWith("tjwd:")) return "islamic_tajweed";
   if (glyph.startsWith("prophet:")) return "islamic_prophets";
+  if (glyph.startsWith("read_blend:")) return "reading_english_blend";
   if (glyph.startsWith("pk_flag:")) return "pakistan_flag";
   if (glyph.startsWith("pk_sym:")) return "pakistan_symbols";
   if (glyph.startsWith("pk_prov:")) return "pakistan_provinces";

@@ -420,6 +420,57 @@ body.soft-mode {
   100% { transform: translateX(0)     scale(1);    opacity: 1; }
 }
 
+/* Utility: hide native scrollbars on horizontally-scrollable chip rows
+   (e.g. Reading Ladder vowel-group selector). Native bars look ugly on
+   short carousels; the chips themselves overflow off-screen to hint at
+   scrollability. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* === Reading Ladder juice ===
+   wt-pop-in: a back-out scale entrance for newly-revealed elements
+   (the full blended word, a snapped letter, an answer-locked sentence
+   tile). Springy enough that kids notice it but never jarring. */
+@keyframes wt-pop-in {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+
+/* wt-jiggle: cross-app celebration for "correct answer locked in"
+   (used by Sentence Builder / Fill the Blank in future modules; rolled
+   out as part of v6.6 juice pass). Side-to-side wiggle with bounce-out. */
+@keyframes wt-jiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-2deg); }
+  50%      { transform: rotate(2deg); }
+  75%      { transform: rotate(-1deg); }
+}
+
+/* wt-glow-pulse: soft green glow for successful actions — drag-snap,
+   correct answer reveal. Box-shadow pulsing is GPU-friendly and works
+   regardless of background colour. */
+@keyframes wt-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
+  50%      { box-shadow: 0 0 24px rgba(34, 197, 94, 0.6); }
+}
+
+/* Calm-mode kills all three Reading-Ladder animations as well, so
+   sensitive kids still get a quiet experience even on the new pillar. */
+body.calm-mode .wt-pop-in,
+body.calm-mode .wt-jiggle,
+body.calm-mode .wt-glow-pulse,
+body.calm-mode [style*="wt-pop-in"],
+body.calm-mode [style*="wt-jiggle"],
+body.calm-mode [style*="wt-glow-pulse"] {
+  animation: none !important;
+}
+
 /* === Calm / low-stimulation mode ===
    Activated by toggling `.calm-mode` on <body>. Strips animations,
    tilt/sparkle effects, ambient backgrounds, decorative emoji stickers,
