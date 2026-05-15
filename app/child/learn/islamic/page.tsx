@@ -201,6 +201,18 @@ const MODULES: IslamicModule[] = [
     pattern: "stripes",
     tilt: "1",
   },
+  {
+    title: "Stories of the Prophets",
+    titleUrdu: "قصص الانبیاء",
+    desc: "Adam, Nuh, Ibrahim, Yusuf, Musa, Isa, Muhammad ﷺ",
+    link: "/child/learn/islamic/prophets",
+    emoji: "📜",
+    gradient: "linear-gradient(135deg, #0F766E 0%, #14B8A6 50%, #FDE68A 100%)",
+    solid: "#0F766E",
+    badge: "ANBIYA",
+    pattern: "dots",
+    tilt: "-1",
+  },
 ];
 
 export default function IslamicHubPage() {

@@ -62,6 +62,22 @@ interface AttemptDoc {
  *   - "tjwd:<n>" (namespaced) → "islamic_tajweed". v5.1 Tajweed
  *     basics — keys are 1..5 (intro + Madd + Ghunnah + Shaddah +
  *     Qalqalah).
+ *   - "prophet:<n>" (namespaced) → "islamic_prophets". v5.6 Qisas-ul-
+ *     Anbiya — keys are 1..7 (Adam · Nuh · Ibrahim · Yusuf · Musa ·
+ *     Isa · Muhammad ﷺ). Every story sourced from Qur'an + Sahih
+ *     hadith; Israeliyat avoided.
+ *   - "pk_flag:<n>" / "pk_sym:<n>" / "pk_prov:<n>" / "pk_hero:<n>" →
+ *     v5.2 Pakistan/GK — flag symbolism, national symbols, provinces,
+ *     and heroes (Quaid + Iqbal + Bachay ki Dua).
+ *   - "pk_naghma:<n>" / "pk_indep:<n>" / "pk_money:<n>" /
+ *     "pk_city:<n>" → v5.5 Pakistan/GK wave 2 — Mili Naghmay,
+ *     Independence Day story, Currency & Money, Famous Cities.
+ *   - "sci_body:<n>" / "sci_sense:<n>" / "sci_solar:<n>" /
+ *     "sci_animal:<n>" → v5.3 Science — My Body, 5 Senses, Solar
+ *     System, Animals & Habitats.
+ *   - "sci_plant:<n>" / "sci_weather:<n>" → v5.4 Science — Plants
+ *     (parts, growth, photosynthesis, Pakistani crops) and Weather
+ *     (sun/clouds/rain/wind/snow + Pakistan's 5 seasons).
  *   - Single digit 0..9 → "numbers"
  *   - Single Latin letter → "english_alphabet"
  *   - Anything else (Urdu Nastaliq codepoints) → "urdu_alphabet"
@@ -79,6 +95,21 @@ function inferLearningModule(glyph: string): string {
   if (glyph.startsWith("fdn:")) return "islamic_foundations";
   if (glyph.startsWith("hh:")) return "islamic_halal_haram";
   if (glyph.startsWith("tjwd:")) return "islamic_tajweed";
+  if (glyph.startsWith("prophet:")) return "islamic_prophets";
+  if (glyph.startsWith("pk_flag:")) return "pakistan_flag";
+  if (glyph.startsWith("pk_sym:")) return "pakistan_symbols";
+  if (glyph.startsWith("pk_prov:")) return "pakistan_provinces";
+  if (glyph.startsWith("pk_hero:")) return "pakistan_heroes";
+  if (glyph.startsWith("pk_naghma:")) return "pakistan_naghmay";
+  if (glyph.startsWith("pk_indep:")) return "pakistan_independence";
+  if (glyph.startsWith("pk_money:")) return "pakistan_currency";
+  if (glyph.startsWith("pk_city:")) return "pakistan_cities";
+  if (glyph.startsWith("sci_body:")) return "science_body";
+  if (glyph.startsWith("sci_sense:")) return "science_senses";
+  if (glyph.startsWith("sci_solar:")) return "science_solar";
+  if (glyph.startsWith("sci_animal:")) return "science_animals";
+  if (glyph.startsWith("sci_plant:")) return "science_plants";
+  if (glyph.startsWith("sci_weather:")) return "science_weather";
   if (/^[0-9]$/.test(glyph)) return "numbers";
   if (/^[A-Za-z]$/.test(glyph)) return "english_alphabet";
   return "urdu_alphabet";

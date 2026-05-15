@@ -14,6 +14,8 @@ import {
   BookOpen,
   Calculator,
   Star,
+  Flag,
+  Microscope,
   type LucideIcon,
 } from "lucide-react";
 import PremiumHero from "@/components/premium/PremiumHero";
@@ -139,6 +141,28 @@ const MODULES: LearnModule[] = [
     pattern: "dots",
     tilt: "-1",
     badge: "ISLAMIAT",
+  },
+  {
+    title: "Pakistan & GK",
+    desc: "Flag, provinces, heroes — پاکستان معلوماتِ عامہ",
+    Icon: Flag,
+    link: "/child/learn/pakistan",
+    gradient: "linear-gradient(135deg, #01411C 0%, #15803D 50%, #FFFFFF 100%)",
+    solid: "#01411C",
+    pattern: "stripes",
+    tilt: "1",
+    badge: "PAKISTAN",
+  },
+  {
+    title: "Science",
+    desc: "My Body, 5 Senses, Solar System, Animals — سائنس",
+    Icon: Microscope,
+    link: "/child/learn/science",
+    gradient: "linear-gradient(135deg, #1E1B4B 0%, #6366F1 50%, #4ADE80 100%)",
+    solid: "#1E1B4B",
+    pattern: "dots",
+    tilt: "-1",
+    badge: "SCIENCE",
   },
   {
     title: "اردو الف ب",
