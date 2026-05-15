@@ -68,9 +68,13 @@ interface AttemptDoc {
  *     hadith; Israeliyat avoided.
  *   - "read_blend:<n>" (namespaced) → "reading_english_blend". v6.0
  *     Reading Ladder M1 — keys are 1..50 (CVC words across 5 short-
- *     vowel groups). First module of the Reading Ladder pillar
- *     (extreme.md). More read_* prefixes (build / family / sight /
- *     sentence / blank / story) will land with subsequent waves.
+ *     vowel groups).
+ *   - "read_build:<n>" (namespaced) → "reading_english_builder". v6.1
+ *     Reading Ladder M2 — keys are 1..60 (CVC + CCVC + CVCC across 3
+ *     difficulty stages). Built on the new <DragDropArea> engine.
+ *   - "read_family:<n>" (namespaced) → "reading_english_families".
+ *     v6.1 Reading Ladder M3 — keys are 1..15 (rime families × 6
+ *     onsets each = 90 rhyming words). Family-level mastery.
  *   - "pk_flag:<n>" / "pk_sym:<n>" / "pk_prov:<n>" / "pk_hero:<n>" →
  *     v5.2 Pakistan/GK — flag symbolism, national symbols, provinces,
  *     and heroes (Quaid + Iqbal + Bachay ki Dua).
@@ -102,6 +106,8 @@ function inferLearningModule(glyph: string): string {
   if (glyph.startsWith("tjwd:")) return "islamic_tajweed";
   if (glyph.startsWith("prophet:")) return "islamic_prophets";
   if (glyph.startsWith("read_blend:")) return "reading_english_blend";
+  if (glyph.startsWith("read_build:")) return "reading_english_builder";
+  if (glyph.startsWith("read_family:")) return "reading_english_families";
   if (glyph.startsWith("pk_flag:")) return "pakistan_flag";
   if (glyph.startsWith("pk_sym:")) return "pakistan_symbols";
   if (glyph.startsWith("pk_prov:")) return "pakistan_provinces";

@@ -57,7 +57,6 @@ const RUNGS: LadderRung[] = [
     badge: "M2 · SPELL",
     pattern: "stripes",
     tilt: "1",
-    comingSoon: true,
   },
   {
     step: 3,
@@ -71,7 +70,6 @@ const RUNGS: LadderRung[] = [
     badge: "M3 · RHYME",
     pattern: "dots",
     tilt: "-1",
-    comingSoon: true,
   },
   {
     step: 4,
@@ -131,10 +129,17 @@ const RUNGS: LadderRung[] = [
   },
 ];
 
+/** Tile-step → (prefix, total) map for live progress chips. */
+const PROGRESS_CONFIG: Record<number, { prefix: string; total: number }> = {
+  1: { prefix: "read_blend:", total: 50 },
+  2: { prefix: "read_build:", total: 60 },
+  3: { prefix: "read_family:", total: 15 },
+};
+
 export default function EnglishLadderPage() {
-  // Lightweight live mastery count for M1 — pulled once on mount so the
-  // hub shows the kid's progress without a flash of "0 ✓".
-  const [m1Count, setM1Count] = useState<number | null>(null);
+  // Live mastery counts for each live module — pulled once on mount so
+  // the hub shows kid's progress without a flash of "0 ✓".
+  const [counts, setCounts] = useState<Record<number, number> | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch("/api/child/learn/trace-attempt", {
@@ -144,12 +149,16 @@ export default function EnglishLadderPage() {
       .then((r) => r.json())
       .then((data: { masteredLetters?: string[] }) => {
         if (cancelled) return;
-        const blendCount = (data.masteredLetters ?? []).filter((k) =>
-          k.startsWith("read_blend:"),
-        ).length;
-        setM1Count(blendCount);
+        const mastered = data.masteredLetters ?? [];
+        const next: Record<number, number> = {};
+        for (const [step, cfg] of Object.entries(PROGRESS_CONFIG)) {
+          next[Number(step)] = mastered.filter((k) =>
+            k.startsWith(cfg.prefix),
+          ).length;
+        }
+        setCounts(next);
       })
-      .catch(() => setM1Count(0));
+      .catch(() => setCounts({}));
     return () => {
       cancelled = true;
     };
@@ -216,9 +225,9 @@ export default function EnglishLadderPage() {
                         <Lock size={9} /> Soon
                       </span>
                     )}
-                    {live && m1Count !== null && m.step === 1 && (
+                    {live && counts && PROGRESS_CONFIG[m.step] && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black bg-white/95 text-emerald-700">
-                        {m1Count} / 50 ✓
+                        {counts[m.step] ?? 0} / {PROGRESS_CONFIG[m.step].total} ✓
                       </span>
                     )}
                   </div>
