@@ -14,9 +14,11 @@ import {
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import UrduLetterBlender from "@/components/learn/reading/UrduLetterBlender";
+import StageSelector from "@/components/learn/reading/StageSelector";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   URDU_BLEND_WORDS,
   URDU_STAGES,
@@ -33,6 +35,7 @@ export default function UrduBlendPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const wordsInStage = useMemo(() => urduWordsByStage(activeStage), [activeStage]);
   const card = wordsInStage[idx];
@@ -72,6 +75,7 @@ export default function UrduBlendPage() {
   function markLearnt() {
     if (!card || learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -117,42 +121,27 @@ export default function UrduBlendPage() {
             backHref="/child/learn/reading/urdu"
             title="جوڑ کر پڑھیں"
             subtitle={`${totalLearnt} / ${URDU_BLEND_WORDS.length} ✓ · Urdu Blend & Read`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
-          {/* Stage selector */}
-          <div className="mt-2 flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar">
-            {URDU_STAGES.map((s) => {
-              const active = s.stage === activeStage;
-              const done = urduWordsByStage(s.stage).filter((w) =>
-                learnt.has(w.number),
-              ).length;
-              return (
-                <button
-                  key={s.stage}
-                  type="button"
-                  onClick={() => pickStage(s.stage)}
-                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
-                  style={{
-                    background: active ? s.color : "white",
-                    color: active ? "white" : s.color,
-                    border: `2px solid ${s.color}`,
-                  }}
-                  aria-pressed={active}
-                >
-                  <span className="font-urdu">{s.labelUrdu}</span>
-                  <span
-                    className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px]"
-                    style={{
-                      background: active
-                        ? "rgba(255,255,255,0.25)"
-                        : `${s.color}15`,
-                    }}
-                  >
-                    {done}/10
-                  </span>
-                </button>
-              );
-            })}
+          {/* Stage selector — centered active + prev/next arrows.
+              RTL so "next" sits on the left in Urdu reading order. */}
+          <div className="mt-2">
+            <StageSelector
+              rtl
+              ariaLabel="Difficulty stage selector"
+              activeKey={activeStage}
+              onChange={pickStage}
+              options={URDU_STAGES.map((s) => ({
+                key: s.stage,
+                label: <span className="font-urdu">{s.labelUrdu}</span>,
+                done: urduWordsByStage(s.stage).filter((w) =>
+                  learnt.has(w.number),
+                ).length,
+                total: urduWordsByStage(s.stage).length,
+                color: s.color,
+              }))}
+            />
           </div>
 
           {/* Per-stage progress dots */}

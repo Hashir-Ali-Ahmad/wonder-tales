@@ -16,6 +16,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   SURAHS,
   masteryKey,
@@ -38,6 +39,7 @@ export default function SurahsPage() {
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState<Surah | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   useEffect(() => {
     fetch("/api/child/learn/trace-attempt", { credentials: "include" })
@@ -60,6 +62,7 @@ export default function SurahsPage() {
   async function markLearnt() {
     if (!active) return;
     playChime();
+    recordCorrect({ color: active.color });
     const key = masteryKey(active.number);
     const wasMastered = mastered.has(key);
     setMastered((prev) => {
@@ -108,6 +111,7 @@ export default function SurahsPage() {
           backHref="/child/learn/islamic"
           title="سورتیں یاد کریں"
           subtitle={`${masteredCount}/${total} · ${progress}%${progress === 100 ? " · مکمل" : ""}`}
+          rightSlot={<ComboMeter color={active?.color ?? "#0F766E"} />}
         />
 
         {/* Progress bar */}

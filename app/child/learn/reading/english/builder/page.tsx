@@ -23,6 +23,8 @@ import { playChime, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
+import StageSelector from "@/components/learn/reading/StageSelector";
 import {
   BUILDER_WORDS,
   STAGES,
@@ -40,6 +42,7 @@ export default function WordBuilderPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const wordsInStage = useMemo(() => wordsByStage(activeStage), [activeStage]);
   const card = wordsInStage[idx];
@@ -79,6 +82,7 @@ export default function WordBuilderPage() {
   function handleSolved() {
     if (!card || learnt.has(card.number)) return;
     playFanfare();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -123,43 +127,24 @@ export default function WordBuilderPage() {
             backHref="/child/learn/reading/english"
             title="Word Builder"
             subtitle={`${totalLearnt} / ${BUILDER_WORDS.length} ✓ · لفظ بنائیں`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
-          {/* Stage selector */}
-          <div className="mt-2 flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar">
-            {STAGES.map((s) => {
-              const active = s.stage === activeStage;
-              const done = wordsByStage(s.stage).filter((w) =>
-                learnt.has(w.number),
-              ).length;
-              const total = wordsByStage(s.stage).length;
-              return (
-                <button
-                  key={s.stage}
-                  type="button"
-                  onClick={() => pickStage(s.stage)}
-                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
-                  style={{
-                    background: active ? s.color : "white",
-                    color: active ? "white" : s.color,
-                    border: `2px solid ${s.color}`,
-                  }}
-                  aria-pressed={active}
-                >
-                  {s.label}
-                  <span
-                    className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px]"
-                    style={{
-                      background: active
-                        ? "rgba(255,255,255,0.25)"
-                        : `${s.color}15`,
-                    }}
-                  >
-                    {done}/{total}
-                  </span>
-                </button>
-              );
-            })}
+          {/* Stage selector — centered active + prev/next arrows. */}
+          <div className="mt-2">
+            <StageSelector
+              ariaLabel="Difficulty stage selector"
+              activeKey={activeStage}
+              onChange={pickStage}
+              options={STAGES.map((s) => ({
+                key: s.stage,
+                label: s.label,
+                done: wordsByStage(s.stage).filter((w) => learnt.has(w.number))
+                  .length,
+                total: wordsByStage(s.stage).length,
+                color: s.color,
+              }))}
+            />
           </div>
 
           {/* Stage progress dots */}
@@ -282,25 +267,28 @@ function BuilderCard({
     const targetIndex = Number(slotId.replace("slot-", ""));
     const correctLetter = card.letters[targetIndex];
     const accepted = letter === correctLetter && !locks[slotId];
-    if (accepted) {
-      setLocks((prev) => {
-        const next = { ...prev, [slotId]: itemId };
-        // If every slot is filled correctly, fire onSolved on next tick.
-        const allFilled = card.letters.every(
-          (_, i) => next[`slot-${i}`] !== undefined,
-        );
-        if (allFilled) {
-          setTimeout(() => {
-            setSolved(true);
-            playChime();
-            speak(card.word, null, "en-US");
-            onSolved();
-          }, 100);
-        }
-        return next;
-      });
+    if (!accepted) return false;
+
+    // Compute next state synchronously from current closure — drops
+    // are user events with full renders between them, so `locks` is
+    // never stale at call time. Avoids putting side effects inside
+    // a setState updater, which React's dev-mode Strict Mode would
+    // otherwise double-fire (causing combo to tick +2 per word).
+    const next = { ...locks, [slotId]: itemId };
+    setLocks(next);
+
+    const allFilled = card.letters.every(
+      (_, i) => next[`slot-${i}`] !== undefined,
+    );
+    if (allFilled) {
+      setTimeout(() => {
+        setSolved(true);
+        playChime();
+        speak(card.word, null, "en-US");
+        onSolved();
+      }, 100);
     }
-    return accepted;
+    return true;
   }
 
   function replayWord() {

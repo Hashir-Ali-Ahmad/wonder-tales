@@ -15,6 +15,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { DUAS, type Dua } from "@/lib/learn/islamic/duas";
 
 /**
@@ -34,6 +35,7 @@ export default function DuasPage() {
   const [learnt, setLearnt] = useState<Set<string>>(new Set());
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const d = DUAS[idx];
 
@@ -52,6 +54,7 @@ export default function DuasPage() {
   function markLearnt() {
     if (!d) return;
     playChime();
+    recordCorrect({ color: d.color });
     if (!learnt.has(d.id)) {
       const next = new Set(learnt);
       next.add(d.id);
@@ -98,6 +101,7 @@ export default function DuasPage() {
             backHref="/child/learn/islamic"
             title="روزمرہ کی دعائیں"
             subtitle={`${idx + 1} / ${DUAS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={d.color} />}
           />
 
           {/* Progress dots */}

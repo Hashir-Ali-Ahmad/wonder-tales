@@ -18,6 +18,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   AKHLAQ_TEACHINGS,
   masteryKey,
@@ -41,6 +42,7 @@ export default function AkhlaqAdabPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const teaching = AKHLAQ_TEACHINGS[idx];
 
@@ -54,6 +56,7 @@ export default function AkhlaqAdabPage() {
   function markLearnt() {
     if (learnt.has(teaching.number)) return;
     playChime();
+    recordCorrect({ color: teaching.color });
     const next = new Set(learnt);
     next.add(teaching.number);
     setLearnt(next);
@@ -104,6 +107,7 @@ export default function AkhlaqAdabPage() {
             backHref="/child/learn/islamic"
             title="اخلاق اور آداب"
             subtitle={`${idx + 1} / ${AKHLAQ_TEACHINGS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={teaching.color} />}
           />
 
           {/* Progress dots */}

@@ -15,6 +15,7 @@ import PageHeader from "@/components/PageHeader";
 import { playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { KALIMAS, type Kalima } from "@/lib/learn/islamic/kalimas";
 
 /**
@@ -35,6 +36,7 @@ export default function KalimasPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const k = KALIMAS[idx];
 
@@ -61,6 +63,7 @@ export default function KalimasPage() {
 
   async function finish() {
     playFanfare();
+    recordCorrect({ color: k.color });
     setShowConfetti(true);
     setDone(true);
     // Record mastery for each Kalima as a separate progress event.
@@ -92,6 +95,7 @@ export default function KalimasPage() {
             backHref="/child/learn/islamic"
             title="چھ کلمے"
             subtitle={`${idx + 1} / ${KALIMAS.length}`}
+            rightSlot={<ComboMeter color={k.color} />}
           />
 
           {/* Progress dots */}

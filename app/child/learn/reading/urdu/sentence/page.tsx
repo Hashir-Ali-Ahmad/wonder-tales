@@ -23,6 +23,7 @@ import { playChime, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   URDU_SENTENCES,
   scrambleUrduSentence,
@@ -36,6 +37,7 @@ export default function UrduSentenceBuilderPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const card = URDU_SENTENCES[idx];
 
@@ -68,6 +70,7 @@ export default function UrduSentenceBuilderPage() {
   function handleSolved() {
     if (!card || learnt.has(card.number)) return;
     playFanfare();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -110,6 +113,7 @@ export default function UrduSentenceBuilderPage() {
             backHref="/child/learn/reading/urdu"
             title="جملہ بنائیں"
             subtitle={`${totalLearnt} / ${URDU_SENTENCES.length} ✓ · Urdu Sentence Builder`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
           <div className="mt-3 flex justify-center items-center gap-0.5 sm:gap-1 flex-wrap">
@@ -213,23 +217,22 @@ function SentenceCard({
     const slotIndex = Number(slotId.replace("slot-", ""));
     const correctWord = card.words[slotIndex];
     if (locks[slotIndex] !== undefined) return false;
-    const accepted = word === correctWord;
-    if (accepted) {
-      setLocks((prev) => {
-        const next = { ...prev, [slotIndex]: itemId };
-        const allFilled = card.words.every((_, i) => next[i] !== undefined);
-        if (allFilled) {
-          setTimeout(() => {
-            setSolved(true);
-            playChime();
-            speak(card.words.join(" "), null, "ur-PK");
-            onSolved();
-          }, 150);
-        }
-        return next;
-      });
+    if (word !== correctWord) return false;
+
+    // Side effects OUTSIDE the setState updater — see English builder.
+    const next = { ...locks, [slotIndex]: itemId };
+    setLocks(next);
+
+    const allFilled = card.words.every((_, i) => next[i] !== undefined);
+    if (allFilled) {
+      setTimeout(() => {
+        setSolved(true);
+        playChime();
+        speak(card.words.join(" "), null, "ur-PK");
+        onSolved();
+      }, 150);
     }
-    return accepted;
+    return true;
   }
 
   function replaySentence() {

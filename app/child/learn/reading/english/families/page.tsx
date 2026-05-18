@@ -23,6 +23,7 @@ import { playChime, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   RIME_FAMILIES,
   masteryKey,
@@ -37,6 +38,7 @@ export default function WordFamiliesPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const family = RIME_FAMILIES[idx];
 
@@ -69,6 +71,7 @@ export default function WordFamiliesPage() {
   function handleFamilyMastered() {
     if (!family || learnt.has(family.number)) return;
     playFanfare();
+    recordCorrect({ color: family.color });
     const next = new Set(learnt);
     next.add(family.number);
     setLearnt(next);
@@ -103,6 +106,7 @@ export default function WordFamiliesPage() {
             backHref="/child/learn/reading/english"
             title="Word Families"
             subtitle={`${learnt.size} / ${RIME_FAMILIES.length} families ✓ · قافیہ`}
+            rightSlot={<ComboMeter color={family.color} />}
           />
 
           {/* Family progress dots — 15 total */}

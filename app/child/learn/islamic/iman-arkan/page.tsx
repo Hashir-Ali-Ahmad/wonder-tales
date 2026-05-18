@@ -17,6 +17,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   ISLAMIC_TEACHINGS,
   IMAN_E_MUFASSAL,
@@ -43,6 +44,7 @@ export default function ImanArkanPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const teaching = ISLAMIC_TEACHINGS[idx];
 
@@ -56,6 +58,7 @@ export default function ImanArkanPage() {
   function markLearnt() {
     if (learnt.has(teaching.number)) return;
     playChime();
+    recordCorrect({ color: teaching.color });
     const next = new Set(learnt);
     next.add(teaching.number);
     setLearnt(next);
@@ -107,6 +110,7 @@ export default function ImanArkanPage() {
             backHref="/child/learn/islamic"
             title="ایمان اور ارکان"
             subtitle={`${idx + 1} / ${ISLAMIC_TEACHINGS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={teaching.color} />}
           />
 
           {/* Progress dots — visually grouped into 5 + 6 */}

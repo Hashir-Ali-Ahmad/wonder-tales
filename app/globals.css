@@ -460,15 +460,59 @@ body.soft-mode {
   50%      { box-shadow: 0 0 24px rgba(34, 197, 94, 0.6); }
 }
 
-/* Calm-mode kills all three Reading-Ladder animations as well, so
-   sensitive kids still get a quiet experience even on the new pillar. */
+/* === v6.6 juice layer animations === */
+
+/* wt-star-fall: gold star drops from top of viewport with a gentle
+   sideways drift + spin. Used by <StarRain> at combo milestones.
+   The --wt-rotate var lets per-star JS randomise the spin direction
+   without needing N separate keyframes. */
+@keyframes wt-star-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(var(--wt-rotate, 360deg));
+    opacity: 0;
+  }
+}
+
+/* wt-bounce: gentle infinite bounce for the mystery-box icon so the
+   kid notices the floating chest. Subtle — sensory-friendly. */
+@keyframes wt-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Calm-mode kills all v6.x juice animations so sensitive kids still
+   get a quiet experience. Selectors target both Tailwind-arbitrary
+   `animate-[]` syntax and inline `style="animation:"` consumers. */
 body.calm-mode .wt-pop-in,
 body.calm-mode .wt-jiggle,
 body.calm-mode .wt-glow-pulse,
 body.calm-mode [style*="wt-pop-in"],
 body.calm-mode [style*="wt-jiggle"],
-body.calm-mode [style*="wt-glow-pulse"] {
+body.calm-mode [style*="wt-glow-pulse"],
+body.calm-mode [style*="wt-star-fall"],
+body.calm-mode [style*="wt-bounce"] {
   animation: none !important;
+}
+
+/* Belt-and-braces: any element marked data-calm-hide is hidden in
+   calm-mode. Cross-app convention — overlay components like the
+   mystery box + owl companion + star rain all set this attribute. */
+body.calm-mode [data-calm-hide] {
+  display: none !important;
 }
 
 /* === Calm / low-stimulation mode ===

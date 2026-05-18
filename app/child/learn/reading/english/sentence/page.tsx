@@ -23,6 +23,7 @@ import { playChime, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   SENTENCES,
   scrambleSentence,
@@ -36,6 +37,7 @@ export default function SentenceBuilderPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const card = SENTENCES[idx];
 
@@ -68,6 +70,7 @@ export default function SentenceBuilderPage() {
   function handleSolved() {
     if (!card || learnt.has(card.number)) return;
     playFanfare();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -110,6 +113,7 @@ export default function SentenceBuilderPage() {
             backHref="/child/learn/reading/english"
             title="Sentence Builder"
             subtitle={`${totalLearnt} / ${SENTENCES.length} ✓ · جملہ بنائیں`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
           {/* Progress dots — 40 dots, smaller so they fit */}
@@ -218,25 +222,23 @@ function SentenceCard({
     const slotIndex = Number(slotId.replace("slot-", ""));
     const correctWord = card.words[slotIndex];
     if (locks[slotIndex] !== undefined) return false;
-    const accepted = word === correctWord;
-    if (accepted) {
-      setLocks((prev) => {
-        const next = { ...prev, [slotIndex]: itemId };
-        const allFilled = card.words.every(
-          (_, i) => next[i] !== undefined,
-        );
-        if (allFilled) {
-          setTimeout(() => {
-            setSolved(true);
-            playChime();
-            speak(card.words.join(" "), null, "en-US");
-            onSolved();
-          }, 150);
-        }
-        return next;
-      });
+    if (word !== correctWord) return false;
+
+    // Side effects OUTSIDE the setState updater — Strict Mode would
+    // otherwise double-fire the onSolved scheduling.
+    const next = { ...locks, [slotIndex]: itemId };
+    setLocks(next);
+
+    const allFilled = card.words.every((_, i) => next[i] !== undefined);
+    if (allFilled) {
+      setTimeout(() => {
+        setSolved(true);
+        playChime();
+        speak(card.words.join(" "), null, "en-US");
+        onSolved();
+      }, 150);
     }
-    return accepted;
+    return true;
   }
 
   function replaySentence() {

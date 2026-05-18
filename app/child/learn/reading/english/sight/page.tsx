@@ -18,6 +18,7 @@ import { playChime, playClick, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   SIGHT_WORDS,
   masteryKey,
@@ -32,6 +33,7 @@ export default function SightWordsPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const card = SIGHT_WORDS[idx];
 
@@ -64,6 +66,7 @@ export default function SightWordsPage() {
   function handleCorrect() {
     if (!card || learnt.has(card.number)) return;
     playFanfare();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -106,6 +109,7 @@ export default function SightWordsPage() {
             backHref="/child/learn/reading/english"
             title="Sight Words"
             subtitle={`${totalLearnt} / ${SIGHT_WORDS.length} ✓ · عام الفاظ`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
           {/* Progress dots — 50 across the top */}

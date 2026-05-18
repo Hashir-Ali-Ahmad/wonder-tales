@@ -17,6 +17,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { PROPHET_STORIES, masteryKey } from "@/lib/learn/islamic/prophets";
 
 export default function ProphetsPage() {
@@ -25,6 +26,7 @@ export default function ProphetsPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = PROPHET_STORIES[idx];
 
@@ -38,6 +40,7 @@ export default function ProphetsPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -70,6 +73,7 @@ export default function ProphetsPage() {
             backHref="/child/learn/islamic"
             title="Qisas-ul-Anbiya — قصص الانبیاء"
             subtitle={`${idx + 1} / ${PROPHET_STORIES.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">
             {PROPHET_STORIES.map((c, i) => (

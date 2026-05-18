@@ -18,6 +18,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   FOUNDATION_CARDS,
   CATEGORY_LABELS,
@@ -37,6 +38,7 @@ export default function FoundationsPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = FOUNDATION_CARDS[idx];
 
@@ -50,6 +52,7 @@ export default function FoundationsPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -99,6 +102,7 @@ export default function FoundationsPage() {
             backHref="/child/learn/islamic"
             title="بنیادی معلومات"
             subtitle={`${idx + 1} / ${FOUNDATION_CARDS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
           {/* Progress dots — visually grouped 4 + 4 + 5 */}

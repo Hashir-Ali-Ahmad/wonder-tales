@@ -23,6 +23,8 @@ import { playChime, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
+import StageSelector from "@/components/learn/reading/StageSelector";
 import {
   URDU_BLANK_SENTENCES,
   URDU_BLANK_STAGES,
@@ -40,6 +42,7 @@ export default function UrduFillBlankPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const sentencesInStage = useMemo(
     () => urduBlanksByStage(activeStage),
@@ -82,6 +85,7 @@ export default function UrduFillBlankPage() {
   function handleSolved() {
     if (!card || learnt.has(card.number)) return;
     playFanfare();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -127,42 +131,25 @@ export default function UrduFillBlankPage() {
             backHref="/child/learn/reading/urdu"
             title="خالی جگہ پُر کریں"
             subtitle={`${totalLearnt} / ${URDU_BLANK_SENTENCES.length} ✓ · Urdu Fill the Blank`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
-          <div className="mt-2 flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar">
-            {URDU_BLANK_STAGES.map((s) => {
-              const active = s.stage === activeStage;
-              const done = urduBlanksByStage(s.stage).filter((c) =>
-                learnt.has(c.number),
-              ).length;
-              const total = urduBlanksByStage(s.stage).length;
-              return (
-                <button
-                  key={s.stage}
-                  type="button"
-                  onClick={() => pickStage(s.stage)}
-                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
-                  style={{
-                    background: active ? s.color : "white",
-                    color: active ? "white" : s.color,
-                    border: `2px solid ${s.color}`,
-                  }}
-                  aria-pressed={active}
-                >
-                  <span className="font-urdu">{s.labelUrdu}</span>
-                  <span
-                    className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px]"
-                    style={{
-                      background: active
-                        ? "rgba(255,255,255,0.25)"
-                        : `${s.color}15`,
-                    }}
-                  >
-                    {done}/{total}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="mt-2">
+            <StageSelector
+              rtl
+              ariaLabel="Difficulty stage selector"
+              activeKey={activeStage}
+              onChange={pickStage}
+              options={URDU_BLANK_STAGES.map((s) => ({
+                key: s.stage,
+                label: <span className="font-urdu">{s.labelUrdu}</span>,
+                done: urduBlanksByStage(s.stage).filter((c) =>
+                  learnt.has(c.number),
+                ).length,
+                total: urduBlanksByStage(s.stage).length,
+                color: s.color,
+              }))}
+            />
           </div>
 
           <div className="mt-3 flex justify-center items-center gap-0.5 sm:gap-1 flex-wrap">
@@ -266,28 +253,27 @@ function BlankCard({
     const blankIndex = Number(slotId.replace("blank-", ""));
     const correct = card.answers[blankIndex];
     if (locks[blankIndex] !== undefined) return false;
-    const accepted = word === correct;
-    if (accepted) {
-      setLocks((prev) => {
-        const next = { ...prev, [blankIndex]: itemId };
-        const allFilled = card.answers.every((_, i) => next[i] !== undefined);
-        if (allFilled) {
-          setTimeout(() => {
-            setSolved(true);
-            playChime();
-            const completed = card.parts
-              .map((part) =>
-                typeof part === "string" ? part : card.answers[part.blank],
-              )
-              .join("");
-            speak(completed, null, "ur-PK");
-            onSolved();
-          }, 150);
-        }
-        return next;
-      });
+    if (word !== correct) return false;
+
+    // Side effects OUTSIDE the setState updater — see English builder.
+    const next = { ...locks, [blankIndex]: itemId };
+    setLocks(next);
+
+    const allFilled = card.answers.every((_, i) => next[i] !== undefined);
+    if (allFilled) {
+      setTimeout(() => {
+        setSolved(true);
+        playChime();
+        const completed = card.parts
+          .map((part) =>
+            typeof part === "string" ? part : card.answers[part.blank],
+          )
+          .join("");
+        speak(completed, null, "ur-PK");
+        onSolved();
+      }, 150);
     }
-    return accepted;
+    return true;
   }
 
   function replaySentence() {

@@ -16,6 +16,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { BODY_PARTS, masteryKey } from "@/lib/learn/science/body";
 
 export default function BodyPage() {
@@ -24,6 +25,7 @@ export default function BodyPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = BODY_PARTS[idx];
 
@@ -37,6 +39,7 @@ export default function BodyPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -69,6 +72,7 @@ export default function BodyPage() {
             backHref="/child/learn/science"
             title="My Body — میرا جسم"
             subtitle={`${idx + 1} / ${BODY_PARTS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">
             {BODY_PARTS.map((c, i) => (

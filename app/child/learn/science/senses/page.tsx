@@ -16,6 +16,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { SENSES, masteryKey } from "@/lib/learn/science/senses";
 
 export default function SensesPage() {
@@ -24,6 +25,7 @@ export default function SensesPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = SENSES[idx];
 
@@ -37,6 +39,7 @@ export default function SensesPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -65,7 +68,7 @@ export default function SensesPage() {
     <div className="h-full overflow-hidden bg-[#FFFDD0] p-3 sm:p-5 md:p-8 flex flex-col">
       <div className="max-w-3xl mx-auto w-full flex flex-col flex-1 min-h-0">
         <div className="flex-shrink-0">
-          <PageHeader backHref="/child/learn/science" title="5 Senses — پانچ حسیات" subtitle={`${idx + 1} / ${SENSES.length} · ${learnt.size} ✓`} />
+          <PageHeader backHref="/child/learn/science" title="5 Senses — پانچ حسیات" subtitle={`${idx + 1} / ${SENSES.length} · ${learnt.size} ✓`} rightSlot={<ComboMeter color={card.color} />} />
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">
             {SENSES.map((c, i) => (
               <span key={i} className="w-2 h-2 rounded-full transition-all" style={{ background: i === idx ? c.color : learnt.has(c.number) ? c.color : "rgba(0, 0, 0, 0.12)", opacity: i === idx ? 1 : learnt.has(c.number) ? 0.5 : 1, transform: i === idx ? "scale(1.5)" : "scale(1)" }} aria-hidden />

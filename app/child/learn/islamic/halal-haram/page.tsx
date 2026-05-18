@@ -19,6 +19,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   HALAL_HARAM_ITEMS,
   masteryKey,
@@ -35,6 +36,7 @@ export default function HalalHaramPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const item = HALAL_HARAM_ITEMS[idx];
   const isHalal = item.status === "halal";
@@ -54,6 +56,7 @@ export default function HalalHaramPage() {
   function markLearnt() {
     if (learnt.has(item.number)) return;
     playChime();
+    recordCorrect({ color: themeColor });
     const next = new Set(learnt);
     next.add(item.number);
     setLearnt(next);
@@ -95,6 +98,7 @@ export default function HalalHaramPage() {
             backHref="/child/learn/islamic"
             title="حلال اور حرام"
             subtitle={`${idx + 1} / ${HALAL_HARAM_ITEMS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={themeColor} />}
           />
 
           {/* Progress dots — green for halal, red for haram */}

@@ -17,6 +17,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { NAGHMAY, masteryKey } from "@/lib/learn/pakistan/naghmay";
 
 export default function NaghmayPage() {
@@ -25,6 +26,7 @@ export default function NaghmayPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = NAGHMAY[idx];
 
@@ -38,6 +40,7 @@ export default function NaghmayPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -70,6 +73,7 @@ export default function NaghmayPage() {
             backHref="/child/learn/pakistan"
             title="Mili Naghmay — ملّی نغمے"
             subtitle={`${idx + 1} / ${NAGHMAY.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">
             {NAGHMAY.map((c, i) => (

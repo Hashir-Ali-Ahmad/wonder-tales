@@ -16,6 +16,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { PLANT_CARDS, masteryKey } from "@/lib/learn/science/plants";
 
 export default function PlantsPage() {
@@ -24,6 +25,7 @@ export default function PlantsPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = PLANT_CARDS[idx];
 
@@ -37,6 +39,7 @@ export default function PlantsPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -69,6 +72,7 @@ export default function PlantsPage() {
             backHref="/child/learn/science"
             title="Plants — پودے"
             subtitle={`${idx + 1} / ${PLANT_CARDS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">
             {PLANT_CARDS.map((c, i) => (

@@ -23,6 +23,7 @@ import { playChime, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   URDU_RIME_FAMILIES,
   masteryKey,
@@ -37,6 +38,7 @@ export default function UrduFamiliesPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const family = URDU_RIME_FAMILIES[idx];
 
@@ -69,6 +71,7 @@ export default function UrduFamiliesPage() {
   function handleFamilyMastered() {
     if (!family || learnt.has(family.number)) return;
     playFanfare();
+    recordCorrect({ color: family.color });
     const next = new Set(learnt);
     next.add(family.number);
     setLearnt(next);
@@ -103,6 +106,7 @@ export default function UrduFamiliesPage() {
             backHref="/child/learn/reading/urdu"
             title="اُردو قافیہ"
             subtitle={`${learnt.size} / ${URDU_RIME_FAMILIES.length} ✓ · Urdu Word Families`}
+            rightSlot={<ComboMeter color={family.color} />}
           />
 
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">

@@ -19,6 +19,7 @@ import KaraokeText from "@/components/learn/reading/KaraokeText";
 import { playChime, playClick, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   STORIES,
   masteryKey,
@@ -32,6 +33,7 @@ export default function ReadAlongPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const story = STORIES[idx];
 
@@ -64,6 +66,7 @@ export default function ReadAlongPage() {
   function handleStoryMastered() {
     if (!story || learnt.has(story.number)) return;
     playFanfare();
+    recordCorrect({ color: story.color });
     const next = new Set(learnt);
     next.add(story.number);
     setLearnt(next);
@@ -98,6 +101,7 @@ export default function ReadAlongPage() {
             backHref="/child/learn/reading/english"
             title="Read-Along"
             subtitle={`${learnt.size} / ${STORIES.length} stories ✓ · مل کر پڑھیں`}
+            rightSlot={<ComboMeter color={story.color} />}
           />
 
           {/* Progress dots — 10 stories */}

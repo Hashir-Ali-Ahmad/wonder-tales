@@ -18,6 +18,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   HADITH_CARDS,
   CATEGORY_LABELS,
@@ -42,6 +43,7 @@ export default function HadithPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const hadith = HADITH_CARDS[idx];
 
@@ -55,6 +57,7 @@ export default function HadithPage() {
   function markLearnt() {
     if (learnt.has(hadith.number)) return;
     playChime();
+    recordCorrect({ color: hadith.color });
     const next = new Set(learnt);
     next.add(hadith.number);
     setLearnt(next);
@@ -98,6 +101,7 @@ export default function HadithPage() {
             backHref="/child/learn/islamic"
             title="بچوں کے لیے احادیث"
             subtitle={`${idx + 1} / ${HADITH_CARDS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={hadith.color} />}
           />
 
           {/* Progress dots */}

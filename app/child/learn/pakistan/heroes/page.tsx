@@ -17,6 +17,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { HERO_CARDS, masteryKey } from "@/lib/learn/pakistan/heroes";
 
 export default function HeroesPage() {
@@ -25,6 +26,7 @@ export default function HeroesPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = HERO_CARDS[idx];
 
@@ -38,6 +40,7 @@ export default function HeroesPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -70,6 +73,7 @@ export default function HeroesPage() {
             backHref="/child/learn/pakistan"
             title="ہمارے قومی ہیرو"
             subtitle={`${idx + 1} / ${HERO_CARDS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">
             {HERO_CARDS.map((c, i) => (

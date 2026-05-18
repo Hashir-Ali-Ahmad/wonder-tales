@@ -16,6 +16,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   ASMA_TOTAL,
   STAGES,
@@ -51,6 +52,7 @@ export default function AsmaUlHusnaPage() {
   const [allDone, setAllDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const initialUnlockRef = useRef(false);
+  const { recordCorrect } = useJuice();
 
   // Pull existing mastery on mount. The server returns
   // `masteredLetters` as the canonical Set across all modules; we
@@ -114,6 +116,7 @@ export default function AsmaUlHusnaPage() {
   async function markLearnt() {
     if (!active) return;
     playChime();
+    recordCorrect({ color: stage.color });
     const key = masteryKey(active.number);
     // Optimistic local update — server is best-effort.
     setMastered((prev) => {
@@ -195,6 +198,7 @@ export default function AsmaUlHusnaPage() {
           backHref="/child/learn/islamic"
           title="اسماء الحسنیٰ"
           subtitle={`${totalMasteredCount}/${ASMA_TOTAL} · ${totalProgress}%${totalProgress === 100 ? " · مکمل" : ""}`}
+          rightSlot={<ComboMeter color={stage.color} />}
         />
 
         {/* Overall progress bar */}

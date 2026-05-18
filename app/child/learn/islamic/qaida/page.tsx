@@ -10,6 +10,7 @@ import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { QAIDA, type QaidaLetter } from "@/lib/learn/islamic/qaida";
 
 /**
@@ -44,6 +45,7 @@ export default function QaidaPage() {
   const [mastered, setMastered] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const gridRef = useRef<HTMLDivElement>(null);
+  const { recordCorrect } = useJuice();
 
   useEffect(() => {
     fetch("/api/child/learn/trace-attempt", { credentials: "include" })
@@ -90,6 +92,7 @@ export default function QaidaPage() {
   async function markLearnt() {
     if (!active) return;
     playChime();
+    recordCorrect({ color: active.color });
     try {
       const res = await fetch("/api/child/learn/trace-attempt", {
         method: "POST",
@@ -138,6 +141,7 @@ export default function QaidaPage() {
           backHref="/child/learn/islamic"
           title="عربی قاعدہ"
           subtitle={`${masteredCount}/${total} · ${progress}%${progress === 100 ? " · مکمل" : ""}`}
+          rightSlot={<ComboMeter color={active?.color ?? "#0F766E"} />}
         />
 
         <div className="mt-4 mb-6 h-2 rounded-full bg-[#F4ECDA] overflow-hidden">

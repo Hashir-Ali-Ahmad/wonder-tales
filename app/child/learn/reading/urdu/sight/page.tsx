@@ -18,6 +18,7 @@ import { playChime, playClick, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   URDU_SIGHT_WORDS,
   masteryKey,
@@ -32,6 +33,7 @@ export default function UrduSightWordsPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const card = URDU_SIGHT_WORDS[idx];
 
@@ -64,6 +66,7 @@ export default function UrduSightWordsPage() {
   function handleCorrect() {
     if (!card || learnt.has(card.number)) return;
     playFanfare();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -106,6 +109,7 @@ export default function UrduSightWordsPage() {
             backHref="/child/learn/reading/urdu"
             title="عام الفاظ"
             subtitle={`${totalLearnt} / ${URDU_SIGHT_WORDS.length} ✓ · Urdu Sight Words`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
           <div className="mt-3 flex justify-center items-center gap-0.5 sm:gap-1 flex-wrap">

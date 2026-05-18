@@ -17,6 +17,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   NAMAZ_RECITATIONS,
   masteryKey,
@@ -49,6 +50,7 @@ export default function NamazRecitationsPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const rec = NAMAZ_RECITATIONS[idx];
 
@@ -62,6 +64,7 @@ export default function NamazRecitationsPage() {
   function markLearnt() {
     if (learnt.has(rec.number)) return;
     playChime();
+    recordCorrect({ color: rec.color });
     const next = new Set(learnt);
     next.add(rec.number);
     setLearnt(next);
@@ -103,6 +106,7 @@ export default function NamazRecitationsPage() {
             backHref="/child/learn/islamic"
             title="نماز کی دعائیں"
             subtitle={`${idx + 1} / ${NAMAZ_RECITATIONS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={rec.color} />}
           />
 
           {/* Progress dots */}

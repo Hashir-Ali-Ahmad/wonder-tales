@@ -14,9 +14,11 @@ import {
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import LetterBlender from "@/components/learn/reading/LetterBlender";
+import StageSelector from "@/components/learn/reading/StageSelector";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   BLEND_WORDS,
   VOWEL_GROUPS,
@@ -33,6 +35,7 @@ export default function BlendReadPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const wordsInGroup = useMemo(() => wordsByVowel(activeVowel), [activeVowel]);
   const card = wordsInGroup[idx];
@@ -72,6 +75,7 @@ export default function BlendReadPage() {
   function markLearnt() {
     if (!card || learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -123,43 +127,26 @@ export default function BlendReadPage() {
             backHref="/child/learn/reading/english"
             title="Blend & Read"
             subtitle={`${totalLearntCount} / ${BLEND_WORDS.length} ✓ · جوڑ کر پڑھیں`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
-          {/* Vowel group selector — horizontal scrollable chips */}
-          <div className="mt-2 flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar">
-            {VOWEL_GROUPS.map((g) => {
-              const isActive = g.vowel === activeVowel;
-              const done = wordsByVowel(g.vowel).filter((w) =>
-                learnt.has(w.number),
-              ).length;
-              return (
-                <button
-                  key={g.vowel}
-                  type="button"
-                  onClick={() => pickVowel(g.vowel)}
-                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
-                  style={{
-                    background: isActive ? g.color : "white",
-                    color: isActive ? "white" : g.color,
-                    border: `2px solid ${g.color}`,
-                  }}
-                  aria-pressed={isActive}
-                  aria-label={`${g.label} group — ${done} of 10 learnt`}
-                >
-                  {g.label}
-                  <span
-                    className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px]"
-                    style={{
-                      background: isActive
-                        ? "rgba(255,255,255,0.25)"
-                        : `${g.color}15`,
-                    }}
-                  >
-                    {done}/10
-                  </span>
-                </button>
-              );
-            })}
+          {/* Vowel group selector — centered active + prev/next arrows.
+              Replaces horizontal scroll so kids on phones don't need
+              to discover swipe-to-scroll. */}
+          <div className="mt-2">
+            <StageSelector
+              ariaLabel="Vowel group selector"
+              activeKey={activeVowel}
+              onChange={pickVowel}
+              options={VOWEL_GROUPS.map((g) => ({
+                key: g.vowel,
+                label: g.label,
+                done: wordsByVowel(g.vowel).filter((w) => learnt.has(w.number))
+                  .length,
+                total: wordsByVowel(g.vowel).length,
+                color: g.color,
+              }))}
+            />
           </div>
 
           {/* Per-group progress dots */}

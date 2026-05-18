@@ -17,6 +17,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   SALAH_POSITIONS,
   masteryKey,
@@ -39,6 +40,7 @@ export default function SalahPositionsPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const pos = SALAH_POSITIONS[idx];
 
@@ -52,6 +54,7 @@ export default function SalahPositionsPage() {
   function markLearnt() {
     if (learnt.has(pos.number)) return;
     playChime();
+    recordCorrect({ color: pos.color });
     const next = new Set(learnt);
     next.add(pos.number);
     setLearnt(next);
@@ -94,6 +97,7 @@ export default function SalahPositionsPage() {
             title="نماز کے ارکان"
             subtitle={`${idx + 1} / ${SALAH_POSITIONS.length} · ${learnt.size} ✓`}
             icon={<span className="text-2xl sm:text-3xl">🕌</span>}
+            rightSlot={<ComboMeter color={pos.color} />}
           />
 
           {/* Progress dots — one per position. */}

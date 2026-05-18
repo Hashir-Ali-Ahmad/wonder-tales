@@ -18,6 +18,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   WUDU_STEPS,
   POST_WUDU_DUA,
@@ -40,6 +41,7 @@ export default function WuduTrainerPage() {
   const [showDua, setShowDua] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const { recordCorrect } = useJuice();
 
   const step = WUDU_STEPS[idx];
   const isLast = idx === WUDU_STEPS.length - 1;
@@ -49,6 +51,7 @@ export default function WuduTrainerPage() {
   function markDone() {
     if (done.has(step.number)) return;
     playChime();
+    recordCorrect({ color: step.color });
     const next = new Set(done);
     next.add(step.number);
     setDone(next);
@@ -109,6 +112,7 @@ export default function WuduTrainerPage() {
             backHref="/child/learn/islamic"
             title="وضو کا طریقہ"
             subtitle={`${done.size} / ${WUDU_STEPS.length} steps · ${step.fiqhStatus === "fard" ? "Fard step" : "Sunnah step"}`}
+            rightSlot={<ComboMeter color={step.color} />}
           />
 
           {/* Step progress dots — 9 circles, current/done/locked. */}

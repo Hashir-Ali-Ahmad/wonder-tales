@@ -18,6 +18,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   TAJWEED_CARDS,
   masteryKey,
@@ -37,6 +38,7 @@ export default function TajweedPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = TAJWEED_CARDS[idx];
 
@@ -50,6 +52,7 @@ export default function TajweedPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -91,6 +94,7 @@ export default function TajweedPage() {
             backHref="/child/learn/islamic"
             title="تجوید کے بنیادی اصول"
             subtitle={`${idx + 1} / ${TAJWEED_CARDS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
           {/* Progress dots — each in the rule's theme colour */}

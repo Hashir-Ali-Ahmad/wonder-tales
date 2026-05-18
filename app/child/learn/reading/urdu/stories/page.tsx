@@ -19,6 +19,7 @@ import KaraokeText from "@/components/learn/reading/KaraokeText";
 import { playChime, playClick, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import {
   URDU_STORIES,
   masteryKey,
@@ -32,6 +33,7 @@ export default function UrduReadAlongPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const story = URDU_STORIES[idx];
 
@@ -64,6 +66,7 @@ export default function UrduReadAlongPage() {
   function handleStoryMastered() {
     if (!story || learnt.has(story.number)) return;
     playFanfare();
+    recordCorrect({ color: story.color });
     const next = new Set(learnt);
     next.add(story.number);
     setLearnt(next);
@@ -98,6 +101,7 @@ export default function UrduReadAlongPage() {
             backHref="/child/learn/reading/urdu"
             title="مل کر پڑھیں"
             subtitle={`${learnt.size} / ${URDU_STORIES.length} stories ✓ · Urdu Read-Along`}
+            rightSlot={<ComboMeter color={story.color} />}
           />
 
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">

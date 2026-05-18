@@ -16,6 +16,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { FLAG_CARDS, masteryKey, type FlagCard } from "@/lib/learn/pakistan/flag";
 
 /**
@@ -31,6 +32,7 @@ export default function FlagPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = FLAG_CARDS[idx];
 
@@ -44,6 +46,7 @@ export default function FlagPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -85,6 +88,7 @@ export default function FlagPage() {
             backHref="/child/learn/pakistan"
             title="پاکستان کا پرچم"
             subtitle={`${idx + 1} / ${FLAG_CARDS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
           {/* Progress dots */}

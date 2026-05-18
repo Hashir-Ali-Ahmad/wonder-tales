@@ -16,6 +16,7 @@ import PageHeader from "@/components/PageHeader";
 import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
 import { WEATHER_CARDS, masteryKey } from "@/lib/learn/science/weather";
 
 export default function WeatherPage() {
@@ -24,6 +25,7 @@ export default function WeatherPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [done, setDone] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const { recordCorrect } = useJuice();
 
   const card = WEATHER_CARDS[idx];
 
@@ -37,6 +39,7 @@ export default function WeatherPage() {
   function markLearnt() {
     if (learnt.has(card.number)) return;
     playChime();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -69,6 +72,7 @@ export default function WeatherPage() {
             backHref="/child/learn/science"
             title="Weather & Seasons — موسم"
             subtitle={`${idx + 1} / ${WEATHER_CARDS.length} · ${learnt.size} ✓`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
           <div className="mt-3 flex justify-center items-center gap-1.5 flex-wrap">
             {WEATHER_CARDS.map((c, i) => (

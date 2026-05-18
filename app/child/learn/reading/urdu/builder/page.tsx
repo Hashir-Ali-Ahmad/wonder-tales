@@ -23,6 +23,8 @@ import { playChime, playFanfare } from "@/lib/sounds";
 import { speak } from "@/lib/speech-utils";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
+import { ComboMeter, useJuice } from "@/components/juice";
+import StageSelector from "@/components/learn/reading/StageSelector";
 import {
   URDU_BUILDER_WORDS,
   URDU_BUILDER_STAGES,
@@ -41,6 +43,7 @@ export default function UrduBuilderPage() {
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const fetchedOnce = useRef(false);
+  const { recordCorrect } = useJuice();
 
   const wordsInStage = useMemo(
     () => urduBuilderWordsByStage(activeStage),
@@ -83,6 +86,7 @@ export default function UrduBuilderPage() {
   function handleSolved() {
     if (!card || learnt.has(card.number)) return;
     playFanfare();
+    recordCorrect({ color: card.color });
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
@@ -127,42 +131,25 @@ export default function UrduBuilderPage() {
             backHref="/child/learn/reading/urdu"
             title="لفظ بنائیں"
             subtitle={`${totalLearnt} / ${URDU_BUILDER_WORDS.length} ✓ · Urdu Word Builder`}
+            rightSlot={<ComboMeter color={card.color} />}
           />
 
-          <div className="mt-2 flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar">
-            {URDU_BUILDER_STAGES.map((s) => {
-              const active = s.stage === activeStage;
-              const done = urduBuilderWordsByStage(s.stage).filter((w) =>
-                learnt.has(w.number),
-              ).length;
-              const total = urduBuilderWordsByStage(s.stage).length;
-              return (
-                <button
-                  key={s.stage}
-                  type="button"
-                  onClick={() => pickStage(s.stage)}
-                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
-                  style={{
-                    background: active ? s.color : "white",
-                    color: active ? "white" : s.color,
-                    border: `2px solid ${s.color}`,
-                  }}
-                  aria-pressed={active}
-                >
-                  <span className="font-urdu">{s.labelUrdu}</span>
-                  <span
-                    className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px]"
-                    style={{
-                      background: active
-                        ? "rgba(255,255,255,0.25)"
-                        : `${s.color}15`,
-                    }}
-                  >
-                    {done}/{total}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="mt-2">
+            <StageSelector
+              rtl
+              ariaLabel="Difficulty stage selector"
+              activeKey={activeStage}
+              onChange={pickStage}
+              options={URDU_BUILDER_STAGES.map((s) => ({
+                key: s.stage,
+                label: <span className="font-urdu">{s.labelUrdu}</span>,
+                done: urduBuilderWordsByStage(s.stage).filter((w) =>
+                  learnt.has(w.number),
+                ).length,
+                total: urduBuilderWordsByStage(s.stage).length,
+                color: s.color,
+              }))}
+            />
           </div>
 
           <div className="mt-3 flex justify-center items-center gap-1 flex-wrap">
@@ -268,24 +255,26 @@ function BuilderCard({
     const targetIndex = Number(slotId.replace("slot-", ""));
     const correctLetter = card.letters[targetIndex];
     const accepted = letter === correctLetter && !locks[slotId];
-    if (accepted) {
-      setLocks((prev) => {
-        const next = { ...prev, [slotId]: itemId };
-        const allFilled = card.letters.every(
-          (_, i) => next[`slot-${i}`] !== undefined,
-        );
-        if (allFilled) {
-          setTimeout(() => {
-            setSolved(true);
-            playChime();
-            speak(card.word, null, "ur-PK");
-            onSolved();
-          }, 150);
-        }
-        return next;
-      });
+    if (!accepted) return false;
+
+    // Side effects outside the setState updater — see English builder
+    // for context. React Strict Mode double-fires state updaters in
+    // dev, which would cause combo to tick twice per word.
+    const next = { ...locks, [slotId]: itemId };
+    setLocks(next);
+
+    const allFilled = card.letters.every(
+      (_, i) => next[`slot-${i}`] !== undefined,
+    );
+    if (allFilled) {
+      setTimeout(() => {
+        setSolved(true);
+        playChime();
+        speak(card.word, null, "ur-PK");
+        onSolved();
+      }, 150);
     }
-    return accepted;
+    return true;
   }
 
   function replayWord() {
