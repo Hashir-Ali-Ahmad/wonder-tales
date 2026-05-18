@@ -155,6 +155,40 @@ async function playProxyTTS(text: string, lang = "ur"): Promise<void> {
 }
 
 /**
+ * Urdu TTS pronunciation overrides. Most Urdu TTS engines (including
+ * the upstream we proxy through) default to fatha (a-sound) when no
+ * diacritic is present, which makes common words like بلّی sound like
+ * "balla" instead of "billi". Adding the right harakat (kasra ِ ,
+ * fatha َ , damma ُ ) on the first letter forces the correct vowel.
+ *
+ * Dictionary applies whole-word, regex-bounded against Urdu spaces /
+ * punctuation so we don't accidentally rewrite a substring. Keep this
+ * list focused — only add entries when a real TTS mispronunciation is
+ * confirmed.
+ */
+const URDU_TTS_OVERRIDES: Array<[string, string]> = [
+  // Confirmed mispronunciations only — adding speculative entries
+  // here is risky because Urdu-substring matches could rewrite
+  // unintended words. Add new entries only after testing.
+  ["بلّی", "بِلّی"], // billi (cat) — TTS was reading as "balla"
+  ["بلی", "بِلی"], // billi (alt spelling without shadda)
+];
+
+/** Apply Urdu pronunciation overrides as whole-word replacements. */
+function preprocessUrduForTTS(text: string): string {
+  let out = text;
+  for (const [from, to] of URDU_TTS_OVERRIDES) {
+    // Word-boundary by non-Urdu-letter chars (space, punctuation, etc.)
+    // — JS \b doesn't work for Urdu so we look-around for non-letter
+    // chars (or string start/end). Escape `from` for safety.
+    const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(^|[^\\u0600-\\u06FF])${escaped}(?=$|[^\\u0600-\\u06FF])`, "g");
+    out = out.replace(re, `$1${to}`);
+  }
+  return out;
+}
+
+/**
  * Primary speak function with guaranteed Urdu support.
  */
 export const speak = async (
@@ -175,9 +209,11 @@ export const speak = async (
   }
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 
-  // FOR URDU: Use server-side TTS proxy with chunking.
+  // FOR URDU: Use server-side TTS proxy with chunking. Apply the
+  // pronunciation overrides FIRST so the proxy receives diacritic-
+  // marked text and reads it correctly.
   if (lang === "ur" || lang === "ur-PK") {
-    playProxyTTS(text, "ur");
+    playProxyTTS(preprocessUrduForTTS(text), "ur");
     return;
   }
 

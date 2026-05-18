@@ -252,8 +252,16 @@ interface DraggableProps {
   /** Optional className for custom shape; bypasses default tile style. */
   className?: string;
   children: ReactNode;
-  /** Override default size — defaults to ~64-90px responsive. */
-  size?: "sm" | "md" | "lg";
+  /** Visual variant:
+   *   - sm / md / lg: square tiles (used for letters)
+   *   - pill: auto-width rounded pill (used for word tokens in
+   *     sentence-builder / fill-the-blank modules). */
+  size?: "sm" | "md" | "lg" | "pill";
+  /** When true, the tile / pill is sized to fit scripts with deep
+   *  descenders (Nastaliq Urdu — letters like س ج چ ع have tails
+   *  that overflow Latin-tuned heights). Use on every Urdu drag /
+   *  slot. */
+  tall?: boolean;
 }
 
 export function Draggable({
@@ -263,6 +271,7 @@ export function Draggable({
   className,
   children,
   size = "md",
+  tall = false,
 }: DraggableProps) {
   const { drag, beginDrag, slotOfItem } = useDragDrop();
   const ref = useRef<HTMLButtonElement>(null);
@@ -301,38 +310,78 @@ export function Draggable({
   }
 
   // Responsive sizing via clamp() so 4-letter words fit 4-across on a
-  // 320 px phone without wrapping the row. Phones get smaller tiles
-  // than the older fixed-width Tailwind classes used — the goal is
-  // "kid sees slots + tray on one screen at the same time" so they
-  // never have to scroll to find what to drag.
+  // 320 px phone without wrapping the row.
+  //
+  // `tall` (used for Urdu Nastaliq) reduces the font size relative to
+  // the tile and uses generous bottom padding so deep-descender
+  // letters (س ج چ ع ی ے ل م ن) are FULLY VISIBLE inside the tile —
+  // no clipping. Production rule: glyphs must always be centered
+  // vertically with breathing room top + bottom.
   const sizeStyle: CSSProperties =
     size === "sm"
       ? {
-          width: "clamp(44px, 12vw, 56px)",
-          height: "clamp(44px, 12vw, 56px)",
-          fontSize: "clamp(1.25rem, 5vw, 1.5rem)",
+          width: "clamp(48px, 13vw, 60px)",
+          height: "clamp(48px, 13vw, 60px)",
+          fontSize: tall
+            ? "clamp(1rem, 4.5vw, 1.3rem)"
+            : "clamp(1.25rem, 5vw, 1.5rem)",
+          lineHeight: tall ? 1 : 1,
+          paddingBottom: tall ? "0.45em" : undefined,
         }
       : size === "lg"
         ? {
-            width: "clamp(56px, 16vw, 88px)",
-            height: "clamp(56px, 16vw, 88px)",
-            fontSize: "clamp(1.5rem, 7vw, 2.5rem)",
+            width: "clamp(60px, 17vw, 92px)",
+            height: "clamp(60px, 17vw, 92px)",
+            fontSize: tall
+              ? "clamp(1.25rem, 5.5vw, 2rem)"
+              : "clamp(1.5rem, 7vw, 2.5rem)",
+            lineHeight: 1,
+            paddingBottom: tall ? "0.55em" : undefined,
           }
-        : {
-            width: "clamp(48px, 14vw, 72px)",
-            height: "clamp(48px, 14vw, 72px)",
-            fontSize: "clamp(1.35rem, 6vw, 2rem)",
-          };
+        : size === "pill"
+          ? {
+              minWidth: "clamp(48px, 14vw, 72px)",
+              height: tall
+                ? "clamp(56px, 14vw, 80px)"
+                : "clamp(36px, 9vw, 48px)",
+              padding: tall
+                ? "0.1em clamp(12px, 3.5vw, 18px) 0.6em"
+                : "0 clamp(10px, 3vw, 16px)",
+              fontSize: tall
+                ? "clamp(0.95rem, 4vw, 1.3rem)"
+                : "clamp(0.95rem, 4vw, 1.25rem)",
+              lineHeight: 1,
+              borderRadius: 9999,
+            }
+          : {
+              width: tall
+                ? "clamp(48px, 13vw, 68px)"
+                : "clamp(52px, 15vw, 76px)",
+              height: tall
+                ? "clamp(48px, 13vw, 68px)"
+                : "clamp(52px, 15vw, 76px)",
+              fontSize: tall
+                ? "clamp(1.05rem, 4.5vw, 1.5rem)"
+                : "clamp(1.35rem, 6vw, 2rem)",
+              lineHeight: 1,
+              paddingBottom: tall ? "0.45em" : undefined,
+            };
+
+  // Pill variant uses lowercase content (word tokens) — don't force
+  // uppercase via the className; letter tiles still uppercase.
+  // Also drop uppercase for `tall` (Urdu) since Urdu has no case.
+  const upperCase = size !== "pill" && !tall;
+  const baseClassName =
+    size === "pill"
+      ? `font-black select-none transition-shadow active:scale-95 inline-flex items-center justify-center whitespace-nowrap`
+      : `rounded-2xl font-black ${upperCase ? "uppercase" : ""} select-none transition-shadow active:scale-95 flex items-center justify-center`;
 
   return (
     <button
       ref={ref}
       type="button"
       onPointerDown={onPointerDown}
-      className={
-        className ??
-        `rounded-2xl font-black uppercase select-none transition-shadow active:scale-95 flex items-center justify-center leading-none`
-      }
+      className={className ?? baseClassName}
       style={{
         background: "white",
         color,
@@ -358,8 +407,9 @@ interface DropZoneProps {
   accept?: (payload: unknown) => boolean;
   /** Theme colour for the slot outline + hover glow. */
   color?: string;
-  /** Size variant matching Draggable so tray + slots line up visually. */
-  size?: "sm" | "md" | "lg";
+  /** Visual variant. `pill` is the inline / word-token style for
+   *  sentence-builder / fill-the-blank modules. */
+  size?: "sm" | "md" | "lg" | "pill";
   /** Optional class override (bypass default tile style). */
   className?: string;
   /** Content to render inside the slot. Caller decides what to show
@@ -370,6 +420,9 @@ interface DropZoneProps {
    *  Caller sets this based on their own state, since the
    *  consumer knows which payload belongs where. */
   filled?: boolean;
+  /** When true, sizing matches Urdu Nastaliq descender needs (taller
+   *  + bigger line-height + paddingBottom). Mirror of Draggable. */
+  tall?: boolean;
 }
 
 export function DropZone({
@@ -380,6 +433,7 @@ export function DropZone({
   className,
   children,
   filled,
+  tall = false,
 }: DropZoneProps) {
   const { drag, hoverSlotId, registerSlot } = useDragDrop();
   const ref = useRef<HTMLDivElement>(null);
@@ -395,27 +449,63 @@ export function DropZone({
     !filled &&
     (accept ? accept(drag.payload) : true);
 
-  // Mirror Draggable's responsive sizing so slots + draggables line
-  // up visually. Slot sizing slightly smaller than the Draggable to
-  // emphasise the "tile drops INTO the slot" feel.
+  // Mirror Draggable's responsive sizing exactly so slots + draggables
+  // line up visually.
   const sizeStyle: CSSProperties =
     size === "sm"
       ? {
-          width: "clamp(44px, 12vw, 56px)",
-          height: "clamp(44px, 12vw, 56px)",
-          fontSize: "clamp(1.25rem, 5vw, 1.5rem)",
+          width: "clamp(48px, 13vw, 60px)",
+          height: "clamp(48px, 13vw, 60px)",
+          fontSize: tall
+            ? "clamp(1rem, 4.5vw, 1.3rem)"
+            : "clamp(1.25rem, 5vw, 1.5rem)",
+          lineHeight: 1,
+          paddingBottom: tall ? "0.45em" : undefined,
         }
       : size === "lg"
         ? {
-            width: "clamp(56px, 16vw, 88px)",
-            height: "clamp(56px, 16vw, 88px)",
-            fontSize: "clamp(1.5rem, 7vw, 2.5rem)",
+            width: "clamp(60px, 17vw, 92px)",
+            height: "clamp(60px, 17vw, 92px)",
+            fontSize: tall
+              ? "clamp(1.25rem, 5.5vw, 2rem)"
+              : "clamp(1.5rem, 7vw, 2.5rem)",
+            lineHeight: 1,
+            paddingBottom: tall ? "0.55em" : undefined,
           }
-        : {
-            width: "clamp(48px, 14vw, 72px)",
-            height: "clamp(48px, 14vw, 72px)",
-            fontSize: "clamp(1.35rem, 6vw, 2rem)",
-          };
+        : size === "pill"
+          ? {
+              minWidth: "clamp(48px, 14vw, 72px)",
+              height: tall
+                ? "clamp(56px, 14vw, 80px)"
+                : "clamp(36px, 9vw, 48px)",
+              padding: tall
+                ? "0.1em clamp(12px, 3.5vw, 18px) 0.6em"
+                : "0 clamp(10px, 3vw, 16px)",
+              fontSize: tall
+                ? "clamp(0.95rem, 4vw, 1.3rem)"
+                : "clamp(0.95rem, 4vw, 1.25rem)",
+              lineHeight: 1,
+              borderRadius: 9999,
+            }
+          : {
+              width: tall
+                ? "clamp(48px, 13vw, 68px)"
+                : "clamp(52px, 15vw, 76px)",
+              height: tall
+                ? "clamp(48px, 13vw, 68px)"
+                : "clamp(52px, 15vw, 76px)",
+              fontSize: tall
+                ? "clamp(1.05rem, 4.5vw, 1.5rem)"
+                : "clamp(1.35rem, 6vw, 2rem)",
+              lineHeight: 1,
+              paddingBottom: tall ? "0.45em" : undefined,
+            };
+
+  const upperCase = size !== "pill" && !tall;
+  const baseClassName =
+    size === "pill"
+      ? `inline-flex items-center justify-center font-black select-none transition-all whitespace-nowrap`
+      : `rounded-2xl flex items-center justify-center font-black ${upperCase ? "uppercase" : ""} select-none transition-all`;
 
   return (
     <div
@@ -423,10 +513,7 @@ export function DropZone({
       data-slot-id={id}
       data-slot-filled={filled ? "true" : "false"}
       data-slot-hover={isHover ? "true" : "false"}
-      className={
-        className ??
-        `rounded-2xl flex items-center justify-center font-black uppercase select-none transition-all leading-none`
-      }
+      className={className ?? baseClassName}
       style={{
         background: filled
           ? "rgba(34,197,94,0.12)"

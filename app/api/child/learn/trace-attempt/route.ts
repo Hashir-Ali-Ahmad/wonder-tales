@@ -75,6 +75,37 @@ interface AttemptDoc {
  *   - "read_family:<n>" (namespaced) → "reading_english_families".
  *     v6.1 Reading Ladder M3 — keys are 1..15 (rime families × 6
  *     onsets each = 90 rhyming words). Family-level mastery.
+ *   - "read_sentence:<n>" (namespaced) → "reading_english_sentences".
+ *     v6.2 Reading Ladder M5 — keys are 1..40 (sentences from 3 to 7
+ *     words, drag-into-order puzzle).
+ *   - "read_blank:<n>" (namespaced) → "reading_english_blanks". v6.2
+ *     Reading Ladder M6 — keys are 1..60 (fill-in-the-blank cloze
+ *     sentences across 3 stages: 1 / 2 / 3 blanks).
+ *   - "read_sight:<n>" (namespaced) → "reading_english_sight". v6.3
+ *     Reading Ladder M4 — keys are 1..50 (top Dolch/Fry sight
+ *     words, hear-and-pick recognition).
+ *   - "read_story:<n>" (namespaced) → "reading_english_stories". v6.3
+ *     Reading Ladder M7 — keys are 1..10 (mini-stories with karaoke
+ *     read-along + comprehension Qs).
+ *   - "read_blend_ur:<n>" (namespaced) → "reading_urdu_blend". v6.4
+ *     Urdu Reading Ladder M1 — keys are 1..30 (Urdu CVC-ish words
+ *     across 3 stages; isolated letters fuse into connected word via
+ *     Noto Nastaliq Urdu's OpenType shaping).
+ *   - "read_build_ur:<n>" (namespaced) → "reading_urdu_builder".
+ *     v6.4 Urdu M2 — keys are 1..30 (RTL drag-letters-into-slots
+ *     spelling puzzle).
+ *   - "read_family_ur:<n>" (namespaced) → "reading_urdu_families".
+ *     v6.4 Urdu M3 — keys are 1..10 (Urdu rime families × ~4-5
+ *     onsets each; family-level mastery).
+ *   - "read_sight_ur:<n>" (namespaced) → "reading_urdu_sight". v6.5
+ *     Urdu M4 — keys are 1..30 (high-frequency Urdu sight words,
+ *     hear-and-pick recognition).
+ *   - "read_sentence_ur:<n>" (namespaced) → "reading_urdu_sentences".
+ *     v6.5 Urdu M5 — keys are 1..25 (3-6 word RTL sentence builder).
+ *   - "read_blank_ur:<n>" (namespaced) → "reading_urdu_blanks". v6.5
+ *     Urdu M6 — keys are 1..30 (RTL fill-in-the-blank, 1-2 blanks).
+ *   - "read_story_ur:<n>" (namespaced) → "reading_urdu_stories". v6.5
+ *     Urdu M7 — keys are 1..5 (Urdu mini-stories with karaoke + Qs).
  *   - "pk_flag:<n>" / "pk_sym:<n>" / "pk_prov:<n>" / "pk_hero:<n>" →
  *     v5.2 Pakistan/GK — flag symbolism, national symbols, provinces,
  *     and heroes (Quaid + Iqbal + Bachay ki Dua).
@@ -108,6 +139,17 @@ function inferLearningModule(glyph: string): string {
   if (glyph.startsWith("read_blend:")) return "reading_english_blend";
   if (glyph.startsWith("read_build:")) return "reading_english_builder";
   if (glyph.startsWith("read_family:")) return "reading_english_families";
+  if (glyph.startsWith("read_sentence:")) return "reading_english_sentences";
+  if (glyph.startsWith("read_blank:")) return "reading_english_blanks";
+  if (glyph.startsWith("read_sight:")) return "reading_english_sight";
+  if (glyph.startsWith("read_story:")) return "reading_english_stories";
+  if (glyph.startsWith("read_blend_ur:")) return "reading_urdu_blend";
+  if (glyph.startsWith("read_build_ur:")) return "reading_urdu_builder";
+  if (glyph.startsWith("read_family_ur:")) return "reading_urdu_families";
+  if (glyph.startsWith("read_sight_ur:")) return "reading_urdu_sight";
+  if (glyph.startsWith("read_sentence_ur:")) return "reading_urdu_sentences";
+  if (glyph.startsWith("read_blank_ur:")) return "reading_urdu_blanks";
+  if (glyph.startsWith("read_story_ur:")) return "reading_urdu_stories";
   if (glyph.startsWith("pk_flag:")) return "pakistan_flag";
   if (glyph.startsWith("pk_sym:")) return "pakistan_symbols";
   if (glyph.startsWith("pk_prov:")) return "pakistan_provinces";

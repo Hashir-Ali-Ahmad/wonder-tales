@@ -54,7 +54,6 @@ const TRACKS: TrackTile[] = [
     badge: "URDU",
     pattern: "stripes",
     tilt: "1",
-    disabled: true,
   },
 ];
 
@@ -187,7 +186,7 @@ export default function ReadingHubPage() {
           The Reading Ladder fills the gap between learning letters and
           reading stories — kids tap letters, hear them blend into words,
           then climb up to building sentences and reading mini stories.
-          Urdu track launches after the English ladder is complete.
+          Now in English (7 modules) and Urdu (3 modules, more soon).
         </p>
       </div>
     </div>

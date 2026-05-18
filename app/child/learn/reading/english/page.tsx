@@ -83,7 +83,6 @@ const RUNGS: LadderRung[] = [
     badge: "M4 · DOLCH",
     pattern: "stripes",
     tilt: "1",
-    comingSoon: true,
   },
   {
     step: 5,
@@ -97,7 +96,6 @@ const RUNGS: LadderRung[] = [
     badge: "M5 · BUILD",
     pattern: "dots",
     tilt: "-1",
-    comingSoon: true,
   },
   {
     step: 6,
@@ -111,7 +109,6 @@ const RUNGS: LadderRung[] = [
     badge: "M6 · CLOZE",
     pattern: "stripes",
     tilt: "1",
-    comingSoon: true,
   },
   {
     step: 7,
@@ -125,7 +122,6 @@ const RUNGS: LadderRung[] = [
     badge: "M7 · STORY",
     pattern: "dots",
     tilt: "-1",
-    comingSoon: true,
   },
 ];
 
@@ -134,6 +130,10 @@ const PROGRESS_CONFIG: Record<number, { prefix: string; total: number }> = {
   1: { prefix: "read_blend:", total: 50 },
   2: { prefix: "read_build:", total: 60 },
   3: { prefix: "read_family:", total: 15 },
+  4: { prefix: "read_sight:", total: 50 },
+  5: { prefix: "read_sentence:", total: 40 },
+  6: { prefix: "read_blank:", total: 60 },
+  7: { prefix: "read_story:", total: 10 },
 };
 
 export default function EnglishLadderPage() {
