@@ -50,18 +50,11 @@ export default function FinishBar() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
-  // Soft Mode local state (Auto/On/Off + body class).
-  const [softMode, setSoftMode] = useState<"auto" | "on" | "off">("auto");
+  // Soft Mode — now sourced from the synced screenSafety store so the
+  // preference persists across devices. Local state stays for the
+  // computed "is the filter currently visible" flag.
+  const softMode = cfg.softMode;
   const [softActive, setSoftActive] = useState(false);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("wt-soft-mode") as
-      | "auto"
-      | "on"
-      | "off"
-      | null;
-    if (stored) setSoftMode(stored);
-  }, []);
 
   useEffect(() => {
     function recompute() {
@@ -90,8 +83,7 @@ export default function FinishBar() {
 
   function cycleSoft() {
     const next = softMode === "auto" ? "off" : softMode === "off" ? "on" : "auto";
-    setSoftMode(next);
-    localStorage.setItem("wt-soft-mode", next);
+    setScreenSafety({ softMode: next });
   }
 
   // Smart "where to go after the kid finishes". Mission ⇒ dashboard

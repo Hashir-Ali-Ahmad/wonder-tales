@@ -44,3 +44,49 @@ export function SkeletonPage({ message = "Loading..." }: { message?: string }) {
     </div>
   );
 }
+
+/**
+ * Module hub tile skeleton — matches the bold gradient cards used by
+ * learn-pillar hubs (Reading, Islamic, Pakistan, Science, etc.). Fills
+ * the same physical footprint as a real tile so layout doesn't shift
+ * when the fetch resolves.
+ */
+export function SkeletonHubTile() {
+  return (
+    <div
+      className="relative rounded-3xl overflow-hidden min-h-[200px] shadow-lg animate-pulse"
+      style={{ background: "linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)" }}
+      aria-hidden
+    >
+      <div className="p-5 sm:p-7 flex flex-col h-full">
+        <div className="flex items-center gap-2">
+          <div className="w-12 h-12 rounded-xl bg-white/40" />
+          <div className="h-5 w-20 rounded-full bg-white/40" />
+        </div>
+        <div className="mt-4 h-7 rounded-lg bg-white/40 w-3/4" />
+        <div className="mt-2 h-5 rounded-lg bg-white/30 w-5/6" />
+        <div className="mt-auto pt-5">
+          <div className="h-9 w-24 rounded-full bg-white/60" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Tiny placeholder dots used while a module's mastery state is being
+ * fetched — keeps the dot strip from flashing "all unmastered" before
+ * the real data arrives.
+ */
+export function SkeletonProgressDots({ count = 10 }: { count?: number }) {
+  return (
+    <div className="flex justify-center items-center gap-1 flex-wrap" aria-hidden>
+      {Array.from({ length: count }).map((_, i) => (
+        <span
+          key={i}
+          className="w-2 h-2 rounded-full bg-gray-200 animate-pulse"
+        />
+      ))}
+    </div>
+  );
+}

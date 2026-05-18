@@ -13,17 +13,8 @@ export default function InlinePrefsToggles() {
   const cfg = useScreenSafety();
   const calmActive = cfg.calmMode;
 
-  const [softMode, setSoftMode] = useState<"auto" | "on" | "off">("auto");
+  const softMode = cfg.softMode;
   const [softActive, setSoftActive] = useState(false);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("wt-soft-mode") as
-      | "auto"
-      | "on"
-      | "off"
-      | null;
-    if (stored) setSoftMode(stored);
-  }, []);
 
   useEffect(() => {
     function recompute() {
@@ -44,8 +35,7 @@ export default function InlinePrefsToggles() {
 
   function cycleSoft() {
     const next = softMode === "auto" ? "off" : softMode === "off" ? "on" : "auto";
-    setSoftMode(next);
-    localStorage.setItem("wt-soft-mode", next);
+    setScreenSafety({ softMode: next });
   }
 
   return (

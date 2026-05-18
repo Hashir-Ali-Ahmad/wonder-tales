@@ -65,6 +65,12 @@ export default function StarRain() {
             animation: `wt-star-fall ${o.duration}ms cubic-bezier(0.45, 0, 0.55, 1) ${o.delay}ms both`,
             filter: `drop-shadow(0 0 6px ${starRain.color}AA)`,
             ["--wt-rotate" as string]: `${o.rotate}deg`,
+            // Promote each star to its own compositor layer so the fall
+            // animation runs on the GPU. Without this, on low-end Android
+            // the 14 simultaneous translateY animations cause main-thread
+            // jank during scroll.
+            willChange: "transform, opacity",
+            transform: "translateZ(0)",
           }}
         >
           ⭐

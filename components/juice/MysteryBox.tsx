@@ -94,6 +94,10 @@ export default function MysteryBox() {
               animation:
                 "wt-pop-in 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both, wt-bounce 1800ms ease-in-out infinite 600ms",
               boxShadow: "0 0 32px rgba(245, 158, 11, 0.6)",
+              // GPU-promote the infinite bounce so it doesn't pin the
+              // main thread while the kid is dragging tiles around.
+              willChange: "transform",
+              transform: "translateZ(0)",
             }}
             aria-hidden
           >

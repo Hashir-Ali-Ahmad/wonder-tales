@@ -25,6 +25,7 @@ import {
   masteryKey,
   type UrduStory,
 } from "@/lib/learn/reading/urdu/stories";
+import { urduNumber } from "@/lib/urdu-numerals";
 
 export default function UrduReadAlongPage() {
   const [idx, setIdx] = useState(0);
@@ -305,8 +306,9 @@ function StoryCard({
               className="text-[10px] font-black uppercase tracking-widest mb-3"
               style={{ color: story.color }}
             >
-              <span className="font-urdu">جملہ</span> {phase.sentenceIdx + 1} /{" "}
-              {story.sentences.length}
+              <span className="font-urdu">
+                جملہ {urduNumber(phase.sentenceIdx + 1)} / {urduNumber(story.sentences.length)}
+              </span>
             </div>
             <KaraokeText
               key={phase.sentenceIdx}
@@ -411,7 +413,9 @@ function QuestionView({
         className="text-[10px] font-black uppercase tracking-widest"
         style={{ color }}
       >
-        <span className="font-urdu">سوال</span> {qNum} / {qTotal}
+        <span className="font-urdu">
+          سوال {urduNumber(qNum)} / {urduNumber(qTotal)}
+        </span>
       </div>
       <p
         className="font-black font-urdu text-[#3D3548] mt-2 text-center"

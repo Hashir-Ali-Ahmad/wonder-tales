@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Moon, Sun } from "lucide-react";
+import {
+  setScreenSafety,
+  useScreenSafety,
+} from "@/components/screen-safety/useScreenSafety";
 
 // Routes where the floating button is unnecessary or obscures content.
 // The dashboard renders its own inline toggle inside the hamburger menu;
@@ -26,21 +30,33 @@ const HIDDEN_ROUTES = [
  * it manually. Backed by AAO and pediatric sleep research linking
  * blue-light exposure near bedtime to melatonin suppression.
  *
- * Stored in localStorage as "wt-soft-mode": "auto" | "on" | "off".
- * Auto is the default.
+ * Setting follows the kid across devices via /api/child/screen-safety
+ * (softMode: "auto" | "on" | "off"). v6.6- stored only in localStorage,
+ * which meant a kid who switched devices lost the parent's preference.
+ * v6.7+ syncs through the same store as calm-mode / color-blind. A
+ * one-shot migration moves any legacy `wt-soft-mode` localStorage key
+ * into the server profile on first mount.
  */
 export default function SoftMode() {
   const pathname = usePathname() || "";
-  const [mode, setMode] = useState<"auto" | "on" | "off">("auto");
+  const cfg = useScreenSafety();
+  const mode = cfg.softMode;
   const [isActive, setIsActive] = useState(false);
 
+  // One-shot migration of the legacy localStorage key into the synced
+  // store. Runs once per browser; harmless on subsequent loads.
   useEffect(() => {
-    const stored = localStorage.getItem("wt-soft-mode") as
-      | "auto"
-      | "on"
-      | "off"
-      | null;
-    if (stored) setMode(stored);
+    try {
+      const legacy = localStorage.getItem("wt-soft-mode");
+      if (legacy && ["auto", "on", "off"].includes(legacy)) {
+        if (legacy !== mode) {
+          setScreenSafety({ softMode: legacy as "auto" | "on" | "off" });
+        }
+        localStorage.removeItem("wt-soft-mode");
+      }
+    } catch {}
+    // Run once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -62,8 +78,7 @@ export default function SoftMode() {
 
   function cycle() {
     const next = mode === "auto" ? "off" : mode === "off" ? "on" : "auto";
-    setMode(next);
-    localStorage.setItem("wt-soft-mode", next);
+    setScreenSafety({ softMode: next });
   }
 
   const label =

@@ -26,17 +26,10 @@ export default function ComfortDock() {
   const pathname = usePathname() || "";
   const cfg = useScreenSafety();
 
-  const [softMode, setSoftMode] = useState<"auto" | "on" | "off">("auto");
+  // Soft mode — now synced through screenSafety so the kid's choice
+  // follows them across devices.
+  const softMode = cfg.softMode;
   const [softActive, setSoftActive] = useState(false);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("wt-soft-mode") as
-      | "auto"
-      | "on"
-      | "off"
-      | null;
-    if (stored) setSoftMode(stored);
-  }, []);
 
   useEffect(() => {
     function recompute() {
@@ -60,8 +53,7 @@ export default function ComfortDock() {
 
   function cycleSoft() {
     const next = softMode === "auto" ? "off" : softMode === "off" ? "on" : "auto";
-    setSoftMode(next);
-    localStorage.setItem("wt-soft-mode", next);
+    setScreenSafety({ softMode: next });
   }
 
   return (

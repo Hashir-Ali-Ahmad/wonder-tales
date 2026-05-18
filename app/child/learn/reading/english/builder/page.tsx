@@ -25,6 +25,7 @@ import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
 import { ComboMeter, useJuice } from "@/components/juice";
 import StageSelector from "@/components/learn/reading/StageSelector";
+import { useExitGuardLink } from "@/components/learn/ExitGuard";
 import {
   BUILDER_WORDS,
   STAGES,
@@ -41,8 +42,15 @@ export default function WordBuilderPage() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  // Reported by BuilderCard via `onProgressChange` — drives the
+  // ExitGuard so a stray Back tap mid-puzzle doesn't lose progress.
+  const [hasPartialProgress, setHasPartialProgress] = useState(false);
   const fetchedOnce = useRef(false);
   const { recordCorrect } = useJuice();
+  const { onClick: onBackClick, sheet: exitGuardSheet } = useExitGuardLink({
+    when: hasPartialProgress,
+    exitHref: "/child/learn/reading/english",
+  });
 
   const wordsInStage = useMemo(() => wordsByStage(activeStage), [activeStage]);
   const card = wordsInStage[idx];
@@ -128,6 +136,7 @@ export default function WordBuilderPage() {
             title="Word Builder"
             subtitle={`${totalLearnt} / ${BUILDER_WORDS.length} ✓ · لفظ بنائیں`}
             rightSlot={<ComboMeter color={card.color} />}
+            onBackClick={onBackClick}
           />
 
           {/* Stage selector — centered active + prev/next arrows. */}
@@ -177,6 +186,7 @@ export default function WordBuilderPage() {
             isLearnt={isLearnt}
             direction={direction}
             onSolved={handleSolved}
+            onProgressChange={setHasPartialProgress}
           />
         </div>
 
@@ -218,6 +228,7 @@ export default function WordBuilderPage() {
 
         {doneAll && <DoneScreen onClose={() => setDoneAll(false)} />}
         <ConfettiBurst trigger={showConfetti} />
+        {exitGuardSheet}
       </div>
     </div>
   );
@@ -233,15 +244,27 @@ function BuilderCard({
   isLearnt,
   direction,
   onSolved,
+  onProgressChange,
 }: {
   card: (typeof BUILDER_WORDS)[number];
   isLearnt: boolean;
   direction: "forward" | "back";
   onSolved: () => void;
+  /** Reports whether the kid has at least one letter placed but
+   *  hasn't solved yet — drives the parent's ExitGuard. */
+  onProgressChange?: (hasPartial: boolean) => void;
 }) {
   // locks[slotId] = itemId
   const [locks, setLocks] = useState<Record<string, string>>({});
   const [solved, setSolved] = useState(false);
+
+  // Sync partial-progress signal up to the parent so ExitGuard knows
+  // when to intercept Back. Effect-based to avoid setState-in-render.
+  useEffect(() => {
+    if (!onProgressChange) return;
+    const filledCount = Object.keys(locks).length;
+    onProgressChange(filledCount > 0 && !solved);
+  }, [locks, solved, onProgressChange]);
 
   // Deterministic scramble so the same word always looks the same.
   // We give each letter a unique id (letter + position-in-tray) so

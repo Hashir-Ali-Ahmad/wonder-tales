@@ -14,6 +14,7 @@ const DEFAULTS = {
   calmMode: false,
   colorBlindMode: false,
   distanceWarningEnabled: false,
+  softMode: "auto" as "auto" | "on" | "off",
 };
 
 /**
@@ -78,6 +79,12 @@ export async function PATCH(req: Request) {
     if (typeof body?.colorBlindMode === "boolean") {
       update["screenSafety.colorBlindMode"] = body.colorBlindMode;
     }
+    if (
+      typeof body?.softMode === "string" &&
+      ["auto", "on", "off"].includes(body.softMode)
+    ) {
+      update["screenSafety.softMode"] = body.softMode;
+    }
     if (Object.keys(update).length === 0) {
       return NextResponse.json({ error: "No allowed fields" }, { status: 400 });
     }
@@ -124,6 +131,12 @@ export async function PATCH(req: Request) {
   }
   if (typeof body.distanceWarningEnabled === "boolean") {
     update["screenSafety.distanceWarningEnabled"] = body.distanceWarningEnabled;
+  }
+  if (
+    typeof body.softMode === "string" &&
+    ["auto", "on", "off"].includes(body.softMode)
+  ) {
+    update["screenSafety.softMode"] = body.softMode;
   }
 
   await dbConnect();

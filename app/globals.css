@@ -67,6 +67,35 @@ body {
      and public pages where content can legitimately be longer than the
      viewport. */
   overflow-x: hidden;
+  /* Mobile fundamentals (v6.6+ production polish):
+     - Suppress iOS long-press callout (kid taps and holds → no
+       browser context menu / image preview / "copy" prompt)
+     - Suppress text-selection on tap (kid double-taps a word and
+       doesn't accidentally select it, which would trigger a copy
+       sheet on iOS)
+     - Tap highlight color set to transparent — the default grey flash
+       on tap looks like a glitch on coloured cards.
+     Inputs in the parent portal re-enable selection locally via
+     `[contenteditable], input, textarea { user-select: text; }`. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Re-enable text selection in form controls (parent portal,
+   parent-PIN entry, settings inputs). Without this exception the
+   global `user-select: none` on body propagates into inputs and the
+   parent can't double-tap to select / correct text. The
+   `[data-allow-select]` escape hatch is for read-only content that
+   should still be selectable (e.g. parent-facing receipts, codes). */
+input,
+textarea,
+[contenteditable="true"],
+[data-allow-select] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 /* === Branded premium scrollbars ===
@@ -271,6 +300,34 @@ html body .themed-scrollbar::-webkit-scrollbar-thumb:hover {
 html body .themed-scrollbar::-webkit-scrollbar-thumb:active {
   background-color: var(--scrollbar-thumb, #D9536C) !important;
   filter: brightness(0.8);
+}
+
+/* === Skip-to-content link (WCAG 2.4.1) ===
+   Hidden visually until focused via keyboard. Lets screen-reader and
+   keyboard users jump past the persistent chrome (PageHeader nav,
+   floating owl, etc.) and land on the page's main content. Pages opt
+   in by giving their primary container `id="main-content"`. */
+.wt-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #FFD93D;
+  color: #3D3548;
+  padding: 12px 24px;
+  border-radius: 0 0 12px 12px;
+  font-weight: 900;
+  font-size: 14px;
+  z-index: 9999;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: top 200ms ease-out;
+}
+.wt-skip-link:focus,
+.wt-skip-link:focus-visible {
+  top: 0;
+  outline: 3px solid #B84158;
+  outline-offset: 2px;
 }
 
 /* === Visible focus rings (WCAG 2.4.7) ===
@@ -506,6 +563,25 @@ body.calm-mode [style*="wt-glow-pulse"],
 body.calm-mode [style*="wt-star-fall"],
 body.calm-mode [style*="wt-bounce"] {
   animation: none !important;
+}
+
+/* GPU compositor hints for the hottest animations.
+   On low-end Android, transforms that the browser can't predict will
+   run on the main thread and stutter when the kid is also scrolling
+   or dragging. `will-change: transform` + `translateZ(0)` promotes
+   each animated element to its own layer.
+   Scoped to the actual animation classes (not `*`) so we don't blow
+   memory by promoting every element on the page. */
+.check-bounce,
+.sticker-drop,
+.wt-pop-in,
+.wt-jiggle,
+[style*="wt-pop-in"],
+[style*="wt-bounce"],
+[style*="wt-star-fall"] {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 /* Belt-and-braces: any element marked data-calm-hide is hidden in

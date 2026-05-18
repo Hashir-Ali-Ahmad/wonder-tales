@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { getSocket } from "@/lib/socket";
 
+export type SoftModeSetting = "auto" | "on" | "off";
+
 export interface ScreenSafety {
   maxSessionMinutes: number;
   cooldownMinutes: number;
@@ -13,6 +15,7 @@ export interface ScreenSafety {
   calmMode: boolean;
   colorBlindMode: boolean;
   distanceWarningEnabled: boolean;
+  softMode: SoftModeSetting;
 }
 
 const DEFAULTS: ScreenSafety = {
@@ -25,6 +28,7 @@ const DEFAULTS: ScreenSafety = {
   calmMode: false,
   colorBlindMode: false,
   distanceWarningEnabled: false,
+  softMode: "auto",
 };
 
 const LS_KEY = "wt-screen-safety";

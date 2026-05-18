@@ -19,6 +19,10 @@ import { playChime, playFanfare } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/Celebration";
 import { WonderOwl } from "@/components/Mascot";
 import { ComboMeter, useJuice } from "@/components/juice";
+import { useMasteryFetch } from "@/lib/learn/useMasteryFetch";
+import { recordMastery } from "@/lib/learn/masteryQueue";
+import { SkeletonProgressDots } from "@/components/Skeleton";
+import SavingIndicator from "@/components/learn/SavingIndicator";
 import {
   BLEND_WORDS,
   VOWEL_GROUPS,
@@ -30,34 +34,17 @@ import {
 export default function BlendReadPage() {
   const [activeVowel, setActiveVowel] = useState<VowelGroup>("a");
   const [idx, setIdx] = useState(0);
-  const [learnt, setLearnt] = useState<Set<number>>(new Set());
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [doneAll, setDoneAll] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
-  const fetchedOnce = useRef(false);
   const { recordCorrect } = useJuice();
+  // Shared hook handles fetch + optimistic-update setter + loaded flag,
+  // so the progress dots show a skeleton instead of flashing "all
+  // unmastered" before the network roundtrip resolves.
+  const { learnt, setLearnt, loaded } = useMasteryFetch("read_blend:");
 
   const wordsInGroup = useMemo(() => wordsByVowel(activeVowel), [activeVowel]);
   const card = wordsInGroup[idx];
-
-  // Hydrate mastery state on first mount so the kid sees their progress
-  // (per-word ✓ on the dots strip) when they reopen the module.
-  useEffect(() => {
-    if (fetchedOnce.current) return;
-    fetchedOnce.current = true;
-    fetch("/api/child/learn/trace-attempt", { method: "GET", credentials: "include" })
-      .then((r) => r.json())
-      .then((data: { masteredLetters?: string[] }) => {
-        const mastered = data.masteredLetters ?? [];
-        const next = new Set<number>();
-        for (const key of mastered) {
-          const match = key.match(/^read_blend:(\d+)$/);
-          if (match) next.add(Number(match[1]));
-        }
-        setLearnt(next);
-      })
-      .catch(() => {});
-  }, []);
 
   function go(delta: number) {
     const next = idx + delta;
@@ -79,16 +66,13 @@ export default function BlendReadPage() {
     const next = new Set(learnt);
     next.add(card.number);
     setLearnt(next);
-    fetch("/api/child/learn/trace-attempt", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({
-        glyph: masteryKey(card.number),
-        stars: 3,
-        score: 100,
-      }),
-    }).catch(() => {});
+    // Offline-resilient POST: tries network first, queues to
+    // localStorage on any failure and auto-retries when online.
+    recordMastery({
+      glyph: masteryKey(card.number),
+      stars: 3,
+      score: 100,
+    });
 
     // Auto-advance within group; if last word in group, celebrate.
     if (idx < wordsInGroup.length - 1) {
@@ -127,7 +111,12 @@ export default function BlendReadPage() {
             backHref="/child/learn/reading/english"
             title="Blend & Read"
             subtitle={`${totalLearntCount} / ${BLEND_WORDS.length} ✓ · جوڑ کر پڑھیں`}
-            rightSlot={<ComboMeter color={card.color} />}
+            rightSlot={
+              <span className="inline-flex items-center gap-2">
+                <SavingIndicator />
+                <ComboMeter color={card.color} />
+              </span>
+            }
           />
 
           {/* Vowel group selector — centered active + prev/next arrows.
@@ -149,25 +138,33 @@ export default function BlendReadPage() {
             />
           </div>
 
-          {/* Per-group progress dots */}
-          <div className="mt-3 flex justify-center items-center gap-1 flex-wrap">
-            {wordsInGroup.map((w, i) => (
-              <span
-                key={i}
-                className="w-2 h-2 rounded-full transition-all"
-                style={{
-                  background:
-                    i === idx
-                      ? card.color
-                      : learnt.has(w.number)
-                        ? card.color
-                        : "rgba(0, 0, 0, 0.12)",
-                  opacity: i === idx ? 1 : learnt.has(w.number) ? 0.5 : 1,
-                  transform: i === idx ? "scale(1.5)" : "scale(1)",
-                }}
-                aria-hidden
-              />
-            ))}
+          {/* Per-group progress dots — show skeleton while the
+              initial mastery fetch is in flight so the dot strip
+              doesn't flash "all unmastered" before the data arrives. */}
+          <div className="mt-3">
+            {loaded ? (
+              <div className="flex justify-center items-center gap-1 flex-wrap">
+                {wordsInGroup.map((w, i) => (
+                  <span
+                    key={i}
+                    className="w-2 h-2 rounded-full transition-all"
+                    style={{
+                      background:
+                        i === idx
+                          ? card.color
+                          : learnt.has(w.number)
+                            ? card.color
+                            : "rgba(0, 0, 0, 0.12)",
+                      opacity: i === idx ? 1 : learnt.has(w.number) ? 0.5 : 1,
+                      transform: i === idx ? "scale(1.5)" : "scale(1)",
+                    }}
+                    aria-hidden
+                  />
+                ))}
+              </div>
+            ) : (
+              <SkeletonProgressDots count={wordsInGroup.length} />
+            )}
           </div>
         </div>
 

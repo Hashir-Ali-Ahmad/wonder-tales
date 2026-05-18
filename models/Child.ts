@@ -99,6 +99,14 @@ const ChildSchema = new Schema(
       // tell the kid to sit a bit further from the screen. We deliberately
       // do not use the camera by default; it is a time-based reminder.
       distanceWarningEnabled: { type: Boolean, default: false },
+      // Soft / bedtime warm-tint mode. "auto" applies the filter between
+      // 19:00 and 07:00; "on" forces it; "off" disables it. Persisted
+      // per-child so the preference follows the kid across devices.
+      softMode: {
+        type: String,
+        enum: ["auto", "on", "off"],
+        default: "auto",
+      },
     },
   },
   { timestamps: true }

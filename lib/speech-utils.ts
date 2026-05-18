@@ -188,6 +188,24 @@ function preprocessUrduForTTS(text: string): string {
   return out;
 }
 
+// ─── Speech failure pub/sub ─────────────────────────────────────────
+// When TTS fails silently (no voices loaded, proxy 5xx, etc.) we
+// notify subscribers so a HUD chip can prompt the kid: "tap again
+// when ready" instead of looking broken.
+
+type FailureListener = (when: number) => void;
+const failureListeners = new Set<FailureListener>();
+function notifySpeechFailure() {
+  const now = Date.now();
+  failureListeners.forEach((fn) => fn(now));
+}
+export function subscribeSpeechFailure(fn: FailureListener): () => void {
+  failureListeners.add(fn);
+  return () => {
+    failureListeners.delete(fn);
+  };
+}
+
 /**
  * Primary speak function with guaranteed Urdu support.
  */
@@ -213,12 +231,21 @@ export const speak = async (
   // pronunciation overrides FIRST so the proxy receives diacritic-
   // marked text and reads it correctly.
   if (lang === "ur" || lang === "ur-PK") {
-    playProxyTTS(preprocessUrduForTTS(text), "ur");
+    try {
+      playProxyTTS(preprocessUrduForTTS(text), "ur");
+    } catch {
+      // Proxy unavailable / network error — surface so the kid knows
+      // why nothing is playing.
+      notifySpeechFailure();
+    }
     return;
   }
 
   // For other languages, use browser speech synthesis.
-  if (!window.speechSynthesis) return;
+  if (!window.speechSynthesis) {
+    notifySpeechFailure();
+    return;
+  }
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = lang;
@@ -226,7 +253,10 @@ export const speak = async (
   utterance.pitch = 1.1;
   utterance.onstart = () => setSpeaking(true);
   utterance.onend = () => setSpeaking(false);
-  utterance.onerror = () => setSpeaking(false);
+  utterance.onerror = () => {
+    setSpeaking(false);
+    notifySpeechFailure();
+  };
 
   // No setTimeout — kids expect audio the instant they tap a card.
   // The previous 50 ms gap between cancel() and speak() existed as a

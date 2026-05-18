@@ -38,18 +38,10 @@ export default function DashboardMenu({ xp, streak }: Props) {
     setMounted(true);
   }, []);
 
-  // Soft mode local state (kept in sync with body.soft-mode + localStorage).
-  const [softMode, setSoftMode] = useState<"auto" | "on" | "off">("auto");
+  // Soft mode — synced via screenSafety so the kid keeps their pick
+  // across devices. Body class still toggles locally.
+  const softMode = cfg.softMode;
   const [softActive, setSoftActive] = useState(false);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("wt-soft-mode") as
-      | "auto"
-      | "on"
-      | "off"
-      | null;
-    if (stored) setSoftMode(stored);
-  }, []);
 
   useEffect(() => {
     function recompute() {
@@ -80,8 +72,7 @@ export default function DashboardMenu({ xp, streak }: Props) {
 
   function cycleSoft() {
     const next = softMode === "auto" ? "off" : softMode === "off" ? "on" : "auto";
-    setSoftMode(next);
-    localStorage.setItem("wt-soft-mode", next);
+    setScreenSafety({ softMode: next });
   }
 
   const panel = open ? (

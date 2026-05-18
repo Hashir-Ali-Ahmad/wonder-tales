@@ -17,22 +17,22 @@ const STEPS: Step[] = [
   {
     emoji: "👋",
     title: "Hi, I'm Wonder!",
-    body: "I'll show you around. There's so much to do here — stories, books, cartoons, quizzes, and more!",
+    body: "I'll be your buddy here. I'll cheer for you every time you get something right!",
   },
   {
-    emoji: "✨",
-    title: "Make Your Own Stories",
-    body: "Tap My Stories to read magical tales — or create your very own with a bit of magic.",
+    emoji: "📚",
+    title: "Tap Learning Quest",
+    body: "Learn to read in English and Urdu, plus Islamic Studies, Pakistan facts, Science, math, and more!",
+  },
+  {
+    emoji: "🔥",
+    title: "Build a Streak",
+    body: "Get answers right in a row to grow your fire streak! Watch for star rain at 5 and surprise gifts at 10.",
   },
   {
     emoji: "⭐",
-    title: "Star Your Favorites",
-    body: "When you find a story or cartoon you love, tap the star! All your favorites show up at the top.",
-  },
-  {
-    emoji: "🏆",
-    title: "Earn Stars and Badges",
-    body: "Take quizzes, learn letters, and come back every day to grow your streak. Have fun!",
+    title: "Stories and Favorites",
+    body: "Tap My Stories to read magical tales — or tap the star on anything you love to save it.",
   },
 ];
 

@@ -5,6 +5,8 @@ import { Play } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import EntranceStagger from "@/components/premium/EntranceStagger";
 import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
+import HubProgressRing from "@/components/learn/HubProgressRing";
+import { useHubProgress } from "@/lib/learn/useHubProgress";
 
 interface PakistanModule {
   title: string;
@@ -139,7 +141,21 @@ const MODULES: PakistanModule[] = [
   },
 ];
 
+// Per-tile mastery prefix → total items map. Drives the progress
+// ring overlay so kids see their completion per module at a glance.
+const PROGRESS_CONFIG: Record<string, { prefix: string; total: number }> = {
+  "/child/learn/pakistan/flag": { prefix: "pk_flag:", total: 5 },
+  "/child/learn/pakistan/symbols": { prefix: "pk_sym:", total: 5 },
+  "/child/learn/pakistan/provinces": { prefix: "pk_prov:", total: 7 },
+  "/child/learn/pakistan/heroes": { prefix: "pk_hero:", total: 3 },
+  "/child/learn/pakistan/naghmay": { prefix: "pk_naghma:", total: 5 },
+  "/child/learn/pakistan/independence": { prefix: "pk_indep:", total: 6 },
+  "/child/learn/pakistan/currency": { prefix: "pk_money:", total: 7 },
+  "/child/learn/pakistan/cities": { prefix: "pk_city:", total: 8 },
+};
+
 export default function PakistanHubPage() {
+  const { counts, loaded } = useHubProgress(PROGRESS_CONFIG);
   return (
     <div className="h-full overflow-y-auto bg-[#FFFDD0] p-3 sm:p-5 md:p-8 relative">
       <AnimatedSectionBg theme="learn" density="medium" />
@@ -187,6 +203,21 @@ export default function PakistanHubPage() {
                   />
                 )}
 
+                {/* Progress ring overlay — top-right corner of each
+                    tile. Loaded asynchronously from the kid's mastery
+                    state; hidden until counts resolve to avoid a
+                    flash of "0/N" on every tile. */}
+                {loaded && counts && PROGRESS_CONFIG[m.link] && (
+                  <div
+                    className="absolute top-3 right-3 z-10"
+                    aria-hidden={false}
+                  >
+                    <HubProgressRing
+                      done={counts[m.link] ?? 0}
+                      total={PROGRESS_CONFIG[m.link].total}
+                    />
+                  </div>
+                )}
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="bg-white/25 backdrop-blur-sm rounded-xl w-fit px-3 py-2 -rotate-6 group-hover:rotate-6 transition-transform">

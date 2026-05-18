@@ -15,6 +15,11 @@ interface Props {
   icon?: ReactNode;
   /** Optional element rendered to the right of the title (e.g. a help button). */
   rightSlot?: ReactNode;
+  /** Optional interceptor for the back button — used by modules with
+   *  partial progress to surface an "Are you sure?" confirm sheet
+   *  before navigating away. Call `e.preventDefault()` to block
+   *  navigation. */
+  onBackClick?: (e: React.MouseEvent) => void;
 }
 
 /**
@@ -32,11 +37,13 @@ export default function PageHeader({
   subtitle,
   icon,
   rightSlot,
+  onBackClick,
 }: Props) {
   return (
     <header className="flex-shrink-0 flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
       <Link
         href={backHref}
+        onClick={onBackClick}
         aria-label="Back"
         className="flex-shrink-0 flex items-center justify-center sm:justify-start gap-1.5 bg-white w-10 h-10 sm:w-auto sm:h-10 sm:px-4 rounded-xl sm:rounded-2xl font-bold text-sm text-[#E96479] shadow-sm hover:shadow-md transition-all active:scale-95"
       >
@@ -51,7 +58,11 @@ export default function PageHeader({
           </span>
         )}
         <div className="min-w-0">
-          <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-[#4D455D] leading-tight truncate">
+          <h1
+            id="main-content"
+            tabIndex={-1}
+            className="text-lg sm:text-2xl md:text-3xl font-black text-[#4D455D] leading-tight truncate outline-none"
+          >
             {title}
           </h1>
           {subtitle && (

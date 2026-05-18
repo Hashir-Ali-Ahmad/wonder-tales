@@ -95,9 +95,10 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
         <Link
           href="/child/stories"
           onClick={handleStop}
+          aria-label="Back to stories"
           className="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#707070] flex-shrink-0"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={20} aria-hidden />
         </Link>
         <h1
           className={`flex-1 min-w-0 text-lg md:text-xl font-black text-[#4D455D] text-center ${
@@ -121,11 +122,13 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
           <FavoriteButton type="stories" id={id} className="px-2.5 py-2 shadow-sm" label={false} />
           <button
             onClick={isReading ? handleStop : handleRead}
+            aria-label={isReading ? "Stop reading aloud" : "Read story aloud"}
+            aria-pressed={isReading}
             className={`p-2.5 rounded-2xl shadow-md transition-all active:scale-90 ${
               isReading ? "bg-red-500 text-white animate-pulse" : "bg-[#FFD93D] text-[#4D455D]"
             }`}
           >
-            {isReading ? <RefreshCcw size={20} /> : <Volume2 size={20} />}
+            {isReading ? <RefreshCcw size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}
           </button>
         </div>
       </header>

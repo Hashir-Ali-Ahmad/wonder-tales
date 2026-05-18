@@ -69,6 +69,11 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  // viewport-fit=cover — required so `env(safe-area-inset-*)` actually
+  // returns the iPhone notch / home-indicator insets. Without this the
+  // floating owl + mystery box + speech-failure toast can sit under the
+  // home indicator on iPhone X+.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -83,6 +88,9 @@ export default function RootLayout({
       className={`${baloo.variable} ${nastaliq.variable} ${naskh.variable}`}
     >
       <body className="antialiased font-sans" suppressHydrationWarning>
+        <a href="#main-content" className="wt-skip-link">
+          Skip to content
+        </a>
         <AuthProvider>
           <I18nProvider>
             {children}
