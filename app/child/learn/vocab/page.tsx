@@ -99,7 +99,7 @@ export default function VocabIndexPage() {
                     <div className="mt-auto pt-3 sm:pt-4">
                       <span
                         style={{ color: topic.solid }}
-                        className="inline-flex items-center gap-1 sm:gap-1.5 bg-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full font-black text-[11px] sm:text-xs md:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform"
+                        className="inline-flex items-center gap-1 sm:gap-1.5 bg-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full font-black text-[11px] sm:text-xs md:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform whitespace-nowrap"
                       >
                         Let&apos;s Go{" "}
                         <Play

@@ -93,7 +93,22 @@ async function postOnce(payload: MasteryPayload): Promise<boolean> {
       credentials: "include",
       body: JSON.stringify(payload),
     });
-    return res.ok;
+    if (!res.ok) return false;
+    // v6.7 Star Bank — the server returns the kid's current star
+    // balance after each accepted attempt. Pump it into the star-bank
+    // cache so the floating HUD tweens up without an extra GET. Import
+    // is dynamic to keep masteryQueue independent of the shop layer
+    // (and to avoid a circular dep if useStarBank ever imports queue).
+    try {
+      const data = await res.clone().json();
+      if (typeof data?.stars === "number") {
+        const mod = await import("@/lib/shop/useStarBank");
+        mod.bumpStarsLocal(data.stars);
+      }
+    } catch {
+      // Body parse failures are non-fatal — the mastery is still saved.
+    }
+    return true;
   } catch {
     return false;
   }

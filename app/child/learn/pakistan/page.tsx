@@ -258,7 +258,7 @@ export default function PakistanHubPage() {
                   <div className="mt-auto pt-5">
                     <span
                       style={{ color: m.solid }}
-                      className="inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-full font-black text-xs sm:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform"
+                      className="inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-full font-black text-xs sm:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform whitespace-nowrap"
                     >
                       Let&apos;s Go{" "}
                       <Play fill="currentColor" className="w-3 h-3 sm:w-3.5 sm:h-3.5" />

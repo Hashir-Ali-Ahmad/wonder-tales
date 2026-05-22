@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { Sparkles, BookOpen, Play, Library, Film, Music, Gamepad2, Star } from "lucide-react";
 import AvatarDisplay from "@/components/AvatarDisplay";
 import AmbientBackground from "@/components/AmbientBackground";
+import ShopThemeBackdrop from "@/components/shop/ShopThemeBackdrop";
+import InlineStarChip from "@/components/shop/InlineStarChip";
+import InlineStreakChip from "@/components/InlineStreakChip";
 import DashboardMenu from "@/components/screen-safety/DashboardMenu";
 import BadgeCelebration from "@/components/BadgeCelebration";
 import StreakCelebration from "@/components/StreakCelebration";
@@ -68,6 +71,12 @@ export default async function ChildDashboard() {
       <div className="calm-hide" aria-hidden="true">
         <AmbientBackground variant="stars" density="medium" />
       </div>
+      {/* v6.7 — paint the kid's equipped shop theme behind the cards
+          as a full illustrated scene (Truck Art, Jungle, Space, Mosque
+          of Lights). Opacity 0.85 lets the scene really show; the
+          dashboard cards sit on top with solid-colour gradients so
+          readability is unaffected. */}
+      <ShopThemeBackdrop opacity={0.85} />
 
       {/* Slim Header — avatar + name + level only. Everything else lives
           inside the hamburger menu so the dashboard cards have room. */}
@@ -78,14 +87,24 @@ export default async function ChildDashboard() {
             <h1 className="text-lg sm:text-xl md:text-2xl font-black text-[#E96479] truncate leading-tight">
               Hi, {session.user?.name}!
             </h1>
-            <div className="flex gap-2 items-center">
-              <span className="bg-[#FFD93D] text-[#E96479] text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+            {/* Meta row. On mobile we hide the decorative XP bar — the
+                Lvl pill already conveys the level, and dropping the bar
+                gives the star chip room to sit beside Lvl without
+                squashing anything. On sm+ all three (Lvl + XP + Star)
+                appear together. The star chip stays here (not on the
+                right of the avatar row) so the kid's name keeps the
+                full row width — long names like "Hashir Ali Ahmed"
+                truncate as late as possible. */}
+            <div className="flex gap-2 items-center mt-0.5">
+              <span className="bg-[#FFD93D] text-[#E96479] text-[10px] font-black px-2 py-0.5 rounded-full uppercase flex-shrink-0">
                 Lvl {level}
               </span>
-              <div className="flex-1 max-w-[140px] h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="hidden sm:block flex-1 max-w-[140px] h-2 bg-gray-200 rounded-full overflow-hidden">
                 <div className="h-full bg-[#E96479] transition-all" style={{ width: `${xpProgress}%` }} />
               </div>
               <span className="text-[10px] font-bold text-[#707070] hidden sm:inline">{xpProgress}/100</span>
+              <InlineStarChip />
+              <InlineStreakChip streak={streak} />
             </div>
           </div>
         </div>
@@ -308,7 +327,7 @@ export default async function ChildDashboard() {
                 <div className="mt-auto pt-1.5 sm:pt-3">
                   <span
                     style={{ color: card.solid }}
-                    className="inline-flex items-center gap-1 sm:gap-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1.5 lg:px-4 lg:py-2 rounded-full font-black text-[10px] sm:text-xs lg:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1.5 lg:px-4 lg:py-2 rounded-full font-black text-[10px] sm:text-xs lg:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform whitespace-nowrap"
                   >
                     Let&apos;s Go <Play fill="currentColor" className="w-2.5 h-2.5 sm:w-3 sm:h-3 lg:w-3.5 lg:h-3.5" />
                   </span>

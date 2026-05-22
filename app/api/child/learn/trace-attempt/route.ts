@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import mongoose from "mongoose";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
@@ -292,14 +293,39 @@ export async function POST(req: Request) {
 
   await Child.updateOne({ _id: session.user.id }, updateOps);
 
+  // v6.7 Star Bank — award exactly 1 star the first time a glyph is
+  // mastered. Run as a separate raw-driver $inc because Mongoose's
+  // schema strict-mode (under Next.js hot-reload model caching) can
+  // silently drop writes to fields added after the model was first
+  // compiled. The raw driver path bypasses Mongoose entirely and
+  // guarantees the write lands. `justMastered` already gates "not
+  // previously mastered" so the $inc is safe without further dedup;
+  // replaying the module never re-awards.
+  if (justMastered) {
+    try {
+      await Child.collection.updateOne(
+        { _id: new mongoose.Types.ObjectId(session.user.id) },
+        { $inc: { "progress.stars": 1 } },
+      );
+    } catch {
+      // Star award is a side-channel — don't fail the whole attempt
+      // if it errors. The mastery state is still recorded.
+    }
+  }
+
   // 3. Read back the canonical mastered list so the client renders
-  // exactly what's in the DB (not just what we hoped to write).
+  // exactly what's in the DB (not just what we hoped to write). Also
+  // return the post-update star balance so the client cache can pop
+  // the new total without a second fetch.
   const after = await Child.findById(session.user.id)
-    .select("progress.masteredLetters")
+    .select("progress.masteredLetters progress.stars")
     .lean();
-  const masteredLetters =
-    (after as { progress?: { masteredLetters?: string[] } } | null)?.progress
-      ?.masteredLetters ?? [];
+  const afterTyped =
+    (after as
+      | { progress?: { masteredLetters?: string[]; stars?: number } }
+      | null) ?? null;
+  const masteredLetters = afterTyped?.progress?.masteredLetters ?? [];
+  const starBalance = afterTyped?.progress?.stars ?? 0;
 
   return NextResponse.json({
     success: true,
@@ -308,6 +334,7 @@ export async function POST(req: Request) {
     mastered: !!next.masteredAt,
     justMastered,
     masteredLetters,
+    stars: starBalance,
   });
 }
 

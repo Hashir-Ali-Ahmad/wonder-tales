@@ -551,6 +551,7 @@ body.soft-mode {
   }
 }
 
+
 /* Calm-mode kills all v6.x juice animations so sensitive kids still
    get a quiet experience. Selectors target both Tailwind-arbitrary
    `animate-[]` syntax and inline `style="animation:"` consumers. */

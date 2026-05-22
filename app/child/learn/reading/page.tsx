@@ -148,7 +148,7 @@ export default function ReadingHubPage() {
                   <div className="mt-auto pt-5">
                     <span
                       style={{ color: t.solid }}
-                      className="inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-full font-black text-xs sm:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform"
+                      className="inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-full font-black text-xs sm:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform whitespace-nowrap"
                     >
                       {t.disabled ? "Soon" : "Let's Go"}{" "}
                       <Play

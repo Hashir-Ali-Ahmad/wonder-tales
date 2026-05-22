@@ -54,6 +54,17 @@ const ChildSchema = new Schema(
       // Convenience flat list of mastered glyphs (e.g. ["A", "B", "1"])
       // — derivable from letterAttempts but cached for fast grid renders.
       masteredLetters: { type: [String], default: [] },
+      // === v6.7 Star Bank ===
+      // `stars` is the spendable currency, awarded 1-per-first-mastery
+      // server-side (so the count survives reloads + can't be inflated
+      // by replaying a module). `ownedItems` is the kid's inventory —
+      // outfit + theme IDs purchased from /child/shop. `equipped...`
+      // record what is currently worn so the owl + dashboard render
+      // the right skin on every page without re-reading inventory.
+      stars: { type: Number, default: 0 },
+      ownedItems: { type: [String], default: [] },
+      equippedOwlOutfit: { type: String, default: "" },
+      equippedTheme: { type: String, default: "" },
     },
     assignments: [
       {

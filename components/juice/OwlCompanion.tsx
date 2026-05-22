@@ -22,13 +22,15 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { WonderOwl } from "@/components/Mascot";
-import type { OwlMood } from "@/components/Mascot";
+import type { OwlMood, OwlOutfit } from "@/components/Mascot";
 import { useJuice } from "./JuiceProvider";
+import { useStarBank } from "@/lib/shop/useStarBank";
 
 const REACTION_MS = 1600;
 
 export default function OwlCompanion() {
   const { owlReaction, combo } = useJuice();
+  const { equippedOwlOutfit } = useStarBank();
   const [mood, setMood] = useState<OwlMood>("default");
   const [bumpKey, setBumpKey] = useState(0);
 
@@ -83,6 +85,7 @@ export default function OwlCompanion() {
         <WonderOwl
           mood={mood}
           size={80}
+          outfit={(equippedOwlOutfit as OwlOutfit) || ""}
           className="w-full h-full drop-shadow-lg"
         />
         {/* Combo badge — only shown when combo ≥ 2 so it stays out of
