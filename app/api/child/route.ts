@@ -15,7 +15,12 @@ export async function GET() {
   }
 
   try {
-    const children = await Child.find({ parentId: session.user.id });
+    // .lean() — returns the raw BSON documents instead of Mongoose
+    // Documents. Critical here because dev hot-reload can leave the
+    // Mongoose model cached against an older schema; Document
+    // accessors then hide fields like `dob` / `lastBirthdayCelebrated`
+    // even when they exist in the DB. Lean reads bypass that entirely.
+    const children = await Child.find({ parentId: session.user.id }).lean();
     return NextResponse.json(children);
   } catch (error) {
     return NextResponse.json(

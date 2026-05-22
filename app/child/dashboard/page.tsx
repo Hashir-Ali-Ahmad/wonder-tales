@@ -7,6 +7,7 @@ import AmbientBackground from "@/components/AmbientBackground";
 import ShopThemeBackdrop from "@/components/shop/ShopThemeBackdrop";
 import InlineStarChip from "@/components/shop/InlineStarChip";
 import InlineStreakChip from "@/components/InlineStreakChip";
+import BirthdayTakeover from "@/components/BirthdayTakeover";
 import DashboardMenu from "@/components/screen-safety/DashboardMenu";
 import BadgeCelebration from "@/components/BadgeCelebration";
 import StreakCelebration from "@/components/StreakCelebration";
@@ -18,6 +19,7 @@ import Child from "@/models/Child";
 import type { Assignment } from "@/types/models";
 import { getTodaysChallenge } from "@/lib/daily-challenge";
 import { updateStreak } from "@/lib/streak";
+import mongoose from "mongoose";
 
 export default async function ChildDashboard() {
   const session = await getServerSession(authOptions);
@@ -33,6 +35,18 @@ export default async function ChildDashboard() {
     redirect("/auth/signin");
   }
 
+  // Read birthday fields via the raw MongoDB driver. The Mongoose
+  // model can be cached against an older schema in dev (hot-reload
+  // quirk) and silently filter out `dob` / `lastBirthdayCelebrated`
+  // even when they exist in the DB. The raw driver returns whatever's
+  // on the document.
+  const birthdayDoc = (await Child.collection.findOne(
+    { _id: new mongoose.Types.ObjectId(session.user.id) },
+    { projection: { dob: 1, lastBirthdayCelebrated: 1 } },
+  )) as { dob?: string; lastBirthdayCelebrated?: number } | null;
+  const dob = birthdayDoc?.dob ?? "";
+  const lastBirthdayCelebrated = birthdayDoc?.lastBirthdayCelebrated ?? 0;
+
   // Daily-presence streak: bump on every dashboard load. updateStreak is
   // idempotent — same-day visits don't double-count, consecutive days
   // increment, gaps of 2+ days reset to 1. This way the streak reflects
@@ -43,6 +57,7 @@ export default async function ChildDashboard() {
   const level = child.progress?.level || 1;
   const xpProgress = xp % 100;
   const streak = presenceStreak.current;
+  const shields = presenceStreak.shields;
   const earnedBadges: string[] = child.progress?.badges || [];
   const badgeCatalog = Object.fromEntries(
     BADGES.map((b) => [b.id, { title: b.name, emoji: b.emoji, description: b.description }])
@@ -67,6 +82,11 @@ export default async function ChildDashboard() {
     <div className="h-full overflow-hidden bg-[#FFFDD0] p-3 md:p-5 flex flex-col gap-3 relative">
       <BadgeCelebration earned={earnedBadges} catalog={badgeCatalog} />
       <StreakCelebration streak={streak} />
+      <BirthdayTakeover
+        dob={dob}
+        lastBirthdayCelebrated={lastBirthdayCelebrated}
+        name={session.user?.name || "friend"}
+      />
       <KidsTour />
       <div className="calm-hide" aria-hidden="true">
         <AmbientBackground variant="stars" density="medium" />
@@ -104,7 +124,7 @@ export default async function ChildDashboard() {
               </div>
               <span className="text-[10px] font-bold text-[#707070] hidden sm:inline">{xpProgress}/100</span>
               <InlineStarChip />
-              <InlineStreakChip streak={streak} />
+              <InlineStreakChip streak={streak} shields={shields} />
             </div>
           </div>
         </div>

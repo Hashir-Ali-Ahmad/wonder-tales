@@ -2,7 +2,7 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, Plus, CheckCircle2, Clock, Trash2, Sparkles } from "lucide-react";
+import { ArrowLeft, Plus, CheckCircle2, Clock, Trash2, Sparkles, Cake, Check } from "lucide-react";
 import axios from "axios";
 import type { Assignment } from "@/types/models";
 
@@ -26,13 +26,18 @@ export default function ChildDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const [child, setChild] = useState<{ name: string; avatar?: string; progress?: { xp?: number; level?: number } } | null>(null);
+  const [child, setChild] = useState<{ name: string; avatar?: string; dob?: string; progress?: { xp?: number; level?: number } } | null>(null);
   const [assignments, setAssignments] = useState<AssignmentWithId[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ module: MODULES[0].value, title: "" });
   const [showForm, setShowForm] = useState(false);
+  // DOB editor — local input that syncs from the loaded child, then
+  // a one-shot Save flips the `dobSaving` flag and a toast appears.
+  const [dobInput, setDobInput] = useState<string>("");
+  const [dobSaving, setDobSaving] = useState(false);
+  const [dobSavedAt, setDobSavedAt] = useState<number | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -43,6 +48,7 @@ export default function ChildDetailPage({
       ]);
       const match = childRes.data.find((c: { _id: string }) => c._id === id);
       setChild(match || null);
+      setDobInput(match?.dob || "");
       setAssignments(assignRes.data.assignments || []);
     } catch {
       setError("Failed to load child details");
@@ -75,6 +81,28 @@ export default function ChildDetailPage({
   const cancel = async (assignmentId: string) => {
     await axios.delete(`/api/child/assignments/${assignmentId}`);
     setAssignments((prev) => prev.filter((a) => a._id !== assignmentId));
+  };
+
+  const saveDob = async () => {
+    if (dobSaving) return;
+    // Allow empty (clear) OR strict YYYY-MM-DD.
+    if (dobInput !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(dobInput)) {
+      setError("Date of birth must be in YYYY-MM-DD format.");
+      return;
+    }
+    setDobSaving(true);
+    setError(null);
+    try {
+      await axios.patch(`/api/child/${id}`, { dob: dobInput });
+      setChild((c) => (c ? { ...c, dob: dobInput } : c));
+      setDobSavedAt(Date.now());
+      window.setTimeout(() => setDobSavedAt(null), 2400);
+    } catch (e) {
+      const axiosErr = e as { response?: { data?: { error?: string } } };
+      setError(axiosErr.response?.data?.error || "Failed to save date of birth.");
+    } finally {
+      setDobSaving(false);
+    }
   };
 
   if (loading) {
@@ -120,6 +148,53 @@ export default function ChildDetailPage({
               {pending.length} pending · {completed.length} completed
             </span>
           </div>
+        </div>
+      </div>
+
+      {/* Date of birth — drives the once-a-year birthday takeover on
+          the child dashboard. Optional; if blank, no takeover ever
+          fires for this kid. Editing it resets the celebrated marker
+          so the takeover will fire fresh the next time the date hits. */}
+      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#E5E5E5]">
+        <h2 className="text-lg font-bold text-[#4D455D] flex items-center gap-2 mb-1">
+          <Cake size={18} className="text-[#E11D48]" />
+          Date of Birth
+        </h2>
+        <p className="text-xs text-[#707070] mb-4">
+          {child.name} will see a confetti-and-cake greeting on the kid
+          portal on this date each year. Leave blank to skip.
+        </p>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <input
+            type="date"
+            value={dobInput}
+            onChange={(e) => setDobInput(e.target.value)}
+            max={new Date().toISOString().split("T")[0]}
+            className="p-3 rounded-xl border-2 border-[#E5E5E5] focus:border-[#FFD93D] outline-none font-medium text-[#3D3548]"
+          />
+          <button
+            type="button"
+            onClick={saveDob}
+            disabled={dobSaving || dobInput === (child.dob || "")}
+            className="inline-flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] disabled:bg-[#E5E5E5] disabled:text-[#9CA3AF] disabled:cursor-not-allowed text-white px-5 py-3 rounded-2xl font-bold shadow-sm active:scale-95 transition-all"
+          >
+            {dobSaving ? "Saving…" : "Save"}
+          </button>
+          {dobSavedAt && (
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#16A34A]">
+              <Check size={16} /> Saved
+            </span>
+          )}
+          {dobInput && (
+            <button
+              type="button"
+              onClick={() => setDobInput("")}
+              disabled={dobSaving}
+              className="text-xs font-bold text-[#707070] hover:text-[#3D3548] underline"
+            >
+              Clear
+            </button>
+          )}
         </div>
       </div>
 

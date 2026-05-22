@@ -23,6 +23,14 @@ const ChildSchema = new Schema(
     avatar: {
       type: String,
     },
+    // v6.8 — kid's date of birth as "YYYY-MM-DD". Optional: only set
+    // when the parent fills it in via the kid-profile form. Used to
+    // fire the once-a-year birthday takeover on the dashboard.
+    dob: { type: String, default: "" },
+    // Year integer (e.g. 2026) of the last birthday celebration that
+    // we already showed. Prevents the takeover from re-firing every
+    // time the kid loads the dashboard on their birthday.
+    lastBirthdayCelebrated: { type: Number, default: 0 },
     progress: {
       xp: { type: Number, default: 0 },
       level: { type: Number, default: 1 },
@@ -31,6 +39,15 @@ const ChildSchema = new Schema(
         current: { type: Number, default: 0 },
         longest: { type: Number, default: 0 },
         lastActiveDate: { type: String },  // "YYYY-MM-DD" for easy comparison
+        // v6.8 — earned forgiveness tokens. The kid banks 1 shield
+        // every 7 consecutive active days (capped at MAX_SHIELDS). On
+        // a one-day gap the shield is consumed instead of the streak
+        // resetting, so busy Pakistani-family days don't wipe a hard-
+        // earned run. lastShieldEarnedAt is the streak.current value
+        // at which the most recent shield was awarded — used so we
+        // award one shield per 7-day band, not every day past day 7.
+        shields: { type: Number, default: 0 },
+        lastShieldEarnedAt: { type: Number, default: 0 },
       },
       // Tracing mastery — one entry per glyph the kid has practised.
       // `attempts` and `bestScore` accumulate; `masteredAt` is set the
