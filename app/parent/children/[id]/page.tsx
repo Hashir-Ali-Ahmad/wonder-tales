@@ -126,22 +126,22 @@ export default function ChildDetailPage({
   const completed = assignments.filter((a) => a.status === "completed");
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-5 sm:space-y-8">
       <Link
         href="/parent/children"
-        className="inline-flex items-center gap-2 text-[#707070] font-bold hover:text-[#E96479] transition-colors"
+        className="inline-flex items-center gap-2 text-[#707070] font-bold hover:text-[#E96479] transition-colors text-sm sm:text-base"
       >
         <ArrowLeft size={18} /> Back to Manage Kids
       </Link>
 
       {/* Child summary */}
-      <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5] flex items-center gap-6">
-        <div className="w-20 h-20 bg-[#FFD93D]/20 rounded-full border-4 border-[#FFD93D] flex items-center justify-center text-4xl">
+      <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] flex items-center gap-3 sm:gap-6 min-w-0">
+        <div className="w-14 h-14 sm:w-20 sm:h-20 bg-[#FFD93D]/20 rounded-full border-4 border-[#FFD93D] flex items-center justify-center text-2xl sm:text-4xl flex-shrink-0">
           {child.avatar || "👶"}
         </div>
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold text-[#4D455D]">{child.name}</h1>
-          <div className="flex gap-6 mt-2 text-sm font-bold text-[#707070]">
+        <div className="flex-1 min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-[#4D455D] truncate">{child.name}</h1>
+          <div className="flex flex-wrap gap-x-3 sm:gap-x-6 gap-y-1 mt-1 sm:mt-2 text-xs sm:text-sm font-bold text-[#707070]">
             <span>Level {child.progress?.level || 1}</span>
             <span>{child.progress?.xp || 0} XP</span>
             <span>
@@ -155,8 +155,8 @@ export default function ChildDetailPage({
           the child dashboard. Optional; if blank, no takeover ever
           fires for this kid. Editing it resets the celebrated marker
           so the takeover will fire fresh the next time the date hits. */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#E5E5E5]">
-        <h2 className="text-lg font-bold text-[#4D455D] flex items-center gap-2 mb-1">
+      <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-[#E5E5E5]">
+        <h2 className="text-base sm:text-lg font-bold text-[#4D455D] flex items-center gap-2 mb-1">
           <Cake size={18} className="text-[#E11D48]" />
           Date of Birth
         </h2>
@@ -164,19 +164,19 @@ export default function ChildDetailPage({
           {child.name} will see a confetti-and-cake greeting on the kid
           portal on this date each year. Leave blank to skip.
         </p>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:flex-wrap gap-2 sm:gap-3">
           <input
             type="date"
             value={dobInput}
             onChange={(e) => setDobInput(e.target.value)}
             max={new Date().toISOString().split("T")[0]}
-            className="p-3 rounded-xl border-2 border-[#E5E5E5] focus:border-[#FFD93D] outline-none font-medium text-[#3D3548]"
+            className="p-3 rounded-xl border-2 border-[#E5E5E5] focus:border-[#FFD93D] outline-none font-medium text-[#3D3548] w-full sm:w-auto"
           />
           <button
             type="button"
             onClick={saveDob}
             disabled={dobSaving || dobInput === (child.dob || "")}
-            className="inline-flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] disabled:bg-[#E5E5E5] disabled:text-[#9CA3AF] disabled:cursor-not-allowed text-white px-5 py-3 rounded-2xl font-bold shadow-sm active:scale-95 transition-all"
+            className="inline-flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] disabled:bg-[#E5E5E5] disabled:text-[#9CA3AF] disabled:cursor-not-allowed text-white px-5 py-3 rounded-2xl font-bold shadow-sm active:scale-95 transition-all w-full sm:w-auto"
           >
             {dobSaving ? "Saving…" : "Save"}
           </button>
@@ -190,7 +190,7 @@ export default function ChildDetailPage({
               type="button"
               onClick={() => setDobInput("")}
               disabled={dobSaving}
-              className="text-xs font-bold text-[#707070] hover:text-[#3D3548] underline"
+              className="text-xs font-bold text-[#707070] hover:text-[#3D3548] underline self-start sm:self-auto"
             >
               Clear
             </button>
@@ -199,22 +199,22 @@ export default function ChildDetailPage({
       </div>
 
       {/* Assignments section */}
-      <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5]">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-[#4D455D] flex items-center gap-2">
+      <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-[#E5E5E5]">
+        <div className="flex items-start justify-between gap-3 mb-4 sm:mb-6 flex-wrap">
+          <h2 className="text-lg sm:text-xl font-bold text-[#4D455D] flex items-center gap-2">
             <Sparkles className="text-[#FFD93D]" size={20} />
             Missions
           </h2>
           {!showForm && (
             pending.length > 0 ? (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#FFFDD0] border-2 border-[#F5C84B] text-[#3D3548] text-xs font-bold">
-                <Sparkles size={14} className="text-[#D9536C]" />
-                One mission at a time — wait for it to be completed
+              <div className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-2xl bg-[#FFFDD0] border-2 border-[#F5C84B] text-[#3D3548] text-[11px] sm:text-xs font-bold">
+                <Sparkles size={14} className="text-[#D9536C] flex-shrink-0" />
+                <span>One mission at a time — wait for it to be completed</span>
               </div>
             ) : (
               <button
                 onClick={() => setShowForm(true)}
-                className="flex items-center gap-2 bg-[#E96479] text-white px-4 py-2 rounded-2xl font-bold shadow-sm hover:shadow-md transition-all active:scale-95"
+                className="flex items-center gap-2 bg-[#E96479] text-white px-4 py-2.5 rounded-2xl font-bold shadow-sm hover:shadow-md transition-all active:scale-95 text-sm whitespace-nowrap"
               >
                 <Plus size={18} /> Assign Mission
               </button>

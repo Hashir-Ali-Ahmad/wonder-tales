@@ -55,12 +55,12 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-[#E5E5E5] p-6 space-y-5">
-      <div className="flex items-center gap-3 pb-4 border-b border-[#F0F0F0]">
-        <div className="w-12 h-12 bg-[#FFD93D]/20 rounded-2xl flex items-center justify-center text-2xl">
+    <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E5E5E5] p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <div className="flex items-center gap-3 pb-3 sm:pb-4 border-b border-[#F0F0F0]">
+        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#FFD93D]/20 rounded-2xl flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">
           {child.avatar}
         </div>
-        <h2 className="text-xl font-bold text-[#2D4356]">{child.name}</h2>
+        <h2 className="text-lg sm:text-xl font-bold text-[#2D4356] truncate">{child.name}</h2>
       </div>
 
       {/* Session limits */}
@@ -177,8 +177,8 @@ function Toggle({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-4 cursor-pointer">
-      <span className="font-bold text-[#2D4356] text-sm">{label}</span>
+    <label className="flex items-center justify-between gap-3 sm:gap-4 cursor-pointer py-1">
+      <span className="font-bold text-[#2D4356] text-sm flex-1 min-w-0">{label}</span>
       <span
         role="switch"
         tabIndex={0}
@@ -193,9 +193,11 @@ function Toggle({
         style={{
           position: "relative",
           display: "inline-block",
-          width: "48px",
-          height: "24px",
-          minWidth: "48px",
+          // 56×30px is wide enough for a comfortable thumb tap on phone
+          // (Apple HIG: 44pt min) and still readable on desktop.
+          width: "56px",
+          height: "30px",
+          minWidth: "56px",
           borderRadius: "9999px",
           background: checked ? "#D9536C" : "#E5E5E5",
           transition: "background 0.2s",
@@ -212,10 +214,10 @@ function Toggle({
           aria-hidden="true"
           style={{
             position: "absolute",
-            top: "2px",
-            left: checked ? "26px" : "2px",
-            width: "20px",
-            height: "20px",
+            top: "3px",
+            left: checked ? "29px" : "3px",
+            width: "24px",
+            height: "24px",
             background: "#FFFFFF",
             borderRadius: "9999px",
             boxShadow: "0 1px 3px rgba(0,0,0,0.25)",

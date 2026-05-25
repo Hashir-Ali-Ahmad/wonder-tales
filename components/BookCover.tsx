@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { getBookCoverUrl } from "@/lib/thumbnails";
+import { cleanArabic } from "@/lib/clean-arabic";
 
 interface BookForCover {
   _id?: string;
@@ -50,6 +51,9 @@ export default function BookCover({ book, topicEmoji = "📖" }: Props) {
   const url = getBookCoverUrl(book);
   const showPlaceholder = errored || !url;
 
+  const displayTitle =
+    book.language === "urdu" ? cleanArabic(book.title) : book.title;
+
   if (showPlaceholder) {
     return (
       <div
@@ -58,18 +62,18 @@ export default function BookCover({ book, topicEmoji = "📖" }: Props) {
           background:
             TOPIC_GRADIENT[book.topic || "default"] || TOPIC_GRADIENT.default,
         }}
-        aria-label={book.title}
+        aria-label={displayTitle}
       >
         <div className="text-6xl drop-shadow-md mb-2" aria-hidden>
           {topicEmoji}
         </div>
         <div
-          className={`text-lg font-black text-white drop-shadow-md line-clamp-2 ${
-            book.language === "urdu" ? "font-urdu" : ""
+          className={`text-lg font-black text-white drop-shadow-md ${
+            book.language === "urdu" ? "font-urdu" : "line-clamp-2"
           }`}
           dir={book.language === "urdu" ? "rtl" : "ltr"}
         >
-          {book.title}
+          {displayTitle}
         </div>
       </div>
     );
@@ -78,7 +82,7 @@ export default function BookCover({ book, topicEmoji = "📖" }: Props) {
   return (
     <Image
       src={url}
-      alt={book.title}
+      alt={displayTitle}
       fill
       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
       className="object-cover group-hover:scale-105 transition-transform duration-700"

@@ -58,48 +58,65 @@ export default async function AnalyticsPage() {
   // Total quizzes across all children.
   const totalQuizzes = childSummaries.reduce((s, c) => s + c.quizCount, 0);
 
-  // XP timeline: aggregate learningHistory dates into daily XP totals.
-  const xpByDate = new Map<string, number>();
+  // Daily activity timeline: count learning-history entries per day.
+  // We intentionally do NOT sum `h.score` here — that field is mixed-
+  // signal (the `/api/child/progress` path stores XP awarded ~5, but
+  // `/api/child/learn/trace-attempt` stores the 0-100 accuracy score).
+  // Summing them produced wildly inflated "XP" numbers that didn't
+  // match the actual TOTAL XP card. Counting entries gives the parent
+  // a clean engagement-per-day view that matches reality.
+  // First pass: bucket by ISO date so chronological sort is correct.
+  const activityByIso = new Map<string, number>();
   for (const c of children) {
     for (const h of (c.learningHistory || []) as LearningHistoryEntry[]) {
-      if (h.completedAt && h.score) {
-        const dateKey = new Date(h.completedAt).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        });
-        xpByDate.set(dateKey, (xpByDate.get(dateKey) || 0) + h.score);
-      }
+      if (!h.completedAt) continue;
+      const d = new Date(h.completedAt);
+      // YYYY-MM-DD key — sortable as a plain string.
+      const isoKey = d.toISOString().slice(0, 10);
+      activityByIso.set(isoKey, (activityByIso.get(isoKey) || 0) + 1);
     }
   }
 
-  // Sort by date and keep last 30 entries.
-  const xpTimeline = Array.from(xpByDate.entries())
-    .map(([date, xp]) => ({ date, xp }))
-    .slice(-30);
+  // Sort by ISO date ascending. We deliberately send the FULL series
+  // to the client (no slice here) so the time-range selector in the
+  // chart UI can filter live without a re-fetch. Each point carries
+  // both the ISO key (for filtering) and the display label.
+  const xpTimeline = Array.from(activityByIso.entries())
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([iso, count]) => ({
+      iso,
+      date: new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      }),
+      xp: count,
+    }));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#4D455D] flex items-center gap-2">
-          <BarChart3 className="text-[#E96479]" size={28} />
+        <h1 className="text-xl sm:text-2xl font-bold text-[#4D455D] flex items-center gap-2">
+          <BarChart3 className="text-[#E96479] flex-shrink-0" size={24} />
           Progress Analytics
         </h1>
-        <p className="text-[#707070] mt-1">
+        <p className="text-sm sm:text-base text-[#707070] mt-1">
           Visual overview of your children&apos;s learning journey.
         </p>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* Summary cards — 2 cols on phones, 4 on tablet+. Tighter padding
+          and smaller value text on small screens so 4-digit totals
+          don't overflow the card. */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {[
-          { label: "Total XP", value: childSummaries.reduce((s, c) => s + c.xp, 0).toLocaleString(), color: "bg-red-50 text-[#E96479]" },
-          { label: "Stories", value: totalStories, color: "bg-yellow-50 text-[#FFD93D]" },
-          { label: "Quizzes", value: totalQuizzes, color: "bg-green-50 text-[#6BCB77]" },
-          { label: "Books Read", value: totalBooks, color: "bg-blue-50 text-[#4D96FF]" },
+          { label: "Total XP", value: childSummaries.reduce((s, c) => s + c.xp, 0).toLocaleString(), color: "text-[#E96479]" },
+          { label: "Stories", value: totalStories, color: "text-[#FFD93D]" },
+          { label: "Quizzes", value: totalQuizzes, color: "text-[#6BCB77]" },
+          { label: "Books Read", value: totalBooks, color: "text-[#4D96FF]" },
         ].map((stat) => (
-          <div key={stat.label} className="bg-white p-5 rounded-2xl border border-[#E5E5E5]">
-            <p className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">{stat.label}</p>
-            <p className={`text-3xl font-black mt-1 ${stat.color.split(" ")[1]}`}>{stat.value}</p>
+          <div key={stat.label} className="bg-white p-3 sm:p-5 rounded-2xl border border-[#E5E5E5] min-w-0">
+            <p className="text-[10px] sm:text-xs font-bold text-[#A0A0A0] uppercase tracking-wider truncate">{stat.label}</p>
+            <p className={`text-xl sm:text-2xl md:text-3xl font-black mt-1 ${stat.color} tabular-nums truncate`}>{stat.value}</p>
           </div>
         ))}
       </div>

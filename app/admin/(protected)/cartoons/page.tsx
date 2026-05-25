@@ -57,35 +57,35 @@ export default function AdminCartoonsPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-          <Film size={24} /> Manage Cartoons
+    <div className="max-w-5xl mx-auto space-y-5 sm:space-y-6">
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
+          <Film size={22} className="flex-shrink-0" /> Manage Cartoons
         </h1>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-2 bg-[#4D455D] text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-[#3D354D] transition-colors"
+          className="flex items-center gap-2 bg-[#4D455D] text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-[#3D354D] transition-colors whitespace-nowrap"
         >
           <Plus size={16} /> Add Cartoon
         </button>
       </div>
 
       {showForm && (
-        <form onSubmit={submit} className="bg-white p-6 rounded-2xl border border-gray-200 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={submit} className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <input
               required
               placeholder="Title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="p-3 rounded-xl bg-gray-50 border border-gray-200 font-medium outline-none focus:border-[#4D455D]"
+              className="p-3 rounded-xl bg-gray-50 border border-gray-200 font-medium outline-none focus:border-[#4D455D] sm:col-span-2"
             />
             <input
               required
               placeholder="YouTube or video URL"
               value={form.videoUrl}
               onChange={(e) => setForm({ ...form, videoUrl: e.target.value })}
-              className="p-3 rounded-xl bg-gray-50 border border-gray-200 font-medium outline-none focus:border-[#4D455D]"
+              className="p-3 rounded-xl bg-gray-50 border border-gray-200 font-medium outline-none focus:border-[#4D455D] sm:col-span-2"
             />
             <select
               value={form.category}
@@ -122,9 +122,9 @@ export default function AdminCartoonsPage() {
             />
           </div>
           {error && <p className="text-red-600 text-sm font-bold">{error}</p>}
-          <div className="flex justify-end gap-3">
-            <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 text-gray-500 font-bold">Cancel</button>
-            <button type="submit" className="bg-[#4D455D] text-white px-6 py-2 rounded-xl font-bold">Create Cartoon</button>
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
+            <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2.5 text-gray-500 font-bold w-full sm:w-auto">Cancel</button>
+            <button type="submit" className="bg-[#4D455D] text-white px-6 py-2.5 rounded-xl font-bold w-full sm:w-auto">Create Cartoon</button>
           </div>
         </form>
       )}
@@ -134,34 +134,68 @@ export default function AdminCartoonsPage() {
       ) : cartoons.length === 0 ? (
         <p className="text-gray-400 py-12 text-center">No cartoons yet.</p>
       ) : (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 uppercase text-xs font-bold">
-              <tr>
-                <th className="p-4 text-left">Title</th>
-                <th className="p-4 text-left">Category</th>
-                <th className="p-4 text-left">Age</th>
-                <th className="p-4 text-left">Language</th>
-                <th className="p-4"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {cartoons.map((c) => (
-                <tr key={c._id} className="hover:bg-gray-50">
-                  <td className="p-4 font-bold text-gray-800">{c.title}</td>
-                  <td className="p-4 text-gray-600 capitalize">{c.category}</td>
-                  <td className="p-4 text-gray-600">{c.ageGroup}</td>
-                  <td className="p-4 text-gray-600 capitalize">{c.language}</td>
-                  <td className="p-4">
-                    <button onClick={() => deleteCartoon(c._id)} className="text-gray-400 hover:text-red-500 transition-colors">
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+        <>
+          {/* Phone: card list. Tablet+: table. */}
+          <ul className="md:hidden space-y-3">
+            {cartoons.map((c) => (
+              <li
+                key={c._id}
+                className="bg-white p-4 rounded-2xl border border-gray-200 flex items-start gap-3 min-w-0"
+              >
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-gray-800 truncate">{c.title}</p>
+                  <div className="text-xs text-gray-500 mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+                    <span className="capitalize">{c.category}</span>
+                    <span>·</span>
+                    <span>{c.ageGroup}</span>
+                    <span>·</span>
+                    <span className="capitalize">{c.language}</span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => deleteCartoon(c._id)}
+                  aria-label={`Delete ${c.title}`}
+                  className="flex-shrink-0 p-2 rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                >
+                  <Trash2 size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden md:block bg-white rounded-2xl border border-gray-200 overflow-x-auto">
+            <table className="w-full text-sm min-w-[560px]">
+              <thead className="bg-gray-50 text-gray-500 uppercase text-xs font-bold">
+                <tr>
+                  <th className="p-4 text-left">Title</th>
+                  <th className="p-4 text-left">Category</th>
+                  <th className="p-4 text-left">Age</th>
+                  <th className="p-4 text-left">Language</th>
+                  <th className="p-4 w-12"></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {cartoons.map((c) => (
+                  <tr key={c._id} className="hover:bg-gray-50">
+                    <td className="p-4 font-bold text-gray-800">{c.title}</td>
+                    <td className="p-4 text-gray-600 capitalize">{c.category}</td>
+                    <td className="p-4 text-gray-600">{c.ageGroup}</td>
+                    <td className="p-4 text-gray-600 capitalize">{c.language}</td>
+                    <td className="p-4">
+                      <button
+                        onClick={() => deleteCartoon(c._id)}
+                        aria-label={`Delete ${c.title}`}
+                        className="p-2 rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

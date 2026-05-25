@@ -120,6 +120,66 @@ export async function GET() {
   }
 
   // Quiz / learning entries from learningHistory subdocuments.
+  //
+  // We deliberately SKIP entries whose module is "book", "cartoon", or
+  // "story" — those completions are already surfaced as their own feed
+  // items (from ReadHistory / WatchHistory / Story above) with the
+  // actual title, so re-rendering them here would (a) be a duplicate
+  // and (b) leak the raw ObjectId itemId to the parent ("Learned
+  // 69e0d094…"). Likewise we filter learning itemIds that LOOK like
+  // ObjectIds — defensive against future endpoints that push opaque
+  // IDs into learningHistory.
+  const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
+  const SKIPPED_MODULES = new Set(["book", "cartoon", "story"]);
+
+  /**
+   * Format a mastery key for display. Strips namespace prefixes the
+   * engine uses internally ("qaida:ا" → "ا", "asma:5" → name #5) and
+   * applies a human label for namespaced entries.
+   */
+  function formatLearnedTitle(itemId: string, module?: string): string | null {
+    // Filter ObjectIds — never show a 24-char hex string to a parent.
+    if (OBJECT_ID_RE.test(itemId)) return null;
+    // Strip "ns:rest" → "rest"
+    const colon = itemId.indexOf(":");
+    const glyph = colon >= 0 ? itemId.slice(colon + 1) : itemId;
+    // Map known namespaces to a friendlier label.
+    const NS_LABEL: Record<string, string> = {
+      qaida: "Qaida letter",
+      asma: "Asma-ul-Husna",
+      wudu: "Wudu step",
+      salah: "Salah step",
+      recite: "Recitation",
+      surah: "Surah",
+      iman: "Iman card",
+      akhlaq: "Akhlaq card",
+      hadith: "Hadith",
+      fdn: "Foundation",
+      hh: "Halal/Haram card",
+      tjwd: "Tajweed rule",
+      prophet: "Prophet story",
+      read_blend: "Blend & Read word",
+      read_build: "Word Builder word",
+      read_family: "Word Family",
+      read_sentence: "Sentence",
+      read_sight: "Sight word",
+      pk_flag: "Pakistan flag",
+      pk_sym: "National symbol",
+      pk_prov: "Province",
+      pk_hero: "National hero",
+      pk_naghma: "Mili naghma",
+      pk_indep: "Independence Day card",
+      pk_money: "Currency note",
+      pk_city: "Pakistani city",
+    };
+    const ns = colon >= 0 ? itemId.slice(0, colon) : null;
+    if (ns && NS_LABEL[ns]) return `${NS_LABEL[ns]} ${glyph}`;
+    // Plain glyphs ("A", "ا", "5") just render as themselves.
+    if (glyph.length <= 3) return `Learned ${glyph}`;
+    // Fallback — bare module name (we already filtered ObjectIds above).
+    return `Learned ${glyph}`;
+  }
+
   for (const kid of kids) {
     const history = (kid.learningHistory || []) as Array<{
       module?: string;
@@ -130,24 +190,30 @@ export async function GET() {
     }>;
     for (const h of history) {
       if (!h.completedAt || new Date(h.completedAt) < start) continue;
+      if (h.module && SKIPPED_MODULES.has(h.module)) continue;
       if (h.module === "quiz") {
         items.push({
           childId: String(kid._id),
           childName: kid.name,
           childAvatar: kid.avatar,
           kind: "quiz-completed",
-          title: `Quiz: ${h.itemId || "module"}`,
-          detail: typeof h.accuracy === "number" ? `${h.accuracy}% correct` : undefined,
+          title: h.itemId ? `Quiz: ${h.itemId}` : "Quiz completed",
+          detail:
+            typeof h.accuracy === "number"
+              ? `${h.accuracy}% correct`
+              : undefined,
           at: new Date(h.completedAt).toISOString(),
         });
       } else if (h.module && h.itemId) {
+        const title = formatLearnedTitle(h.itemId, h.module);
+        if (!title) continue;
         items.push({
           childId: String(kid._id),
           childName: kid.name,
           childAvatar: kid.avatar,
           kind: "learning",
-          title: `Learned ${h.itemId}`,
-          detail: h.module,
+          title,
+          detail: undefined,
           at: new Date(h.completedAt).toISOString(),
         });
       }

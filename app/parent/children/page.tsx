@@ -70,32 +70,32 @@ export default function ChildrenPage() {
   const avatars = ["🎨", "🚀", "🐱", "🦁", "🦖", "🦄", "⚽", "🍦"];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#4D455D]">Family Management</h1>
-          <p className="text-[#707070]">Create and manage secure accounts for your kids.</p>
+    <div className="max-w-4xl mx-auto space-y-5 sm:space-y-8">
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-[#4D455D]">Family Management</h1>
+          <p className="text-sm sm:text-base text-[#707070]">Create and manage secure accounts for your kids.</p>
         </div>
         {!isAdding && (
           <button
             onClick={() => setIsAdding(true)}
-            className="flex items-center gap-2 bg-[#E96479] text-white px-6 py-3 rounded-2xl font-bold shadow-lg hover:shadow-red-200 transition-all active:scale-95"
+            className="flex items-center gap-2 bg-[#E96479] text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold shadow-lg hover:shadow-red-200 transition-all active:scale-95 text-sm sm:text-base whitespace-nowrap"
           >
-            <Plus size={20} /> Add Child
+            <Plus size={18} /> Add Child
           </button>
         )}
       </div>
 
       {isAdding && (
-        <div className="bg-white p-8 rounded-3xl border-2 border-[#FFD93D] shadow-xl animate-in fade-in slide-in-from-top-4 duration-300">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-[#FFD93D] rounded-xl flex items-center justify-center text-[#E96479]">
-              <ShieldCheck size={24} />
+        <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border-2 border-[#FFD93D] shadow-xl animate-in fade-in slide-in-from-top-4 duration-300">
+          <div className="flex items-center gap-3 mb-4 sm:mb-6">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#FFD93D] rounded-xl flex items-center justify-center text-[#E96479] flex-shrink-0">
+              <ShieldCheck size={22} />
             </div>
-            <h2 className="text-xl font-bold text-[#4D455D]">Create New Child Profile</h2>
+            <h2 className="text-base sm:text-xl font-bold text-[#4D455D]">Create New Child Profile</h2>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {error && <div className="md:col-span-2 p-3 bg-red-50 text-red-600 rounded-xl text-sm font-medium">{error}</div>}
             
             <div className="space-y-2">
@@ -164,18 +164,18 @@ export default function ChildrenPage() {
               />
             </div>
 
-            <div className="md:col-span-2 flex justify-end gap-3 mt-4">
+            <div className="md:col-span-2 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 mt-2 sm:mt-4">
               <button
                 type="button"
                 onClick={() => setIsAdding(false)}
-                className="px-6 py-3 rounded-2xl font-bold text-[#707070] hover:bg-gray-100 transition-all"
+                className="px-6 py-3 rounded-2xl font-bold text-[#707070] hover:bg-gray-100 transition-all w-full sm:w-auto"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-[#E96479] text-white px-8 py-3 rounded-2xl font-bold shadow-lg hover:shadow-red-200 transition-all active:scale-95 disabled:opacity-50"
+                className="bg-[#E96479] text-white px-6 sm:px-8 py-3 rounded-2xl font-bold shadow-lg hover:shadow-red-200 transition-all active:scale-95 disabled:opacity-50 w-full sm:w-auto"
               >
                 {loading ? "Creating..." : "Create Account"}
               </button>
@@ -185,24 +185,24 @@ export default function ChildrenPage() {
       )}
 
       {/* Children List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {loading && !isAdding && (
-          <div className="col-span-2 py-12 text-center text-[#707070] animate-pulse">Loading magical accounts...</div>
+          <div className="md:col-span-2 py-12 text-center text-[#707070] animate-pulse">Loading magical accounts...</div>
         )}
-        
+
         {!loading && children.length === 0 && !isAdding && (
-          <div className="col-span-2 py-12 text-center text-[#707070] bg-white rounded-3xl border-2 border-dashed border-[#E5E5E5]">
+          <div className="md:col-span-2 py-12 text-center text-[#707070] bg-white rounded-3xl border-2 border-dashed border-[#E5E5E5]">
             No children added yet. Click the button above to start!
           </div>
         )}
 
         {children.map((child) => (
-          <div key={child._id} className="bg-white p-6 rounded-3xl border border-[#E5E5E5] flex items-center gap-5 hover:border-[#FFD93D] transition-all relative group shadow-sm">
-            <AvatarDisplay avatar={child.avatar} size="lg" className="group-hover:rotate-12 transition-transform" />
-            <div className="flex-1">
-              <h3 className="text-xl font-bold text-[#4D455D]">{child.name}</h3>
-              <p className="text-sm font-bold text-red-ink mt-1">@{child.username}</p>
-              <div className="flex gap-4 mt-3">
+          <div key={child._id} className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] flex items-center gap-3 sm:gap-5 hover:border-[#FFD93D] transition-all relative group shadow-sm min-w-0">
+            <AvatarDisplay avatar={child.avatar} size="lg" className="group-hover:rotate-12 transition-transform flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <h3 className="text-lg sm:text-xl font-bold text-[#4D455D] truncate">{child.name}</h3>
+              <p className="text-xs sm:text-sm font-bold text-red-ink mt-1 truncate">@{child.username}</p>
+              <div className="flex gap-3 sm:gap-4 mt-3 flex-wrap">
                  <div className="text-center">
                     <p className="text-[10px] font-bold text-[#A0A0A0] uppercase">Level</p>
                     <p className="text-sm font-bold text-[#4D455D]">{child.progress?.level || 1}</p>
@@ -211,23 +211,25 @@ export default function ChildrenPage() {
                     <p className="text-[10px] font-bold text-[#A0A0A0] uppercase">XP</p>
                     <p className="text-sm font-bold text-[#4D455D]">{child.progress?.xp || 0}</p>
                  </div>
-                 <div className="text-center border-l pl-4">
+                 <div className="text-center border-l pl-3 sm:pl-4">
                     <p className="text-[10px] font-bold text-[#A0A0A0] uppercase">Status</p>
                     <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
                  </div>
               </div>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1 sm:gap-2 flex-shrink-0">
               <Link
                 href={`/parent/children/${child._id}`}
-                className="p-2 text-[#707070] hover:text-[#E96479] transition-colors"
+                aria-label={`Open ${child.name}'s profile`}
+                className="p-2.5 rounded-xl text-[#707070] hover:text-[#E96479] hover:bg-[#FFF6F8] transition-colors flex items-center justify-center"
                 title="Assign mission & view details"
               >
                 <Target size={20} />
               </Link>
               <button
                 onClick={() => setDeleteTarget(child)}
-                className="p-2 text-[#707070] hover:text-red-500 transition-colors"
+                aria-label={`Remove ${child.name}`}
+                className="p-2.5 rounded-xl text-[#707070] hover:text-red-500 hover:bg-red-50 transition-colors flex items-center justify-center"
                 title="Remove child"
               >
                 <Trash2 size={20} />
@@ -239,8 +241,8 @@ export default function ChildrenPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6">
-          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl text-center">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 max-w-md w-full shadow-2xl text-center">
             <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
               <AlertTriangle size={32} className="text-red-500" />
             </div>
@@ -248,18 +250,18 @@ export default function ChildrenPage() {
             <p className="text-[#707070] mb-6">
               This will permanently delete <strong>{deleteTarget.name}&apos;s</strong> profile and all their stories. This action cannot be undone.
             </p>
-            <div className="flex gap-3 justify-center">
+            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 justify-center">
               <button
                 onClick={() => setDeleteTarget(null)}
                 disabled={deleting}
-                className="px-6 py-3 rounded-2xl font-bold text-[#707070] hover:bg-gray-100 transition-all"
+                className="px-6 py-3 rounded-2xl font-bold text-[#707070] hover:bg-gray-100 transition-all w-full sm:w-auto"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold shadow-lg hover:bg-red-600 transition-all active:scale-95 disabled:opacity-50"
+                className="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold shadow-lg hover:bg-red-600 transition-all active:scale-95 disabled:opacity-50 w-full sm:w-auto"
               >
                 {deleting ? "Deleting..." : "Yes, Remove"}
               </button>

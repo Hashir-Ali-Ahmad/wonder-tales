@@ -9,6 +9,7 @@ import GlassCard from "@/components/premium/GlassCard";
 import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
 import EntranceStagger from "@/components/premium/EntranceStagger";
 import BookCover from "@/components/BookCover";
+import { cleanArabic } from "@/lib/clean-arabic";
 
 interface BookMeta {
   _id: string;
@@ -143,12 +144,14 @@ export default function BooksLibrary() {
                 </div>
                 <div className="p-5">
                   <h3
-                    className={`text-lg sm:text-xl font-black text-[#3D3548] mb-2 line-clamp-2 ${
-                      book.language === "urdu" ? "text-right font-urdu" : ""
+                    className={`text-lg sm:text-xl font-black text-[#3D3548] mb-2 ${
+                      book.language === "urdu"
+                        ? "text-right font-urdu"
+                        : "line-clamp-2"
                     }`}
                     dir={book.language === "urdu" ? "rtl" : "ltr"}
                   >
-                    {book.title}
+                    {book.language === "urdu" ? cleanArabic(book.title) : book.title}
                   </h3>
                   <div className="flex items-center justify-between text-xs font-bold text-[#707070] uppercase tracking-wider">
                     <span>{book.pageCount} pages</span>

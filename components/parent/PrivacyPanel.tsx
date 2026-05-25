@@ -70,25 +70,32 @@ export default function PrivacyPanel({ kids }: { kids: ChildOption[] }) {
         {kids.map((c) => (
           <li
             key={c._id}
-            className="flex items-center justify-between gap-3 p-4 bg-[#FFFDD0] border border-[#F4ECDA] rounded-2xl"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 sm:p-4 bg-[#FFFDD0] border border-[#F4ECDA] rounded-2xl"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-2xl">{c.avatar || "🧒"}</span>
-              <p className="font-black text-[#2D4356] truncate">{c.name}</p>
+              <span className="text-2xl flex-shrink-0">{c.avatar || "🧒"}</span>
+              <p className="font-black text-[#2D4356] text-sm sm:text-base truncate flex-1 min-w-0">
+                {c.name}
+              </p>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
+            {/* On phones the buttons get a row of their own — each
+                button gets equal share via flex-1 so they're tappable
+                without the kid name shrinking to "h..." */}
+            <div className="flex items-center gap-2 sm:flex-shrink-0">
               <button
                 onClick={() => downloadExport(c)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5E5E5] text-[#2D4356] font-bold text-xs hover:border-[#D9536C] active:scale-95 transition-all"
+                aria-label={`Export ${c.name}'s data`}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5E5E5] text-[#2D4356] font-bold text-xs hover:border-[#D9536C] active:scale-95 transition-all"
               >
-                <Download size={14} />
+                <Download size={14} aria-hidden />
                 Export
               </button>
               <button
                 onClick={() => setConfirmFor(c)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 font-bold text-xs hover:bg-red-100 active:scale-95 transition-all"
+                aria-label={`Delete ${c.name}'s account`}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 font-bold text-xs hover:bg-red-100 active:scale-95 transition-all"
               >
-                <Trash2 size={14} />
+                <Trash2 size={14} aria-hidden />
                 Delete
               </button>
             </div>

@@ -35,19 +35,19 @@ export default async function ScreenTimePage() {
   }));
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#2D4356] flex items-center gap-2">
-          <Heart className="text-[#D9536C]" size={28} />
+        <h1 className="text-xl sm:text-2xl font-bold text-[#2D4356] flex items-center gap-2">
+          <Heart className="text-[#D9536C] flex-shrink-0" size={24} />
           Healthy Screen Time
         </h1>
-        <p className="text-[#707070] mt-1">
+        <p className="text-sm sm:text-base text-[#707070] mt-1">
           Eye-health and screen-time guardrails for your kids. Defaults follow
           AAP and AAO pediatric guidance.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
         <InfoCard
           icon={<Eye className="text-[#D9536C]" size={20} />}
           title="20-20-20 Rule"
@@ -66,13 +66,13 @@ export default async function ScreenTimePage() {
       </div>
 
       {plain.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center border-2 border-dashed border-[#E5E5E5]">
-          <p className="text-[#707070] font-bold">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-12 text-center border-2 border-dashed border-[#E5E5E5]">
+          <p className="text-sm sm:text-base text-[#707070] font-bold">
             Add a child profile first to configure screen-time settings.
           </p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {plain.map((c) => (
             <ScreenTimeForm key={c._id} child={c} />
           ))}
@@ -92,12 +92,12 @@ function InfoCard({
   body: string;
 }) {
   return (
-    <div className="bg-white p-5 rounded-2xl border border-[#E5E5E5]">
-      <div className="flex items-center gap-2 mb-2">
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E5E5E5]">
+      <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
         {icon}
-        <h3 className="font-bold text-[#2D4356]">{title}</h3>
+        <h3 className="font-bold text-[#2D4356] text-sm sm:text-base">{title}</h3>
       </div>
-      <p className="text-sm text-[#707070]">{body}</p>
+      <p className="text-xs sm:text-sm text-[#707070]">{body}</p>
     </div>
   );
 }

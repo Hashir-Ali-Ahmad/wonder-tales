@@ -43,22 +43,22 @@ export default async function AdminDashboard() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-6xl mx-auto space-y-5 sm:space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">Admin Dashboard</h1>
-        <p className="text-gray-500 mt-1">Platform-wide metrics at a glance.</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Admin Dashboard</h1>
+        <p className="text-sm sm:text-base text-gray-500 mt-1">Platform-wide metrics at a glance.</p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {stats.map((s) => (
-          <div key={s.label} className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <div className="flex items-center gap-3 mb-3">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.color}`}>
-                <s.icon size={20} />
+          <div key={s.label} className="bg-white p-3 sm:p-5 rounded-2xl border border-gray-100 shadow-sm min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${s.color}`}>
+                <s.icon size={18} />
               </div>
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{s.label}</span>
+              <span className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider truncate">{s.label}</span>
             </div>
-            <p className="text-3xl font-black text-gray-800">{s.value}</p>
+            <p className="text-xl sm:text-2xl md:text-3xl font-black text-gray-800 tabular-nums">{s.value}</p>
           </div>
         ))}
       </div>

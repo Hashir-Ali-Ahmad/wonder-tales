@@ -98,9 +98,9 @@ export default async function SettingsPage() {
       </div>
 
       {/* Data & Privacy */}
-      <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5]">
-        <h2 className="text-lg font-bold text-[#4D455D] mb-2">Data & Privacy</h2>
-        <p className="text-sm text-[#707070] mb-5">
+      <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-[#E5E5E5]">
+        <h2 className="text-base sm:text-lg font-bold text-[#4D455D] mb-2">Data & Privacy</h2>
+        <p className="text-sm text-[#707070] mb-4 sm:mb-5">
           WonderTales is built for kids — under COPPA and GDPR you have the
           right to export your child&apos;s data and delete it at any time.
         </p>

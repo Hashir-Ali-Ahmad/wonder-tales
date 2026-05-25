@@ -13,6 +13,7 @@ import ListenOnlyOverlay from "@/components/reading/ListenOnlyOverlay";
 import { useReadingSettings, readingStyle } from "@/components/reading/useReadingSettings";
 import { playPageTurn, playFanfare } from "@/lib/sounds";
 import FavoriteButton from "@/components/FavoriteButton";
+import { cleanArabic } from "@/lib/clean-arabic";
 
 interface BookPage {
   pageNumber: number;
@@ -52,25 +53,32 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
     })();
   }, [id]);
 
-  const saveProgress = async (page: number) => {
+  // `finish: true` is the only path that may mark the book complete
+  // server-side. Plain page advances cap the stored page at the second-
+  // last so reaching the last page never trips the completion screen —
+  // children were losing the last page because Next on the second-last
+  // both showed the last page AND immediately fired the "Finish" UX.
+  const saveProgress = async (page: number, finish = false) => {
+    if (!book) return;
+    const total = book.pages.length;
+    const currentPage = finish ? total : Math.min(page + 1, total - 1);
     await fetch(`/api/child/books/${id}/progress`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentPage: page + 1 }),
+      body: JSON.stringify({ currentPage }),
     })
       .then((r) => r.json())
       .then((data) => {
-        if (data.firstCompletion) {
-          playFanfare();
-          setCompleted(true);
-          if (session?.user) {
-            emitChildActivity(
-              session.user.parentId || "",
-              session.user.name || "Your child",
-              "finished reading a book!",
-              `"${book?.title}"`
-            );
-          }
+        if (!finish) return;
+        playFanfare();
+        setCompleted(true);
+        if (data.firstCompletion && session?.user) {
+          emitChildActivity(
+            session.user.parentId || "",
+            session.user.name || "Your child",
+            "finished reading a book!",
+            `"${book?.title}"`
+          );
         }
       })
       .catch(() => {});
@@ -79,7 +87,12 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
   const goNext = () => {
     if (!book) return;
     playPageTurn();
-    const next = Math.min(currentPage + 1, book.pages.length - 1);
+    if (currentPage >= book.pages.length - 1) {
+      // Already on the last page — user pressed "Finish".
+      saveProgress(currentPage, true);
+      return;
+    }
+    const next = currentPage + 1;
     setCurrentPage(next);
     saveProgress(next);
   };
@@ -93,14 +106,14 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
     if (!book) return;
     const page = book.pages[currentPage];
     const lang = book.language === "urdu" ? "ur-PK" : "en-US";
-    speak(page.text, null, lang);
+    speak(cleanArabic(page.text), null, lang);
   };
 
   const handleListenOnly = () => {
     if (!book) return;
     setListenOnly(true);
     const lang = book.language === "urdu" ? "ur-PK" : "en-US";
-    const fullText = book.pages.map((p) => p.text).join("\n\n");
+    const fullText = book.pages.map((p) => cleanArabic(p.text)).join("\n\n");
     speak(fullText, null, lang);
   };
 
@@ -128,6 +141,8 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
   const totalPages = book.pages.length;
   const isLast = currentPage === totalPages - 1;
   const isUrdu = book.language === "urdu";
+  const displayTitle = isUrdu ? cleanArabic(book.title) : book.title;
+  const displayText = isUrdu ? cleanArabic(page.text) : page.text;
 
   if (completed) {
     return (
@@ -136,7 +151,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
           <div className="text-8xl mb-6 animate-bounce">🎉</div>
           <h1 className="text-4xl font-black text-[#4D455D] mb-4">Book Complete!</h1>
           <p className="text-xl font-bold text-[#707070] mb-4" dir={isUrdu ? "rtl" : "ltr"}>
-            You finished &quot;{book.title}&quot;!
+            You finished &quot;{displayTitle}&quot;!
           </p>
           <div className="bg-green-50 p-4 rounded-3xl mb-8 flex items-center justify-center gap-2 text-green-600 font-black text-xl">
             <CheckCircle2 size={24} /> +10 XP
@@ -178,7 +193,7 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
             className={`text-xl font-black text-[#4D455D] ${isUrdu ? "font-urdu" : ""}`}
             dir={isUrdu ? "rtl" : "ltr"}
           >
-            {book.title}
+            {displayTitle}
           </h1>
           <p className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
             Page {currentPage + 1} of {totalPages}
@@ -214,13 +229,13 @@ export default function BookReader({ params }: { params: Promise<{ id: string }>
         >
           <p
             style={readingStyle(reading)}
-            className={`max-w-[60ch] mx-auto font-medium first-letter:text-6xl first-letter:font-black first-letter:text-[#D9536C] ${
+            className={`max-w-[60ch] mx-auto font-medium ${
               isUrdu
-                ? "first-letter:float-right first-letter:ml-2 font-urdu"
-                : "first-letter:float-left first-letter:mr-2"
+                ? "font-urdu leading-loose"
+                : "first-letter:text-6xl first-letter:font-black first-letter:text-[#D9536C] first-letter:float-left first-letter:mr-2"
             }`}
           >
-            {page.text}
+            {displayText}
           </p>
         </div>
 

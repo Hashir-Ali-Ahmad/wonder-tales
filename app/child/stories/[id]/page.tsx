@@ -206,10 +206,10 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
           >
             <p
               style={readingStyle(reading)}
-              className={`font-medium first-letter:text-5xl first-letter:font-black first-letter:text-[#D9536C] max-w-[60ch] ${
+              className={`font-medium max-w-[60ch] ${
                 isUrdu
-                  ? "first-letter:float-right first-letter:ml-2 font-urdu"
-                  : "first-letter:float-left first-letter:mr-2"
+                  ? "font-urdu leading-loose"
+                  : "first-letter:text-5xl first-letter:font-black first-letter:text-[#D9536C] first-letter:float-left first-letter:mr-2"
               }`}
             >
               {story.content}

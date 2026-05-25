@@ -361,6 +361,18 @@ body.soft-mode {
 
 .font-urdu {
   font-family: var(--font-urdu);
+  /* Nastaliq glyphs swoop far above and below the Latin baseline
+     (ح ک ی ھ all overflow the default Tailwind text-* line-box, and
+     dotted letters like ن / ی push beyond that again). On any parent
+     with `overflow: hidden` — line-clamp, fixed-height cards, the
+     GlassCard wrapper — the overflow gets sliced, producing book
+     titles missing the top of "حضرت" and the tail of "کہانی". A
+     roomier line-height plus block padding inside the element gives
+     the script the vertical room it needs without affecting horizontal
+     layout. Pages with a custom inline lineHeight (prophets,
+     asma-ul-husna) still win via inline-style specificity. */
+  line-height: 2;
+  padding-block: 0.35em;
 }
 .font-arabic {
   font-family: var(--font-arabic);
