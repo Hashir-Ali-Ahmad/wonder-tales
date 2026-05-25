@@ -19,6 +19,9 @@ import {
 const HIDDEN_PATHS = [
   "/child/dashboard",
   "/child/games/brick-breaker",
+  "/child/games/word-race",
+  "/child/games/pop-the-bubble",
+  "/child/games/maze-runner",
   "/child/achievements",
   "/child/stories",
   "/child/books",

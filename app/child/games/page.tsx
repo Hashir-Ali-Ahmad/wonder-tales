@@ -14,6 +14,27 @@ export default async function ChildGamesPage() {
 
   const games = [
     {
+      slug: "word-race",
+      title: "Word Race",
+      description: "Catch falling letters in order to spell each word!",
+      emoji: "🏁",
+      gradient: "from-[#0EA5E9] to-[#F59E0B]",
+    },
+    {
+      slug: "pop-the-bubble",
+      title: "Pop the Bubble",
+      description: "Listen and pop the bubble that matches the letter!",
+      emoji: "🫧",
+      gradient: "from-[#0EA5E9] to-[#22C55E]",
+    },
+    {
+      slug: "maze-runner",
+      title: "Maze Runner",
+      description: "Guide Wonder through mazes and collect stars!",
+      emoji: "🌀",
+      gradient: "from-[#7C3AED] to-[#F472B6]",
+    },
+    {
       slug: "brick-breaker",
       title: "Synthwave Brick Breaker",
       description: "Break all the bricks and chase a high score!",
