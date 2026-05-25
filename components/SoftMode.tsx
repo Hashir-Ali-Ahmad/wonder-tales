@@ -73,7 +73,15 @@ export default function SoftMode() {
     }
     recompute();
     const id = setInterval(recompute, 60_000);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      // Unmount cleanup — strip the body class so the sepia/dim
+      // filter doesn't leak into routes outside the child portal
+      // (e.g. /welcome, /parent/*). Without this, navigating from
+      // /child/* during evening hours leaves the parent dashboard
+      // looking dimmed and reads as "a dark overlay covers the page".
+      document.body.classList.remove("soft-mode");
+    };
   }, [mode]);
 
   function cycle() {

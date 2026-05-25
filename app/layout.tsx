@@ -74,6 +74,15 @@ export const viewport: Viewport = {
   // floating owl + mystery box + speech-failure toast can sit under the
   // home indicator on iPhone X+.
   viewportFit: "cover",
+  // colorScheme: light — opts the page out of Chrome's "Force Dark
+  // Mode" experiment (chrome://flags/#enable-force-dark) and OS-level
+  // auto-dark schemes. Without this, browsers with force-dark enabled
+  // muddy our cream backgrounds + brand colours into a grey overlay —
+  // exactly what showed up on the welcome page in testing. The CSS
+  // already sets `color-scheme: light` on :root, but the meta-level
+  // signal is honoured by the browser before first paint and is the
+  // right place to lock the scheme down for the whole app.
+  colorScheme: "light",
 };
 
 export default function RootLayout({

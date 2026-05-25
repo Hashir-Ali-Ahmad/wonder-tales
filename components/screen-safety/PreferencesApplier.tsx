@@ -16,6 +16,16 @@ export default function PreferencesApplier() {
   useEffect(() => {
     document.body.classList.toggle("calm-mode", cfg.calmMode);
     document.body.classList.toggle("color-blind", cfg.colorBlindMode);
+    // Strip on unmount so the kid-portal preferences don't leak into
+    // routes outside /child/* (e.g. /welcome, /parent/*). Without
+    // this cleanup, navigating away from /child/* leaves the body
+    // class on and parent pages render under the calm-mode muted
+    // palette or the color-blind tweak — the parent reads it as
+    // "a dark overlay is on the page".
+    return () => {
+      document.body.classList.remove("calm-mode");
+      document.body.classList.remove("color-blind");
+    };
   }, [cfg.calmMode, cfg.colorBlindMode]);
 
   return null;

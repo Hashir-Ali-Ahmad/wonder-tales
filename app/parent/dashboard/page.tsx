@@ -20,7 +20,7 @@ export default async function ParentDashboard() {
 
   // First-time parent? Send them through onboarding.
   if (children.length === 0) {
-    redirect("/parent/onboard");
+    redirect("/welcome");
   }
 
   const childIds = children.map((c) => c._id);
