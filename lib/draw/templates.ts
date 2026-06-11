@@ -362,6 +362,102 @@ export const TEMPLATES: DrawTemplate[] = [
       <ellipse cx="440" cy="240" rx="36" ry="60" ${PATH_STYLE} transform="rotate(-25 440 240)" />
     `,
   },
+  {
+    id: "flag",
+    name: "Pakistan Flag",
+    emoji: "🇵🇰",
+    svg: `
+      <line x1="180" y1="200" x2="180" y2="680" ${PATH_STYLE} />
+      <ellipse cx="180" cy="690" rx="40" ry="14" ${PATH_STYLE} />
+      <circle cx="180" cy="180" r="14" ${PATH_STYLE} />
+      <rect x="180" y="200" width="640" height="380" ${PATH_STYLE} />
+      <line x1="340" y1="200" x2="340" y2="580" ${PATH_STYLE} />
+      <path d="M 600 320 A 80 80 0 1 0 600 460 A 60 60 0 1 1 600 320 Z" ${PATH_STYLE} />
+      <polygon points="710,360 723,392 758,392 730,412 740,446 710,427 680,446 690,412 662,392 697,392" ${PATH_STYLE} />
+    `,
+  },
+  {
+    id: "owl",
+    name: "Wonder Owl",
+    emoji: "🦉",
+    svg: `
+      <ellipse cx="500" cy="430" rx="220" ry="250" ${PATH_STYLE} />
+      <ellipse cx="500" cy="430" rx="170" ry="200" ${PATH_STYLE} />
+      <ellipse cx="270" cy="440" rx="60" ry="120" ${PATH_STYLE} />
+      <ellipse cx="730" cy="440" rx="60" ry="120" ${PATH_STYLE} />
+      <path d="M 380 200 L 340 130 L 430 195 Z" ${PATH_STYLE} />
+      <path d="M 620 200 L 660 130 L 570 195 Z" ${PATH_STYLE} />
+      <circle cx="430" cy="370" r="48" ${PATH_STYLE} />
+      <circle cx="570" cy="370" r="48" ${PATH_STYLE} />
+      <circle cx="430" cy="372" r="16" fill="#3D3548" />
+      <circle cx="570" cy="372" r="16" fill="#3D3548" />
+      <path d="M 490 440 L 510 440 L 500 478 Z" ${PATH_STYLE} />
+      <path d="M 430 480 Q 500 540 570 480" ${PATH_STYLE} />
+      <path d="M 470 540 Q 500 570 530 540" ${PATH_STYLE} />
+      <path d="M 440 600 L 440 660" ${PATH_STYLE} />
+      <path d="M 560 600 L 560 660" ${PATH_STYLE} />
+      <path d="M 415 665 L 465 665 M 420 665 L 420 685 M 440 665 L 440 685 M 460 665 L 460 685" ${PATH_STYLE} />
+      <path d="M 535 665 L 585 665 M 540 665 L 540 685 M 560 665 L 560 685 M 580 665 L 580 685" ${PATH_STYLE} />
+    `,
+  },
+  {
+    id: "truck",
+    name: "Pakistani Truck",
+    emoji: "🚚",
+    svg: `
+      <rect x="120" y="280" width="480" height="320" ${PATH_STYLE} />
+      <path d="M 120 200 L 600 200 L 580 280 L 140 280 Z" ${PATH_STYLE} />
+      <path d="M 600 380 L 750 380 L 850 460 L 850 600 L 600 600 Z" ${PATH_STYLE} />
+      <path d="M 640 420 L 760 420 L 805 460 L 640 460 Z" ${PATH_STYLE} />
+      <circle cx="200" cy="640" r="55" ${PATH_STYLE} />
+      <circle cx="510" cy="640" r="55" ${PATH_STYLE} />
+      <circle cx="780" cy="640" r="55" ${PATH_STYLE} />
+      <circle cx="200" cy="640" r="20" ${PATH_STYLE} />
+      <circle cx="510" cy="640" r="20" ${PATH_STYLE} />
+      <circle cx="780" cy="640" r="20" ${PATH_STYLE} />
+      <line x1="120" y1="360" x2="600" y2="360" ${PATH_STYLE} />
+      <line x1="120" y1="440" x2="600" y2="440" ${PATH_STYLE} />
+      <line x1="120" y1="520" x2="600" y2="520" ${PATH_STYLE} />
+      <path d="M 150 200 L 180 240 L 210 200 L 240 240 L 270 200" ${PATH_STYLE} />
+      <path d="M 310 200 L 340 240 L 370 200 L 400 240 L 430 200" ${PATH_STYLE} />
+      <path d="M 470 200 L 500 240 L 530 200 L 560 240 L 590 200" ${PATH_STYLE} />
+      <circle cx="200" cy="320" r="18" ${PATH_STYLE} />
+      <circle cx="200" cy="320" r="8" ${PATH_STYLE} />
+      <circle cx="360" cy="400" r="22" ${PATH_STYLE} />
+      <path d="M 360 380 L 360 360 M 380 400 L 400 400 M 360 420 L 360 440 M 340 400 L 320 400" ${PATH_STYLE} />
+      <circle cx="500" cy="480" r="20" ${PATH_STYLE} />
+      <path d="M 480 480 L 520 480 M 500 460 L 500 500" ${PATH_STYLE} />
+      <line x1="140" y1="600" x2="140" y2="640" ${PATH_STYLE} />
+      <line x1="180" y1="600" x2="180" y2="640" ${PATH_STYLE} />
+      <line x1="270" y1="600" x2="270" y2="640" ${PATH_STYLE} />
+      <line x1="320" y1="600" x2="320" y2="640" ${PATH_STYLE} />
+      <line x1="370" y1="600" x2="370" y2="640" ${PATH_STYLE} />
+      <line x1="450" y1="600" x2="450" y2="640" ${PATH_STYLE} />
+      <line x1="570" y1="600" x2="570" y2="640" ${PATH_STYLE} />
+    `,
+  },
+];
+
+/** Emoji stickers shown in the sticker-tool tray. */
+export const STICKERS = [
+  "🌟",
+  "⭐",
+  "✨",
+  "💖",
+  "❤️",
+  "🌸",
+  "🌼",
+  "🦋",
+  "🐱",
+  "🐶",
+  "🐰",
+  "🌈",
+  "🍎",
+  "🎈",
+  "🎁",
+  "☀️",
+  "🌙",
+  "☁️",
 ];
 
 export const COLORS = [

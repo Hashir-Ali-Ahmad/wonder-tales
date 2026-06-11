@@ -103,8 +103,12 @@ export default function DashboardMenu({ xp, streak }: Props) {
             </button>
           </header>
 
+          {/* Scroll container — uses the .no-scrollbar utility so the
+              global coral pill scrollbar doesn't punch through the
+              menu's rounded panel on mobile. Scroll still works via
+              swipe / wheel; just no visible bar. */}
           <div
-            className="space-y-6"
+            className="space-y-6 no-scrollbar"
             style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
           >
             {/* Stats */}

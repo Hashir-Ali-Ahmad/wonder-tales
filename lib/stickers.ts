@@ -108,3 +108,38 @@ export function findSticker(glyph: string): StickerMeta | null {
   }
   return null;
 }
+
+/** Lazily-built set of every valid sticker glyph. Used by the filter
+ *  helpers so the UI never tries to render a sticker for namespaced
+ *  module keys (e.g. `read_blend:24`, `qaida:ا`) that live in the
+ *  shared `progress.masteredLetters` array but aren't part of the
+ *  Sticker Book collection. */
+let VALID_STICKER_SET: Set<string> | null = null;
+function getValidStickerSet(): Set<string> {
+  if (VALID_STICKER_SET) return VALID_STICKER_SET;
+  const set = new Set<string>();
+  for (const g of STICKER_GROUPS) {
+    for (const s of g.items) set.add(s.glyph);
+  }
+  VALID_STICKER_SET = set;
+  return set;
+}
+
+/**
+ * True if `glyph` is a sticker-eligible item (single-character glyph
+ * matching one of the four sticker groups). Filters out namespaced
+ * module keys that share the `progress.masteredLetters` storage.
+ */
+export function isStickerGlyph(glyph: string): boolean {
+  return getValidStickerSet().has(glyph);
+}
+
+/**
+ * Filter a list of mastered-glyph IDs down to ones that count for the
+ * Sticker Book. Preserves the input order (the album reads it as
+ * chronological mastery order for the "Recently Earned" row).
+ */
+export function filterStickerGlyphs(glyphs: string[]): string[] {
+  const set = getValidStickerSet();
+  return glyphs.filter((g) => set.has(g));
+}

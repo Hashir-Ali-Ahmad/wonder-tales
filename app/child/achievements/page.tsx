@@ -9,7 +9,7 @@ import BadgeGrid from "@/components/BadgeGrid";
 import { BADGES } from "@/lib/badges";
 import PremiumHero from "@/components/premium/PremiumHero";
 import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
-import { TOTAL_STICKERS } from "@/lib/stickers";
+import { TOTAL_STICKERS, filterStickerGlyphs } from "@/lib/stickers";
 
 export default async function AchievementsPage() {
   const session = await getServerSession(authOptions);
@@ -23,8 +23,16 @@ export default async function AchievementsPage() {
 
   const earned: string[] = child.progress?.badges || [];
   const pct = Math.round((earned.length / BADGES.length) * 100);
-  const stickersEarned = (child.progress?.masteredLetters || []).length;
-  const stickerPct = Math.round((stickersEarned / TOTAL_STICKERS) * 100);
+  // Filter to actual sticker glyphs — `progress.masteredLetters` also
+  // contains namespaced reading-ladder + Qaida + Asma module keys
+  // which would otherwise inflate the count past 100%.
+  const stickersEarned = filterStickerGlyphs(
+    child.progress?.masteredLetters || [],
+  ).length;
+  const stickerPct = Math.min(
+    100,
+    Math.round((stickersEarned / TOTAL_STICKERS) * 100),
+  );
 
   return (
     <div className="h-full overflow-y-auto bg-[#FFFDD0] p-4 sm:p-6 md:p-10 relative">
@@ -63,13 +71,16 @@ export default async function AchievementsPage() {
           </div>
         </div>
 
-        {/* Sticker Book promo — surfaces the v1.4 collection right
-            above the badge grid so the kid sees both rewards as one
-            "Trophy Hall". Shows live progress (X / 62) so it doubles
-            as a motivation hook. */}
+        {/* Sticker Book promo — surfaces the collection right above the
+            badge grid so the kid sees both rewards as one "Trophy Hall".
+            Layout: row on tablet+, but on phone the right-aligned View
+            button used to crush the count text into "265 of 98
+            stickers" wrapping over 4 lines. We now use a 3-row stack
+            on phones (icon+meta row, count headline, View pill) so each
+            piece has its own line and reads cleanly. */}
         <Link
           href="/child/achievements/stickers"
-          className="block mb-8 rounded-3xl p-5 sm:p-6 relative overflow-hidden group active:scale-[0.99] transition-transform"
+          className="block mb-6 sm:mb-8 rounded-3xl p-4 sm:p-6 relative overflow-hidden group active:scale-[0.99] transition-transform"
           style={{
             background:
               "linear-gradient(135deg, #FFD93D 0%, #FF9F66 50%, #D9536C 100%)",
@@ -77,27 +88,47 @@ export default async function AchievementsPage() {
               "0 18px 36px -14px rgba(217, 83, 108, 0.45), inset 0 1px 0 rgba(255,255,255,0.55)",
           }}
         >
-          <div className="flex items-center gap-4 sm:gap-5 relative z-10">
-            <div
-              className="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-2xl flex items-center justify-center text-4xl sm:text-5xl shadow-md flex-shrink-0"
-              data-calm-hide
-              aria-hidden
-            >
-              🎟️
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[10px] font-black uppercase tracking-widest text-white/95 mb-0.5 flex items-center gap-1">
-                <Sparkles size={10} /> Sticker Book
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 relative z-10">
+            <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+              <div
+                className="w-14 h-14 sm:w-20 sm:h-20 bg-white rounded-2xl flex items-center justify-center text-3xl sm:text-5xl shadow-md flex-shrink-0"
+                data-calm-hide
+                aria-hidden
+              >
+                🎟️
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-white leading-tight drop-shadow-sm">
-                {stickersEarned} of {TOTAL_STICKERS} stickers
-              </h2>
-              <p className="text-xs sm:text-sm font-bold text-white/90">
-                {stickerPct}% complete · trace letters and numbers to fill it
-              </p>
+              <div className="flex-1 min-w-0">
+                <div className="text-[10px] font-black uppercase tracking-widest text-white/95 mb-0.5 flex items-center gap-1">
+                  <Sparkles size={10} /> Sticker Book
+                </div>
+                <h2 className="text-lg sm:text-2xl font-black text-white leading-tight drop-shadow-sm tabular-nums whitespace-nowrap">
+                  {stickersEarned} / {TOTAL_STICKERS} stickers
+                </h2>
+                <p className="text-[11px] sm:text-sm font-bold text-white/90 mt-0.5">
+                  {stickerPct}% complete
+                  <span className="hidden sm:inline">
+                    {" "}
+                    · trace letters and numbers to fill it
+                  </span>
+                </p>
+              </div>
             </div>
-            <div className="flex-shrink-0 inline-flex items-center gap-1.5 bg-white/95 text-[#D9536C] px-3 sm:px-4 py-2 rounded-2xl font-black text-xs sm:text-sm shadow-md group-hover:gap-2 transition-all">
-              View <ArrowRight size={14} />
+            <div className="flex items-center justify-between sm:justify-end gap-3 sm:flex-shrink-0">
+              {/* Tiny progress bar — visible on phones so the card
+                  has a satisfying "filling up" visual without needing
+                  the long subtitle copy. */}
+              <div
+                aria-hidden
+                className="sm:hidden flex-1 h-2 rounded-full bg-white/30 overflow-hidden"
+              >
+                <div
+                  className="h-full bg-white transition-all"
+                  style={{ width: `${stickerPct}%` }}
+                />
+              </div>
+              <div className="inline-flex items-center gap-1.5 bg-white/95 text-[#D9536C] px-3 sm:px-4 py-2 rounded-2xl font-black text-xs sm:text-sm shadow-md group-hover:gap-2 transition-all whitespace-nowrap flex-shrink-0">
+                View <ArrowRight size={14} />
+              </div>
             </div>
           </div>
         </Link>

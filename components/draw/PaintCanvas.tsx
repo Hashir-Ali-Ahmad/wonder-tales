@@ -12,26 +12,42 @@
  *      sharp at any zoom, immune to eraser
  *   3. Drawing canvas (HTML <canvas>) — pointer events bound here
  *
- * Strokes are drawn directly with `lineTo + stroke` on every pointer
- * move so we don't pay a full redraw cost per frame. An undo stack
- * stores a `getImageData` snapshot before each new stroke; undo just
- * `putImageData`s the saved snapshot back. Redo keeps a parallel
- * stack — cleared whenever the kid draws something new (standard
- * paint-app semantics).
+ * Strokes are drawn with `quadraticCurveTo` between consecutive
+ * midpoints so brush lines look hand-drawn instead of pixelated when
+ * the kid swings the cursor fast. Stylus / pencil pressure (when
+ * available via `PointerEvent.pressure`) modulates the line width
+ * inside the stroke.
  *
- * DPR
- * ───
- * The internal canvas resolution is `LOGICAL × devicePixelRatio` and
- * the context is `scale(dpr, dpr)`-d once on mount, so we draw in
- * logical units while the bitmap stays sharp on retina screens.
- * Window resizes don't re-init the canvas — that would wipe the
- * drawing — they just rely on CSS scaling the bitmap to fit.
+ * Boundary-aware FILL bucket
+ * ──────────────────────────
+ * On every template change we rasterise the SVG to a hidden boundary
+ * canvas at the same DPR resolution. The flood fill BFS walks the
+ * paint-canvas pixel data; at each pixel it samples the boundary
+ * canvas alpha — if the alpha exceeds the threshold we treat that
+ * cell as a wall and stop. The result: tapping inside a closed
+ * outline floods only that region, exactly the colouring-book
+ * behaviour.
  *
- * Save
- * ────
- * "Save" composites template + canvas into a brand-new offscreen
- * canvas, then triggers a PNG download via `<a download>`. Browser
- * does the rest — no server round-trip, no storage decision.
+ * Stickers
+ * ────────
+ * Tap with the sticker tool active and the selected emoji is rendered
+ * to the canvas via `ctx.fillText` at the size of the current brush
+ * (×8 for visibility). Stickers commit to the paint canvas like
+ * brush strokes, so undo / eraser / save all work on them.
+ *
+ * Brush preview cursor
+ * ────────────────────
+ * A pointer-events:none div follows the mouse / pen and previews the
+ * current brush size + colour. Hidden on touch devices (no hover
+ * concept). Updated via ref + direct DOM writes to avoid React
+ * re-renders on every move event.
+ *
+ * Save + Celebration
+ * ──────────────────
+ * "Save" composites template + paint into an offscreen canvas, kicks
+ * off a PNG download, then opens a small Wonder-Owl celebration
+ * modal so the kid feels their work was noticed. "Print" opens the
+ * browser print dialog with just the composited artwork visible.
  */
 
 import {
@@ -52,35 +68,57 @@ import {
   Download,
   Image as ImageIcon,
   X,
+  PaintBucket,
+  Sticker as StickerIcon,
+  Printer,
 } from "lucide-react";
-import { TEMPLATES, COLORS, BRUSH_SIZES, type DrawTemplate } from "@/lib/draw/templates";
+import { WonderOwl } from "@/components/Mascot";
+import {
+  TEMPLATES,
+  COLORS,
+  BRUSH_SIZES,
+  STICKERS,
+  type DrawTemplate,
+} from "@/lib/draw/templates";
 
 const LOGICAL_W = 1000;
 const LOGICAL_H = 750;
-const UNDO_DEPTH = 12; // cap so we don't OOM on long sessions
+const UNDO_DEPTH = 12;
+const BOUNDARY_ALPHA_THRESHOLD = 70;
 
-type Tool = "brush" | "eraser";
+type Tool = "brush" | "fill" | "eraser" | "sticker";
 
 export default function PaintCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
 
+  /** Offscreen canvas of just the template outline — used as a
+   *  boundary map by the flood-fill bucket. */
+  const boundaryCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const boundaryDataRef = useRef<Uint8ClampedArray | null>(null);
+
+  /** Cursor preview element — follows the pointer; pointer-events: none. */
+  const cursorRef = useRef<HTMLDivElement>(null);
+
   const [color, setColor] = useState(COLORS[0]);
   const [size, setSize] = useState(BRUSH_SIZES[1].value);
   const [tool, setTool] = useState<Tool>("brush");
+  const [sticker, setSticker] = useState(STICKERS[0]);
   const [template, setTemplate] = useState<DrawTemplate>(TEMPLATES[0]);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [stickerOpen, setStickerOpen] = useState(false);
+  const [savedToast, setSavedToast] = useState(false);
 
-  // Undo / redo: arrays of `getImageData` blobs.
   const undoStack = useRef<ImageData[]>([]);
   const redoStack = useRef<ImageData[]>([]);
-  const [undoTick, setUndoTick] = useState(0); // forces UI re-render
+  const [undoTick, setUndoTick] = useState(0);
 
-  // Tracks an in-progress stroke so we can decide whether to push
-  // to the undo stack on pointerup.
   const drawingRef = useRef(false);
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
+  /** Midpoint of the previous two stroke segments — needed for
+   *  quadratic smoothing. */
+  const prevMidRef = useRef<{ x: number; y: number } | null>(null);
 
   /** Initial canvas setup — runs once. */
   useEffect(() => {
@@ -89,7 +127,7 @@ export default function PaintCanvas() {
     const dpr = window.devicePixelRatio || 1;
     c.width = LOGICAL_W * dpr;
     c.height = LOGICAL_H * dpr;
-    const ctx = c.getContext("2d");
+    const ctx = c.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
     ctx.scale(dpr, dpr);
     ctx.lineCap = "round";
@@ -97,7 +135,35 @@ export default function PaintCanvas() {
     ctxRef.current = ctx;
   }, []);
 
-  /** Convert a pointer event to logical canvas coordinates. */
+  /** Rasterise current template SVG to the boundary canvas every time
+   *  the template changes — so the fill bucket knows where the lines
+   *  are. Async because <img> load is async. */
+  useEffect(() => {
+    if (!template.svg) {
+      boundaryCanvasRef.current = null;
+      boundaryDataRef.current = null;
+      return;
+    }
+    const dpr = window.devicePixelRatio || 1;
+    const off = document.createElement("canvas");
+    off.width = LOGICAL_W * dpr;
+    off.height = LOGICAL_H * dpr;
+    const ctx = off.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    const svgSource = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LOGICAL_W} ${LOGICAL_H}" width="${off.width}" height="${off.height}">${template.svg}</svg>`;
+    const blob = new Blob([svgSource], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, off.width, off.height);
+      boundaryCanvasRef.current = off;
+      boundaryDataRef.current = ctx.getImageData(0, 0, off.width, off.height).data;
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  }, [template]);
+
   function pointToLogical(e: ReactPointerEvent<HTMLCanvasElement>) {
     const c = canvasRef.current;
     if (!c) return null;
@@ -114,8 +180,143 @@ export default function PaintCanvas() {
     const snap = ctx.getImageData(0, 0, c.width, c.height);
     undoStack.current.push(snap);
     if (undoStack.current.length > UNDO_DEPTH) undoStack.current.shift();
-    redoStack.current = []; // any new edit clears redo
+    redoStack.current = [];
     setUndoTick((t) => t + 1);
+  }
+
+  /** Parse a "#RRGGBB" string to a 32-bit ABGR int for fast pixel
+   *  writes via Uint32Array. */
+  function colorToRgba(hex: string): [number, number, number] {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return [r, g, b];
+  }
+
+  /** Boundary-aware flood fill. BFS over pixel data; stops at the
+   *  template lines (sampled from the boundary canvas) and at any
+   *  pre-existing paint that differs from the click target. */
+  function floodFill(startX: number, startY: number, fillHex: string) {
+    const canvas = canvasRef.current;
+    const ctx = ctxRef.current;
+    if (!canvas || !ctx) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const bx = Math.floor(startX * dpr);
+    const by = Math.floor(startY * dpr);
+    const w = canvas.width;
+    const h = canvas.height;
+    if (bx < 0 || by < 0 || bx >= w || by >= h) return;
+
+    const img = ctx.getImageData(0, 0, w, h);
+    const data = img.data;
+    const boundary = boundaryDataRef.current;
+
+    const startIdx = (by * w + bx) * 4;
+    // Don't start fill on a boundary line.
+    if (boundary && boundary[startIdx + 3] > BOUNDARY_ALPHA_THRESHOLD) return;
+
+    const sr = data[startIdx],
+      sg = data[startIdx + 1],
+      sb = data[startIdx + 2],
+      sa = data[startIdx + 3];
+    const [fr, fg, fb] = colorToRgba(fillHex);
+    if (sr === fr && sg === fg && sb === fb && sa === 255) return;
+
+    pushUndoSnapshot();
+
+    // Stack-based scanline fill. Faster than naive BFS — pushes one
+    // span per row instead of one pixel per row.
+    const stack: number[] = [bx, by];
+    while (stack.length) {
+      const y = stack.pop()!;
+      let x = stack.pop()!;
+      // Walk left to find the start of the span on this row.
+      while (x >= 0) {
+        const idx = (y * w + x) * 4;
+        if (boundary && boundary[idx + 3] > BOUNDARY_ALPHA_THRESHOLD) break;
+        if (
+          data[idx] !== sr ||
+          data[idx + 1] !== sg ||
+          data[idx + 2] !== sb ||
+          data[idx + 3] !== sa
+        )
+          break;
+        x--;
+      }
+      x++;
+      let spanAbove = false;
+      let spanBelow = false;
+      while (x < w) {
+        const idx = (y * w + x) * 4;
+        if (boundary && boundary[idx + 3] > BOUNDARY_ALPHA_THRESHOLD) break;
+        if (
+          data[idx] !== sr ||
+          data[idx + 1] !== sg ||
+          data[idx + 2] !== sb ||
+          data[idx + 3] !== sa
+        )
+          break;
+        data[idx] = fr;
+        data[idx + 1] = fg;
+        data[idx + 2] = fb;
+        data[idx + 3] = 255;
+        // Check pixel above
+        if (y > 0) {
+          const aIdx = ((y - 1) * w + x) * 4;
+          const aBoundary =
+            !!boundary && boundary[aIdx + 3] > BOUNDARY_ALPHA_THRESHOLD;
+          const aMatches =
+            !aBoundary &&
+            data[aIdx] === sr &&
+            data[aIdx + 1] === sg &&
+            data[aIdx + 2] === sb &&
+            data[aIdx + 3] === sa;
+          if (!spanAbove && aMatches) {
+            stack.push(x, y - 1);
+            spanAbove = true;
+          } else if (spanAbove && !aMatches) {
+            spanAbove = false;
+          }
+        }
+        // Check pixel below
+        if (y < h - 1) {
+          const bIdx = ((y + 1) * w + x) * 4;
+          const bBoundary =
+            !!boundary && boundary[bIdx + 3] > BOUNDARY_ALPHA_THRESHOLD;
+          const bMatches =
+            !bBoundary &&
+            data[bIdx] === sr &&
+            data[bIdx + 1] === sg &&
+            data[bIdx + 2] === sb &&
+            data[bIdx + 3] === sa;
+          if (!spanBelow && bMatches) {
+            stack.push(x, y + 1);
+            spanBelow = true;
+          } else if (spanBelow && !bMatches) {
+            spanBelow = false;
+          }
+        }
+        x++;
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+  }
+
+  /** Drop a sticker emoji onto the canvas at logical coords. Commits
+   *  to the paint layer (undo / eraser / save all see it). */
+  function placeSticker(x: number, y: number, emoji: string) {
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+    pushUndoSnapshot();
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.font = `${size * 8}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(emoji, x, y);
+    ctx.restore();
   }
 
   function onPointerDown(e: ReactPointerEvent<HTMLCanvasElement>) {
@@ -126,53 +327,124 @@ export default function PaintCanvas() {
     const p = pointToLogical(e);
     if (!p) return;
 
-    pushUndoSnapshot();
-
-    drawingRef.current = true;
-    lastPtRef.current = p;
-    try {
-      canvasRef.current?.setPointerCapture(e.pointerId);
-    } catch (_) {
-      /* not supported in some browsers — fine */
+    // Fill tool — one-shot click, no drag.
+    if (tool === "fill") {
+      floodFill(p.x, p.y, color);
+      return;
     }
 
-    // Configure ctx for this stroke
-    ctx.lineWidth = size;
+    // Sticker — one-shot drop.
+    if (tool === "sticker") {
+      placeSticker(p.x, p.y, sticker);
+      return;
+    }
+
+    pushUndoSnapshot();
+    drawingRef.current = true;
+    lastPtRef.current = p;
+    prevMidRef.current = p;
+    try {
+      canvasRef.current?.setPointerCapture(e.pointerId);
+    } catch (_) {}
+
+    const pressureBoost =
+      e.pointerType === "pen" && e.pressure > 0 ? 0.4 + e.pressure * 1.2 : 1;
+    ctx.lineWidth = size * pressureBoost;
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.globalCompositeOperation =
       tool === "eraser" ? "destination-out" : "source-over";
 
-    // Tap-only stroke (single dot) — draw a filled circle at the point.
+    // Tap-only stroke (single dot)
     ctx.beginPath();
-    ctx.arc(p.x, p.y, size / 2, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, (ctx.lineWidth as number) / 2, 0, Math.PI * 2);
     ctx.fill();
   }
 
   function onPointerMove(e: ReactPointerEvent<HTMLCanvasElement>) {
+    updateCursorPreview(e);
+
     if (!drawingRef.current) return;
+    if (tool === "fill" || tool === "sticker") return;
     const ctx = ctxRef.current;
     const last = lastPtRef.current;
-    if (!ctx || !last) return;
+    const prevMid = prevMidRef.current;
+    if (!ctx || !last || !prevMid) return;
     const p = pointToLogical(e);
     if (!p) return;
+
+    // Quadratic smoothing — draw a curve from the previous midpoint
+    // through the previous point to the new midpoint. This gives soft
+    // arcs instead of jagged segments when the kid swings fast.
+    const mid = { x: (last.x + p.x) / 2, y: (last.y + p.y) / 2 };
+
+    // Pressure modulation on stylus / pencil only.
+    const pressureBoost =
+      e.pointerType === "pen" && e.pressure > 0 ? 0.4 + e.pressure * 1.2 : 1;
+    ctx.lineWidth = size * pressureBoost;
+
     ctx.beginPath();
-    ctx.moveTo(last.x, last.y);
-    ctx.lineTo(p.x, p.y);
+    ctx.moveTo(prevMid.x, prevMid.y);
+    ctx.quadraticCurveTo(last.x, last.y, mid.x, mid.y);
     ctx.stroke();
+
     lastPtRef.current = p;
+    prevMidRef.current = mid;
   }
 
   function onPointerEnd(e: ReactPointerEvent<HTMLCanvasElement>) {
-    if (!drawingRef.current) return;
-    drawingRef.current = false;
-    lastPtRef.current = null;
-    try {
-      if (e?.pointerId !== undefined) {
-        canvasRef.current?.releasePointerCapture(e.pointerId);
-      }
-    } catch (_) {}
+    if (drawingRef.current) {
+      drawingRef.current = false;
+      lastPtRef.current = null;
+      prevMidRef.current = null;
+      try {
+        if (e?.pointerId !== undefined) {
+          canvasRef.current?.releasePointerCapture(e.pointerId);
+        }
+      } catch (_) {}
+    }
+    hideCursorPreview();
   }
+
+  /* ──────────── Brush preview cursor ──────────── */
+
+  function updateCursorPreview(e: ReactPointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType === "touch") {
+      hideCursorPreview();
+      return;
+    }
+    const cursor = cursorRef.current;
+    const canvas = canvasRef.current;
+    if (!cursor || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const scale = rect.width / LOGICAL_W;
+    const diameter = Math.max(8, size * scale);
+    cursor.style.opacity = "1";
+    cursor.style.width = `${diameter}px`;
+    cursor.style.height = `${diameter}px`;
+    cursor.style.left = `${e.clientX - rect.left}px`;
+    cursor.style.top = `${e.clientY - rect.top}px`;
+    if (tool === "eraser") {
+      cursor.style.borderColor = "#3D3548";
+      cursor.style.background = "rgba(255,255,255,0.5)";
+    } else if (tool === "fill") {
+      cursor.style.borderColor = color;
+      cursor.style.background = `${color}33`;
+    } else if (tool === "sticker") {
+      cursor.style.borderColor = "#7C3AED";
+      cursor.style.background = "rgba(124,58,237,0.15)";
+    } else {
+      cursor.style.borderColor = color;
+      cursor.style.background = `${color}55`;
+    }
+  }
+
+  function hideCursorPreview() {
+    const cursor = cursorRef.current;
+    if (cursor) cursor.style.opacity = "0";
+  }
+
+  /* ──────────── Undo / redo / clear ──────────── */
 
   const undo = useCallback(() => {
     const ctx = ctxRef.current;
@@ -180,7 +452,6 @@ export default function PaintCanvas() {
     if (!ctx || !c) return;
     const last = undoStack.current.pop();
     if (!last) return;
-    // Save current state to redo before reverting.
     const current = ctx.getImageData(0, 0, c.width, c.height);
     redoStack.current.push(current);
     if (redoStack.current.length > UNDO_DEPTH) redoStack.current.shift();
@@ -207,12 +478,11 @@ export default function PaintCanvas() {
     if (!ctx || !c) return;
     pushUndoSnapshot();
     ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0); // un-scale so we clear actual bitmap
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, c.width, c.height);
     ctx.restore();
   }, []);
 
-  /** Change template — wipes the canvas (with undo). */
   function selectTemplate(next: DrawTemplate) {
     if (next.id !== template.id) {
       clearAll();
@@ -221,21 +491,21 @@ export default function PaintCanvas() {
     setGalleryOpen(false);
   }
 
-  /** Composite template SVG + canvas drawing → PNG download. */
-  async function saveAsPng() {
+  /* ──────────── Save / Print ──────────── */
+
+  /** Composite template + canvas into a single PNG blob. Reused by
+   *  both saveAsPng and printArt. */
+  async function compositeToBlob(): Promise<Blob | null> {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return null;
     const out = document.createElement("canvas");
     const dpr = window.devicePixelRatio || 1;
     out.width = LOGICAL_W * dpr;
     out.height = LOGICAL_H * dpr;
     const octx = out.getContext("2d");
-    if (!octx) return;
-    // Paper background.
+    if (!octx) return null;
     octx.fillStyle = "#FFFEF7";
     octx.fillRect(0, 0, out.width, out.height);
-
-    // Render the template SVG first (so paint is on top).
     if (template.svg) {
       const svgSource = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LOGICAL_W} ${LOGICAL_H}" width="${out.width}" height="${out.height}">${template.svg}</svg>`;
       const blob = new Blob([svgSource], { type: "image/svg+xml" });
@@ -254,35 +524,65 @@ export default function PaintCanvas() {
         img.src = url;
       });
     }
-
-    // Composite the paint canvas on top.
     octx.drawImage(canvas, 0, 0, out.width, out.height);
+    return new Promise((resolve) =>
+      out.toBlob((b) => resolve(b), "image/png"),
+    );
+  }
 
-    out.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
+  async function saveAsPng() {
+    const blob = await compositeToBlob();
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `wondertales-art-${template.id}-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    // Celebrate
+    setSavedToast(true);
+    window.setTimeout(() => setSavedToast(false), 2400);
+  }
+
+  async function printArt() {
+    const blob = await compositeToBlob();
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const w = window.open("", "_blank", "noopener,noreferrer");
+    if (!w) {
+      // Popup blocked — fall back to download.
       const a = document.createElement("a");
       a.href = url;
       a.download = `wondertales-art-${template.id}-${Date.now()}.png`;
-      document.body.appendChild(a);
       a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, "image/png");
+      return;
+    }
+    w.document.write(
+      `<html><head><title>Print artwork</title><style>
+        @page { margin: 12mm; }
+        html, body { margin: 0; background: #fff; }
+        img { display: block; width: 100%; max-height: 100vh; object-fit: contain; }
+      </style></head><body>
+        <img src="${url}" onload="window.focus(); window.print();" />
+      </body></html>`,
+    );
+    w.document.close();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 
   const canUndo = undoStack.current.length > 0;
   const canRedo = redoStack.current.length > 0;
-  // Reference undoTick so React doesn't warn about the unused state.
   void undoTick;
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-[#FFFDD0] overflow-hidden">
+    <div className="wt-paint-root fixed inset-0 flex flex-col bg-[#FFFDD0] overflow-hidden">
       {/* Top bar */}
-      <header className="flex-shrink-0 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 bg-white border-b border-[#E5E5E5] shadow-sm">
+      <header className="wt-paint-topbar flex-shrink-0 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 bg-white border-b border-[#E5E5E5] shadow-sm">
         <Link
-          href="/child/learn"
-          aria-label="Back to learning area"
+          href="/child/dashboard"
+          aria-label="Back to home"
           className="bg-[#FFFDD0] hover:bg-[#FFF8DC] p-2 rounded-xl text-[#3D3548] flex-shrink-0 active:scale-95 transition-transform"
         >
           <ArrowLeft size={18} aria-hidden />
@@ -295,41 +595,55 @@ export default function PaintCanvas() {
           onClick={() => setGalleryOpen(true)}
           className="inline-flex items-center gap-1.5 bg-[#FFD93D] hover:bg-[#F5C84B] text-[#3D3548] px-3 py-2 rounded-xl font-black text-xs sm:text-sm shadow active:scale-95 transition-transform whitespace-nowrap"
         >
-          <ImageIcon size={16} aria-hidden /> Pictures
+          <ImageIcon size={16} aria-hidden />{" "}
+          <span className="hidden sm:inline">Pictures</span>
+        </button>
+        <button
+          type="button"
+          onClick={printArt}
+          aria-label="Print"
+          className="inline-flex items-center justify-center bg-white border border-[#E5E5E5] hover:bg-[#FFFDD0] text-[#3D3548] w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl font-black text-xs sm:text-sm shadow-sm active:scale-95 transition-transform whitespace-nowrap"
+        >
+          <Printer size={16} aria-hidden />
+          <span className="hidden sm:inline ml-1.5">Print</span>
         </button>
         <button
           type="button"
           onClick={saveAsPng}
           className="inline-flex items-center gap-1.5 bg-[#E96479] hover:bg-[#D85368] text-white px-3 py-2 rounded-xl font-black text-xs sm:text-sm shadow active:scale-95 transition-transform whitespace-nowrap"
         >
-          <Download size={16} aria-hidden /> Save
+          <Download size={16} aria-hidden />{" "}
+          <span className="hidden sm:inline">Save</span>
         </button>
       </header>
 
+      {/* Tool-strip + canvas stack.
+          Default: column (tool strip above canvas). Landscape phone /
+          short-viewport: row (tool strip on the right of the canvas) —
+          handled by the CSS at the bottom of this component. */}
+      <div className="wt-paint-stack flex-1 min-h-0 flex flex-col">
       {/* Tool strip */}
-      <div className="flex-shrink-0 bg-white border-b border-[#E5E5E5] overflow-x-auto">
-        <div className="flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-2 sm:py-3 min-w-fit">
+      <div className="wt-paint-toolstrip relative flex-shrink-0 bg-white border-b border-[#E5E5E5] overflow-x-auto">
+        <div className="wt-paint-toolstrip-inner flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-2 sm:py-3 min-w-fit">
           {/* Colours */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="wt-paint-group flex items-center gap-1.5 sm:gap-2">
             {COLORS.map((c) => {
-              const active = c === color && tool === "brush";
+              const active = c === color && tool !== "eraser";
               return (
                 <button
                   key={c}
                   type="button"
                   onClick={() => {
                     setColor(c);
-                    setTool("brush");
+                    if (tool === "eraser") setTool("brush");
                   }}
                   aria-label={`Colour ${c}`}
                   aria-pressed={active}
-                  className={`rounded-full transition-transform active:scale-90 ${
+                  className={`rounded-full transition-transform active:scale-90 w-7 h-7 sm:w-8 sm:h-8 ${
                     active ? "scale-110 ring-4 ring-offset-2 ring-[#3D3548]/30" : ""
                   }`}
                   style={{
                     background: c,
-                    width: 32,
-                    height: 32,
                     border:
                       c === "#FFFFFF"
                         ? "2px solid #D1D5DB"
@@ -341,10 +655,10 @@ export default function PaintCanvas() {
             })}
           </div>
 
-          <div className="h-8 w-px bg-[#E5E5E5] flex-shrink-0" />
+          <div className="wt-paint-divider h-8 w-px bg-[#E5E5E5] flex-shrink-0" />
 
           {/* Brush sizes */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="wt-paint-group flex items-center gap-1.5 sm:gap-2">
             {BRUSH_SIZES.map((b) => {
               const active = b.value === size;
               return (
@@ -354,10 +668,8 @@ export default function PaintCanvas() {
                   onClick={() => setSize(b.value)}
                   aria-label={`Brush size ${b.label}`}
                   aria-pressed={active}
-                  className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all active:scale-90 ${
-                    active
-                      ? "bg-[#FFD93D] shadow"
-                      : "bg-[#F8F9FA] hover:bg-[#FFF6CC]"
+                  className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl transition-all active:scale-90 ${
+                    active ? "bg-[#FFD93D] shadow" : "bg-[#F8F9FA] hover:bg-[#FFF6CC]"
                   }`}
                 >
                   <span
@@ -372,42 +684,47 @@ export default function PaintCanvas() {
             })}
           </div>
 
-          <div className="h-8 w-px bg-[#E5E5E5] flex-shrink-0" />
+          <div className="wt-paint-divider h-8 w-px bg-[#E5E5E5] flex-shrink-0" />
 
           {/* Tools */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
+          <div className="wt-paint-group flex items-center gap-1.5 sm:gap-2">
+            <ToolButton
+              label="Brush"
+              active={tool === "brush"}
               onClick={() => setTool("brush")}
-              aria-label="Brush"
-              aria-pressed={tool === "brush"}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all active:scale-90 ${
-                tool === "brush"
-                  ? "bg-[#FFD93D] text-[#3D3548] shadow"
-                  : "bg-[#F8F9FA] text-[#707070] hover:bg-[#FFF6CC]"
-              }`}
             >
               <Paintbrush size={18} aria-hidden />
-            </button>
-            <button
-              type="button"
+            </ToolButton>
+            <ToolButton
+              label="Fill"
+              active={tool === "fill"}
+              onClick={() => setTool("fill")}
+            >
+              <PaintBucket size={18} aria-hidden />
+            </ToolButton>
+            <ToolButton
+              label="Sticker"
+              active={tool === "sticker"}
+              onClick={() => {
+                setTool("sticker");
+                setStickerOpen((v) => !v);
+              }}
+            >
+              <StickerIcon size={18} aria-hidden />
+            </ToolButton>
+            <ToolButton
+              label="Eraser"
+              active={tool === "eraser"}
               onClick={() => setTool("eraser")}
-              aria-label="Eraser"
-              aria-pressed={tool === "eraser"}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all active:scale-90 ${
-                tool === "eraser"
-                  ? "bg-[#FFD93D] text-[#3D3548] shadow"
-                  : "bg-[#F8F9FA] text-[#707070] hover:bg-[#FFF6CC]"
-              }`}
             >
               <Eraser size={18} aria-hidden />
-            </button>
+            </ToolButton>
           </div>
 
-          <div className="h-8 w-px bg-[#E5E5E5] flex-shrink-0" />
+          <div className="wt-paint-divider h-8 w-px bg-[#E5E5E5] flex-shrink-0" />
 
           {/* Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="wt-paint-group flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={undo}
@@ -436,23 +753,34 @@ export default function PaintCanvas() {
             </button>
           </div>
         </div>
+        {/* Scroll-hint fade gradient — sits over the right edge of the
+            tool strip on phone so the kid sees there's more content
+            past the visible area. Hidden in landscape (vertical strip
+            doesn't need it). */}
+        <div
+          aria-hidden
+          className="wt-paint-toolstrip-fade pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent sm:w-10"
+        />
       </div>
 
       {/* Canvas area */}
       <div
         ref={wrapperRef}
-        className="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-hidden bg-gradient-to-br from-[#FFFDD0] to-[#FFF1E5]"
+        className="wt-paint-canvas-wrap flex-1 min-h-0 flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-hidden bg-gradient-to-br from-[#FFFDD0] to-[#FFF1E5] relative"
       >
         <div
-          className="relative rounded-3xl shadow-xl overflow-hidden bg-[#FFFEF7] border-4 border-white"
+          className="wt-paint-canvas-card relative rounded-3xl shadow-xl overflow-hidden bg-[#FFFEF7] border-4 border-white"
           style={{
             aspectRatio: `${LOGICAL_W} / ${LOGICAL_H}`,
-            width: "min(100%, calc((100vh - 220px) * (1000 / 750)))",
+            // 100dvh (dynamic viewport height) so the canvas accounts
+            // for iOS Safari's collapsing URL bar — `100vh` would
+            // briefly oversize the canvas at first paint, then snap.
+            width:
+              "min(100%, calc((100dvh - 220px) * (1000 / 750)))",
             maxWidth: "100%",
             maxHeight: "100%",
           }}
         >
-          {/* Template outline behind the canvas */}
           {template.svg && (
             <svg
               viewBox={`0 0 ${LOGICAL_W} ${LOGICAL_H}`}
@@ -461,7 +789,6 @@ export default function PaintCanvas() {
               dangerouslySetInnerHTML={{ __html: template.svg }}
             />
           )}
-          {/* Drawing canvas */}
           <canvas
             ref={canvasRef}
             onPointerDown={onPointerDown}
@@ -469,11 +796,105 @@ export default function PaintCanvas() {
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
             onPointerLeave={onPointerEnd}
-            className="absolute inset-0 w-full h-full cursor-crosshair"
-            style={{ touchAction: "none" }}
+            onPointerEnter={updateCursorPreview}
+            className="absolute inset-0 w-full h-full"
+            style={{
+              touchAction: "none",
+              cursor: tool === "sticker" ? "default" : "none",
+            }}
+          />
+          {/* Brush preview cursor */}
+          <div
+            ref={cursorRef}
+            aria-hidden
+            className="absolute pointer-events-none rounded-full"
+            style={{
+              transform: "translate(-50%, -50%)",
+              borderWidth: 2,
+              borderStyle: "solid",
+              borderColor: color,
+              transition: "opacity 120ms ease",
+              opacity: 0,
+              boxShadow: "0 0 6px rgba(0,0,0,0.15)",
+            }}
           />
         </div>
+
+        {/* Sticker picker tray — opens when sticker tool is selected */}
+        {stickerOpen && (
+          <div
+            role="dialog"
+            aria-label="Choose a sticker"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white rounded-3xl shadow-2xl border-2 border-[#FFD93D] p-3 sm:p-4 max-w-[92vw]"
+            style={{
+              animation: "wt-sticker-tray-in 200ms cubic-bezier(0.34, 1.56, 0.64, 1) both",
+            }}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-black uppercase tracking-wider text-[#707070]">
+                Sticker
+              </p>
+              <button
+                type="button"
+                onClick={() => setStickerOpen(false)}
+                aria-label="Close stickers"
+                className="p-1 rounded-lg hover:bg-[#FFFDD0] text-[#707070]"
+              >
+                <X size={14} aria-hidden />
+              </button>
+            </div>
+            <div className="grid grid-cols-6 sm:grid-cols-9 gap-1.5 sm:gap-2">
+              {STICKERS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setSticker(s);
+                  }}
+                  aria-label={`Sticker ${s}`}
+                  aria-pressed={s === sticker}
+                  className={`flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl transition-all active:scale-90 text-2xl ${
+                    s === sticker
+                      ? "bg-[#FFD93D] shadow ring-2 ring-[#E96479]/40"
+                      : "bg-[#F8F9FA] hover:bg-[#FFF6CC]"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] font-bold text-[#A0A0A0] mt-2 text-center">
+              Tap the canvas to drop. Brush size = sticker size.
+            </p>
+          </div>
+        )}
+
+        {/* Saved-toast celebration */}
+        {savedToast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-white rounded-3xl shadow-2xl border-4 border-[#FFD93D] px-5 py-3 flex items-center gap-3 max-w-md w-[calc(100%-2rem)]"
+            style={{
+              animation:
+                "wt-save-toast-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both",
+            }}
+          >
+            <div className="flex-shrink-0">
+              <WonderOwl mood="celebrating" size={56} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-black text-[#3D3548] text-base leading-tight">
+                Beautiful art saved!
+              </p>
+              <p className="text-xs font-bold text-[#707070] mt-0.5 truncate">
+                Check your downloads folder.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
+      </div>{/* /wt-paint-stack */}
 
       {/* Template gallery */}
       {galleryOpen && (
@@ -483,10 +904,6 @@ export default function PaintCanvas() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm"
           onClick={() => setGalleryOpen(false)}
         >
-          {/* The card itself is overflow-hidden so the rounded
-              corners stay crisp; the scroll lives on the inner body
-              and uses .no-scrollbar so the coral pill scrollbar
-              from globals.css doesn't punch through the border. */}
           <div
             onClick={(e) => e.stopPropagation()}
             className="relative bg-white rounded-3xl shadow-2xl border-4 border-[#FFD93D] max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden"
@@ -548,6 +965,98 @@ export default function PaintCanvas() {
           </div>
         </div>
       )}
+
+      <style>{`
+        @keyframes wt-sticker-tray-in {
+          from { transform: translate(-50%, 24px); opacity: 0; }
+          to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        @keyframes wt-save-toast-in {
+          from { transform: translate(-50%, -16px); opacity: 0; }
+          to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        /* Landscape phone layout. When the viewport is short AND wide
+           (e.g. iPhone rotated, small Android tablet in landscape) the
+           default stacked layout leaves the canvas as a sliver because
+           the header + tool strip eat most of the height. Flip to a
+           side-by-side layout: tool strip becomes a vertical column
+           pinned to the right, canvas gets the full remaining width
+           and the FULL viewport height (minus the header). */
+        @media (max-height: 540px) and (orientation: landscape) {
+          .wt-paint-stack {
+            flex-direction: row !important;
+          }
+          .wt-paint-toolstrip {
+            border-bottom: none !important;
+            border-left: 1px solid #E5E5E5;
+            overflow-x: hidden !important;
+            overflow-y: auto;
+            flex-shrink: 0;
+            width: auto;
+            height: 100%;
+            order: 2;
+          }
+          .wt-paint-toolstrip-inner {
+            flex-direction: column !important;
+            min-width: 0 !important;
+            padding: 8px 6px !important;
+            gap: 10px !important;
+            align-items: center;
+          }
+          .wt-paint-toolstrip .wt-paint-group {
+            flex-direction: column;
+            gap: 6px;
+          }
+          .wt-paint-divider {
+            height: 1px !important;
+            width: 28px !important;
+          }
+          /* The right-side fade hint only makes sense for the
+             horizontal scrollable strip; hide it when the strip is
+             vertical. */
+          .wt-paint-toolstrip-fade {
+            display: none !important;
+          }
+          .wt-paint-canvas-wrap {
+            order: 1;
+            padding: 6px !important;
+          }
+          .wt-paint-canvas-card {
+            width: min(100%, calc((100dvh - 64px) * (1000 / 750))) !important;
+            max-height: calc(100dvh - 64px) !important;
+            border-width: 2px !important;
+          }
+        }
+      `}</style>
     </div>
+  );
+}
+
+function ToolButton({
+  label,
+  active,
+  onClick,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={active}
+      className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all active:scale-90 ${
+        active
+          ? "bg-[#FFD93D] text-[#3D3548] shadow"
+          : "bg-[#F8F9FA] text-[#707070] hover:bg-[#FFF6CC]"
+      }`}
+    >
+      {children}
+    </button>
   );
 }

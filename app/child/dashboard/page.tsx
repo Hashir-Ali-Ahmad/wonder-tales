@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Sparkles, BookOpen, Play, Library, Film, Music, Gamepad2, Star } from "lucide-react";
+import { Sparkles, BookOpen, Play, Library, Film, Music, Gamepad2, Star, Palette } from "lucide-react";
 import AvatarDisplay from "@/components/AvatarDisplay";
 import AmbientBackground from "@/components/AmbientBackground";
 import ShopThemeBackdrop from "@/components/shop/ShopThemeBackdrop";
@@ -285,6 +285,17 @@ export default async function ChildDashboard() {
           //   pattern: "none",
           //   tilt: "-1",
           // },
+          {
+            href: "/child/draw",
+            gradient: "linear-gradient(135deg, #E11D48 0%, #F97316 50%, #FACC15 100%)",
+            solid: "#E11D48",
+            title: "Drawing Studio",
+            desc: "Paint, colour-in and create!",
+            emoji: "🎨",
+            Icon: Palette,
+            pattern: "stripes",
+            tilt: "-1",
+          },
           {
             href: "/child/games",
             gradient: "linear-gradient(135deg, #4338CA 0%, #818CF8 100%)",

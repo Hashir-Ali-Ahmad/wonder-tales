@@ -6,7 +6,7 @@ import StickerSlot from "@/components/StickerSlot";
 import EntranceStagger from "@/components/premium/EntranceStagger";
 import TraceLetterModal from "@/components/learn/TraceLetterModal";
 import { speak } from "@/lib/speech-utils";
-import { STICKER_GROUPS, type StickerMeta } from "@/lib/stickers";
+import { STICKER_GROUPS, isStickerGlyph, type StickerMeta } from "@/lib/stickers";
 import {
   ENGLISH_UPPERCASE,
   ENGLISH_LOWERCASE,
@@ -57,7 +57,13 @@ export default function StickerAlbumClient({ earnedOrdered }: Props) {
   const [active, setActive] = useState<LetterPath | null>(null);
 
   // Recent = last N unlocks (chronological → reverse for "newest first").
+  // Defensive filter: drop anything that isn't an actual sticker glyph
+  // (namespaced reading-ladder keys like `read_blend:24` share the
+  // `progress.masteredLetters` array but aren't part of the Sticker
+  // Book — they'd render as `read_blend:24` text inside the GOT IT
+  // pill if we let them through).
   const recentMetas: StickerMeta[] = recent
+    .filter(isStickerGlyph)
     .slice(-RECENT_LIMIT)
     .reverse()
     .map((g) => {

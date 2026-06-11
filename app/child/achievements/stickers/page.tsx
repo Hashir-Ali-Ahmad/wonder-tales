@@ -6,7 +6,7 @@ import Child from "@/models/Child";
 import PremiumHero from "@/components/premium/PremiumHero";
 import AnimatedSectionBg from "@/components/premium/AnimatedSectionBg";
 import StickerAlbumClient from "@/components/StickerAlbumClient";
-import { TOTAL_STICKERS } from "@/lib/stickers";
+import { TOTAL_STICKERS, filterStickerGlyphs } from "@/lib/stickers";
 
 /**
  * Sticker book — every glyph the kid masters becomes a permanent
@@ -32,9 +32,20 @@ export default async function StickerBookPage() {
     .lean<{ progress?: { masteredLetters?: string[] } }>();
   if (!child) redirect("/auth/signin");
 
-  const earnedOrdered: string[] = child.progress?.masteredLetters || [];
+  // `progress.masteredLetters` is shared storage that also holds
+  // namespaced reading-ladder + Qaida + Asma mastery keys
+  // (`read_blend:24`, `qaida:ا`, etc.). Filter down to actual sticker
+  // glyphs so the count + grid only reflect what the Sticker Book
+  // tracks — otherwise the meter shows "265 of 98 stickers · 270%
+  // complete" and the Recently-Earned row renders the raw module
+  // keys as if they were stickers.
+  const allMastered: string[] = child.progress?.masteredLetters || [];
+  const earnedOrdered = filterStickerGlyphs(allMastered);
   const earnedCount = earnedOrdered.length;
-  const pct = Math.round((earnedCount / TOTAL_STICKERS) * 100);
+  const pct = Math.min(
+    100,
+    Math.round((earnedCount / TOTAL_STICKERS) * 100),
+  );
 
   return (
     <div className="h-full overflow-y-auto bg-[#FFFDD0] p-4 sm:p-6 md:p-10 relative">
