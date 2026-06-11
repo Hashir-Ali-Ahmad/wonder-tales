@@ -351,11 +351,17 @@ textarea:focus-visible,
   border-radius: 6px;
 }
 
-/* Soft / Bedtime mode: applied to <body> via SoftMode component after dusk
-   or when the user toggles it manually. Cuts blue light + slightly dims to
-   reduce melatonin suppression near sleep — backed by AAO guidance. */
+/* Soft / Bedtime mode: applied to <body> via SoftMode component after
+   dusk or when the user toggles it manually. Cuts blue light + slightly
+   dims to reduce melatonin suppression near sleep — backed by AAO
+   guidance.
+   Tuned-down version: previous filter (sepia 0.18 / brightness 0.94 /
+   saturate 0.9) read as "a yellow-green overlay is on my screen" when
+   it auto-activated in the evening — multiple parents flagged it as
+   a bug. Cut sepia by half + bumped brightness so the warm tint is a
+   suggestion, not a dim cast. */
 body.soft-mode {
-  filter: sepia(0.18) hue-rotate(-8deg) brightness(0.94) saturate(0.9);
+  filter: sepia(0.08) hue-rotate(-4deg) brightness(0.98) saturate(0.95);
   transition: filter 0.6s ease;
 }
 
