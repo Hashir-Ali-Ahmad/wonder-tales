@@ -219,6 +219,17 @@ const MODULES: LearnModule[] = [
     pattern: "stripes",
     tilt: "1",
   },
+  {
+    title: "Drawing Studio",
+    desc: "Paint, colour-in and create — pick a picture or go blank!",
+    Icon: Palette,
+    link: "/child/draw",
+    gradient: "linear-gradient(135deg, #E11D48 0%, #F97316 50%, #FACC15 100%)",
+    solid: "#E11D48",
+    pattern: "dots",
+    tilt: "-1",
+    badge: "PAINT",
+  },
 ];
 
 export default function LearningHub() {

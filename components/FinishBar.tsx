@@ -22,6 +22,7 @@ const HIDDEN_PATHS = [
   "/child/games/word-race",
   "/child/games/pop-the-bubble",
   "/child/games/maze-runner",
+  "/child/draw",
   "/child/achievements",
   "/child/stories",
   "/child/books",
