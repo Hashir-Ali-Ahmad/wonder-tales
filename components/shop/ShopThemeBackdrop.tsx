@@ -214,13 +214,17 @@ function Flower({ x, y, color }: { x: string; y: string; color: string }) {
 function Jungle({ style }: { style: React.CSSProperties }) {
   return (
     <div style={style} aria-hidden>
-      {/* Warm canopy backdrop */}
+      {/* Warm canopy backdrop. Previous bottom stop was deep emerald
+          `#065F46` which, at the dashboard's 0.5 opacity, still read as
+          "a dark band across the bottom of my screen". Lightened to a
+          fresh forest green so the scene reads as canopy/grass, not a
+          dim cave. */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(180deg, #FEF3C7 0%, #FDE68A 25%, #BBF7D0 65%, #065F46 100%)",
+            "linear-gradient(180deg, #FEF3C7 0%, #FDE68A 22%, #BBF7D0 60%, #34D399 100%)",
         }}
       />
       {/* Sun + rays in the upper-left */}
@@ -448,15 +452,20 @@ function Butterfly({
 function Space({ style }: { style: React.CSSProperties }) {
   return (
     <div style={style} aria-hidden>
-      {/* Night sky gradient */}
+      {/* Twilight sky gradient. Was solid midnight navy (#1E1B4B →
+          #312E81 → #4338CA) which read as "the whole page is dark"
+          when sitting behind the cards. Lightened to a dusk-violet
+          gradient so the scene still feels like space-at-evening but
+          the warm cream of the page can still register through the
+          backdrop's opacity. */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "radial-gradient(ellipse at 30% 20%, rgba(124,58,237,0.45), transparent 55%)," +
-            "radial-gradient(ellipse at 70% 80%, rgba(56,189,248,0.35), transparent 55%)," +
-            "linear-gradient(160deg, #1E1B4B 0%, #312E81 50%, #4338CA 100%)",
+            "radial-gradient(ellipse at 30% 20%, rgba(192,132,252,0.45), transparent 55%)," +
+            "radial-gradient(ellipse at 70% 80%, rgba(125,211,252,0.40), transparent 55%)," +
+            "linear-gradient(160deg, #6D5BB8 0%, #7C6FCC 50%, #A78BFA 100%)",
         }}
       />
       {/* Starfield — large + small twinkling stars */}
@@ -635,13 +644,15 @@ function Starfield() {
 function MosqueLights({ style }: { style: React.CSSProperties }) {
   return (
     <div style={style} aria-hidden>
-      {/* Sunset sky */}
+      {/* Sunset sky. Was indigo-at-top (#312E81) which made the top of
+          the page feel cave-dark behind the cards. Brightened to a warm
+          dusk so the gradient reads as evening glow, not midnight. */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(180deg, #312E81 0%, #5B21B6 35%, #BE185D 65%, #F59E0B 92%, #FCD34D 100%)",
+            "linear-gradient(180deg, #818CF8 0%, #C084FC 30%, #F472B6 60%, #FBBF24 90%, #FCD34D 100%)",
         }}
       />
 

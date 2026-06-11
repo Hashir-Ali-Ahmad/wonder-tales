@@ -28,7 +28,7 @@ const DEFAULTS: ScreenSafety = {
   calmMode: false,
   colorBlindMode: false,
   distanceWarningEnabled: false,
-  softMode: "auto",
+  softMode: "off",
 };
 
 const LS_KEY = "wt-screen-safety";

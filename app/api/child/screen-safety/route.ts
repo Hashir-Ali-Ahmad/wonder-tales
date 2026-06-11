@@ -14,7 +14,7 @@ const DEFAULTS = {
   calmMode: false,
   colorBlindMode: false,
   distanceWarningEnabled: false,
-  softMode: "auto" as "auto" | "on" | "off",
+  softMode: "off" as "auto" | "on" | "off",
 };
 
 /**

@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import { cacheStories, getAllCachedStories, getCachedStoryIds } from "@/lib/offline-storage";
 import EmptyState from "@/components/EmptyState";
 import StoryCardArt from "@/components/StoryCardArt";
+import { formatShortDate } from "@/lib/format-date";
 import GlassCard from "@/components/premium/GlassCard";
 import EntranceStagger from "@/components/premium/EntranceStagger";
 
@@ -192,7 +193,7 @@ export default function MagicBookshelf() {
                   <div className="flex items-center justify-between text-xs font-bold text-[#707070] uppercase tracking-wider">
                     <span className="flex items-center gap-1.5">
                       <Clock size={12} />
-                      {new Date(story.createdAt).toLocaleDateString()}
+                      {formatShortDate(story.createdAt)}
                     </span>
                     <span
                       className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-white/60 group-hover:gap-2 transition-all"

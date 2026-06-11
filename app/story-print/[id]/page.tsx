@@ -6,6 +6,7 @@ import Story from "@/models/Story";
 import Child from "@/models/Child";
 import PrintTrigger from "./PrintTrigger";
 import PrintButton from "./PrintButton";
+import { formatLongDate } from "@/lib/format-date";
 
 export const metadata = {
   title: "Save Story as PDF",
@@ -66,13 +67,7 @@ export default async function StoryPrintPage({
   }
 
   const isUrdu = story.language === "urdu" || /[؀-ۿ]/.test(story.content);
-  const created = story.createdAt
-    ? new Date(story.createdAt).toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "";
+  const created = story.createdAt ? formatLongDate(story.createdAt) : "";
 
   return (
     <div className="bg-[#FFFDD0] text-[#3D3548] min-h-screen">

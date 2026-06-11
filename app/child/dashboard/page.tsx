@@ -93,10 +93,12 @@ export default async function ChildDashboard() {
       </div>
       {/* v6.7 — paint the kid's equipped shop theme behind the cards
           as a full illustrated scene (Truck Art, Jungle, Space, Mosque
-          of Lights). Opacity 0.85 lets the scene really show; the
-          dashboard cards sit on top with solid-colour gradients so
-          readability is unaffected. */}
-      <ShopThemeBackdrop opacity={0.85} />
+          of Lights). Opacity 0.5 was 0.85 — at the higher value, dark
+          themes (Jungle's emerald bottom + Space's midnight navy) bled
+          through the cards strongly enough that parents read it as
+          "a dark overlay is covering the screen". 0.5 keeps the scene
+          recognisable but lets the warm cream page bg breathe through. */}
+      <ShopThemeBackdrop opacity={0.5} />
 
       {/* Slim Header — avatar + name + level only. Everything else lives
           inside the hamburger menu so the dashboard cards have room. */}
@@ -269,17 +271,20 @@ export default async function ChildDashboard() {
             pattern: "none",
             tilt: "1",
           },
-          {
-            href: "/child/poems",
-            gradient: "linear-gradient(135deg, #DB2777 0%, #F9A8D4 100%)",
-            solid: "#DB2777",
-            title: "Poems & Rhymes",
-            desc: "AI creates rhymes just for you!",
-            emoji: "🎵",
-            Icon: Music,
-            pattern: "none",
-            tilt: "-1",
-          },
+          // TEMP: Poems & Rhymes tile hidden from the kid dashboard
+          // until the Hinglish-leak fix in /api/child/poems/generate is
+          // verified across more topics. Uncomment to restore.
+          // {
+          //   href: "/child/poems",
+          //   gradient: "linear-gradient(135deg, #DB2777 0%, #F9A8D4 100%)",
+          //   solid: "#DB2777",
+          //   title: "Poems & Rhymes",
+          //   desc: "AI creates rhymes just for you!",
+          //   emoji: "🎵",
+          //   Icon: Music,
+          //   pattern: "none",
+          //   tilt: "-1",
+          // },
           {
             href: "/child/games",
             gradient: "linear-gradient(135deg, #4338CA 0%, #818CF8 100%)",

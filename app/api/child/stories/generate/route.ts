@@ -8,6 +8,10 @@ import { authOptions } from "@/lib/auth";
 import { rateLimit, getRateLimitKey } from "@/lib/rate-limit";
 import { checkAndAwardBadges } from "@/lib/badges-server";
 import { moderateContent, logModerationFailure } from "@/lib/content-moderation";
+import {
+  validateLanguagePurity,
+  type LanguageMode,
+} from "@/lib/language-purity";
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
@@ -61,42 +65,112 @@ export async function POST(req: Request) {
 
     await dbConnect();
 
-    const langInstruction = language === "urdu"
-      ? `Write the ENTIRE story in Pakistani Urdu using ONLY Urdu/Arabic script (نستعلیق). The title, content, and moralSummary must ALL be in Urdu.
-STRICTLY FORBIDDEN: Do NOT use Hindi, Devanagari, or any non-Arabic script characters. Every character must be from the Urdu alphabet.
-Use simple Urdu vocabulary that a Pakistani child aged 3-8 would understand.`
-      : "Write the story in simple English suitable for children.";
+    /**
+     * Build the language instruction, optionally in "strict" mode for
+     * the retry after a first attempt leaked the wrong script /
+     * Hinglish vocabulary.
+     */
+    function langInstruction(strict: boolean): string {
+      if (language === "urdu") {
+        return [
+          "Write the ENTIRE story in Pakistani Urdu using ONLY Urdu/Arabic script (نستعلیق).",
+          "The title, content, and moralSummary must ALL be in Urdu.",
+          "STRICTLY FORBIDDEN: Do NOT use Hindi, Devanagari, or any non-Arabic-script characters.",
+          "Every character must come from the Urdu alphabet (ا ب پ ت ٹ ث ج چ ح خ د ڈ ذ ر ڑ ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ہ ی ے).",
+          "Do NOT include any English words, transliterations, or Latin letters anywhere.",
+          "Use simple Urdu vocabulary a Pakistani child aged 3-8 understands.",
+          strict
+            ? "PREVIOUS ATTEMPT FAILED: your output contained either Devanagari script or Latin words. Try again — output ONLY Urdu script characters and Urdu punctuation."
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      }
+      return [
+        "Write the story in simple, standard English vocabulary only — suitable for a 5-year-old British or American child.",
+        "STRICTLY FORBIDDEN: Do NOT use any Hindi, Urdu, or Hinglish words — no 'yaar', 'achha', 'bhai', 'kya', 'hai', 'roti', 'chai', 'didi', 'dada', 'nani', 'pyar', etc.",
+        "Do NOT include any Devanagari, Arabic, or non-Latin characters anywhere — not in the title, content, or moralSummary.",
+        "Every word must be a real, standard English word in a standard English dictionary.",
+        strict
+          ? "PREVIOUS ATTEMPT FAILED: your output contained either non-English script or Hindi/Urdu transliterations. Try again — use ONLY plain standard English."
+          : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    }
 
-    const systemPrompt = `You are a children's storyteller for WonderTales.
-    Design a short, engaging, and age-appropriate story for a child.
-    The story should be at a ${level} level.
-    Theme: ${theme}
-    Main Character: ${character}
-    Moral: ${moral}
+    interface StoryResponse {
+      title: string;
+      content: string;
+      moralSummary: string;
+    }
 
-    ${langInstruction}
+    async function generateOnce(strict: boolean): Promise<StoryResponse> {
+      const systemPrompt = `You are a children's storyteller for WonderTales.
+Design a short, engaging, and age-appropriate story for a child.
+The story should be at a ${level} level.
+Theme: ${theme}
+Main Character: ${character}
+Moral: ${moral}
 
-    Structure the response as a JSON object with:
-    - title: A catchy title
-    - content: The story text (length: 150-300 words)
-    - moralSummary: A one-sentence summary of the moral
+${langInstruction(strict)}
 
-    Ensure the content is simple, vibrant, and safe. Avoid any scary or inappropriate themes.`;
+Structure the response as a JSON object with:
+- title: A catchy title
+- content: The story text (length: 150-300 words)
+- moralSummary: A one-sentence summary of the moral
 
-    const completion = await groq.chat.completions.create({
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: "Generate the story now." },
-      ],
-      model: "llama-3.3-70b-versatile",
-      response_format: { type: "json_object" },
-      temperature: 0.7,
-    });
+Ensure the content is simple, vibrant, and safe. Avoid any scary or inappropriate themes.`;
 
-    const response = JSON.parse(completion.choices[0].message.content || "{}");
+      const completion = await groq.chat.completions.create({
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: "Generate the story now." },
+        ],
+        model: "llama-3.3-70b-versatile",
+        response_format: { type: "json_object" },
+        // Lower temperature on the strict retry so the model focuses on
+        // rule compliance over creativity.
+        temperature: strict ? 0.4 : 0.7,
+      });
+      const parsed = JSON.parse(completion.choices[0].message.content || "{}");
+      return {
+        title: parsed.title || "",
+        content: parsed.content || "",
+        moralSummary: parsed.moralSummary || "",
+      };
+    }
 
-    // Content moderation: score the generated story before saving.
-    const storyText = `${response.title || ""} ${response.content || ""} ${response.moralSummary || ""}`;
+    // First attempt → purity check → strict retry if needed.
+    let response = await generateOnce(false);
+    let storyText = `${response.title} ${response.content} ${response.moralSummary}`;
+    let purity = validateLanguagePurity(storyText, language as LanguageMode);
+
+    if (!purity.ok) {
+      console.warn(
+        `[stories/generate] purity failed (${language}): ${purity.reason} — retrying`,
+      );
+      response = await generateOnce(true);
+      storyText = `${response.title} ${response.content} ${response.moralSummary}`;
+      purity = validateLanguagePurity(storyText, language as LanguageMode);
+    }
+
+    if (!purity.ok) {
+      console.warn(
+        `[stories/generate] purity failed twice (${language}): ${purity.reason}`,
+      );
+      return NextResponse.json(
+        {
+          error:
+            language === "urdu"
+              ? "We couldn't write a clean Urdu story this time. Please try again!"
+              : "We couldn't write a clean English story this time. Please try again!",
+        },
+        { status: 422 },
+      );
+    }
+
+    // Content moderation on the verified-pure text.
     const modResult = await moderateContent(storyText);
     if (!modResult.safe) {
       await logModerationFailure("story", storyText, modResult.score, modResult.reason || "Low safety score");

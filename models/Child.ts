@@ -127,13 +127,20 @@ const ChildSchema = new Schema(
       // tell the kid to sit a bit further from the screen. We deliberately
       // do not use the camera by default; it is a time-based reminder.
       distanceWarningEnabled: { type: Boolean, default: false },
-      // Soft / bedtime warm-tint mode. "auto" applies the filter between
-      // 19:00 and 07:00; "on" forces it; "off" disables it. Persisted
-      // per-child so the preference follows the kid across devices.
+      // Soft / bedtime warm-tint mode. "auto" applies the filter
+      // between 19:00 and 07:00; "on" forces it; "off" disables it.
+      // Persisted per-child so the preference follows the kid across
+      // devices.
+      // Default changed from "auto" → "off" in v6.8.1 — auto-on at
+      // dusk surprised parents who read the warm tint as "the screen
+      // is dimmed / something is wrong" rather than an intentional
+      // bedtime feature. Soft mode is now opt-in via the comfort dock
+      // or the parent's Screen Time settings, with auto / on / off
+      // still available there.
       softMode: {
         type: String,
         enum: ["auto", "on", "off"],
-        default: "auto",
+        default: "off",
       },
     },
   },

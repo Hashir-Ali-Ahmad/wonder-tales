@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import Story from "@/models/Story";
+import { formatShortDate } from "@/lib/format-date";
 
 interface StoryRow {
   _id: string;
@@ -130,7 +131,7 @@ export default async function StoryHistoryPage({
                       <span className="truncate">by {childMeta?.name || "Unknown"}</span>
                       <span className="flex items-center gap-1 whitespace-nowrap">
                         <Calendar size={12} />
-                        {new Date(s.createdAt).toLocaleDateString()}
+                        {formatShortDate(s.createdAt)}
                       </span>
                     </div>
                     <Link

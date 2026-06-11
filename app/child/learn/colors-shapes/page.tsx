@@ -60,7 +60,7 @@ export default function ColorsShapesPage() {
   const visited = visitedColors.size + visitedShapes.size;
 
   return (
-    <div className="min-h-screen bg-[#FFFDD0] p-6">
+    <div className="h-full overflow-y-auto bg-[#FFFDD0] p-4 sm:p-6">
       <div className="max-w-6xl mx-auto">
         <PageHeader
           backHref="/child/learn"

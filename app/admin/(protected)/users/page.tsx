@@ -5,6 +5,7 @@ import { Users } from "lucide-react";
 import dbConnect from "@/lib/mongoose";
 import User from "@/models/User";
 import Child from "@/models/Child";
+import { formatShortDate } from "@/lib/format-date";
 
 export default async function AdminUsersPage() {
   const session = await getServerSession(authOptions);
@@ -72,7 +73,7 @@ export default async function AdminUsersPage() {
                   <span>{childCountMap.get(String(p._id)) || 0} kids</span>
                   {p.createdAt && (
                     <span>
-                      Joined {new Date(p.createdAt as string).toLocaleDateString()}
+                      Joined {formatShortDate(p.createdAt as string | undefined)}
                     </span>
                   )}
                 </div>
@@ -121,7 +122,7 @@ export default async function AdminUsersPage() {
                   </td>
                   <td className="p-4 text-gray-600 tabular-nums">{childCountMap.get(String(p._id)) || 0}</td>
                   <td className="p-4 text-gray-400 text-xs whitespace-nowrap">
-                    {p.createdAt ? new Date(p.createdAt as string).toLocaleDateString() : "—"}
+                    {formatShortDate(p.createdAt as string | undefined)}
                   </td>
                 </tr>
               ))}
