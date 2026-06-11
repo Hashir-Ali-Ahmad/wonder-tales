@@ -119,28 +119,32 @@ export default function CreateStoryPage() {
   };
 
   return (
-    <div className="h-full overflow-hidden bg-[#FFFDD0] p-3 md:p-5 flex flex-col gap-3">
+    /* On phones/tablets we let the whole page scroll naturally — trying
+       to fit everything into a fixed viewport was crushing sections so
+       hero labels and difficulty text got clipped. The fit-everything
+       layout only kicks in on lg+ where there's actually room. */
+    <div className="min-h-full lg:h-full lg:overflow-hidden bg-[#FFFDD0] p-3 md:p-5 flex flex-col gap-3">
       {/* Compact header */}
-      <header className="flex-shrink-0 flex items-center gap-3">
+      <header className="flex-shrink-0 flex items-center gap-2 sm:gap-3">
         <Link
           href="/child/stories"
-          className="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#E96479] flex-shrink-0"
+          className="bg-white p-2 sm:p-2.5 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#E96479] flex-shrink-0"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={18} />
         </Link>
         <div className="flex-1 min-w-0">
-          <h1 className="text-xl md:text-2xl font-black text-[#4D455D] leading-tight">Start an Adventure</h1>
-          <p className="text-[#707070] font-bold text-xs md:text-sm">What magic shall we create today?</p>
+          <h1 className="text-lg sm:text-xl md:text-2xl font-black text-[#4D455D] leading-tight truncate">Start an Adventure</h1>
+          <p className="text-[#707070] font-bold text-[11px] sm:text-xs md:text-sm truncate">What magic shall we create today?</p>
         </div>
         <button
           onClick={handleVoiceInput}
           disabled={listening}
-          className={`p-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 flex-shrink-0 ${
+          className={`p-2 sm:p-2.5 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 flex-shrink-0 ${
             listening ? "bg-red-500 text-white animate-pulse" : "bg-white text-[#4D455D] hover:text-[#E96479]"
           }`}
           title="Speak your story idea"
         >
-          {listening ? <MicOff size={20} /> : <Mic size={20} />}
+          {listening ? <MicOff size={18} /> : <Mic size={18} />}
         </button>
       </header>
 
@@ -151,8 +155,8 @@ export default function CreateStoryPage() {
       )}
 
       {generationError && (
-        <div className="flex-shrink-0 bg-red-50 border-2 border-red-200 px-4 py-3 rounded-xl flex items-start gap-3">
-          <span className="text-2xl flex-shrink-0">😟</span>
+        <div className="flex-shrink-0 bg-red-50 border-2 border-red-200 px-3 sm:px-4 py-2 sm:py-3 rounded-xl flex items-start gap-2 sm:gap-3">
+          <span className="text-xl sm:text-2xl flex-shrink-0">😟</span>
           <div className="flex-1 min-w-0">
             <p className="font-black text-red-700 text-sm">Oops!</p>
             <p className="font-bold text-red-600 text-xs">{generationError}</p>
@@ -167,46 +171,45 @@ export default function CreateStoryPage() {
         </div>
       )}
 
-      {/* All choices — vertical scroll on phones/tablet portrait, 2-col
-          grid filling remaining height on lg+ desktop. */}
-      <div className="flex-1 min-h-0 lg:overflow-hidden overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-3 pb-2">
-        {/* Theme picker — left column, top */}
-        <section className="bg-white rounded-2xl p-3 flex flex-col gap-2 min-h-0 shadow-sm border border-[#F0F0F0]">
+      {/* All choices — natural flow on phones (sections size to content),
+          2-col fixed grid on lg+ desktop. */}
+      <div className="lg:flex-1 lg:min-h-0 lg:overflow-hidden grid grid-cols-1 lg:grid-cols-2 gap-3 pb-2">
+        {/* Theme picker */}
+        <section className="bg-white rounded-2xl p-3 flex flex-col gap-2 lg:min-h-0 shadow-sm border border-[#F0F0F0]">
           <h2 className="text-sm font-black text-[#4D455D] flex items-center gap-1.5">
-            <Sparkles size={14} className="text-[#FFD93D]" /> Pick a World
+            <Sparkles size={14} className="text-[#FFD93D] shrink-0" /> Pick a World
           </h2>
-          <div className="grid grid-cols-4 gap-2 flex-1 min-h-0">
+          <div className="grid grid-cols-4 gap-2 lg:flex-1 lg:min-h-0">
             {themes.map((t) => (
               <button
                 key={t.name}
                 onClick={() => setFormData({ ...formData, theme: t.name })}
-                className={`rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-1 p-1.5 active:scale-95 ${
+                className={`rounded-xl sm:rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-1 p-1.5 active:scale-95 min-w-0 ${
                   formData.theme === t.name
                     ? "border-[#E96479] bg-[#FFFDD0] shadow-md"
                     : "border-transparent bg-[#FAFAFA] hover:bg-white hover:border-[#E5E5E5]"
                 }`}
               >
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${t.color}`}>
-                  {/* shrink the inline SVG by re-rendering smaller */}
-                  <span className="[&_svg]:w-5 [&_svg]:h-5">{t.icon}</span>
+                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 ${t.color}`}>
+                  <span className="[&_svg]:w-4 [&_svg]:h-4 sm:[&_svg]:w-5 sm:[&_svg]:h-5">{t.icon}</span>
                 </div>
-                <span className="font-black text-[#4D455D] text-[10px] leading-tight text-center">{t.name}</span>
+                <span className="font-black text-[#4D455D] text-[9px] sm:text-[10px] leading-tight text-center w-full break-words">{t.name}</span>
               </button>
             ))}
           </div>
         </section>
 
-        {/* Character picker — right column, top */}
-        <section className="bg-white rounded-2xl p-3 flex flex-col gap-2 min-h-0 shadow-sm border border-[#F0F0F0]">
+        {/* Character picker */}
+        <section className="bg-white rounded-2xl p-3 flex flex-col gap-2 lg:min-h-0 shadow-sm border border-[#F0F0F0]">
           <h2 className="text-sm font-black text-[#4D455D] flex items-center gap-1.5">
-            <Wand2 size={14} className="text-[#E96479]" /> Choose Your Hero
+            <Wand2 size={14} className="text-[#E96479] shrink-0" /> Choose Your Hero
           </h2>
-          <div className="grid grid-cols-2 gap-2 flex-1 min-h-0">
+          <div className="grid grid-cols-2 gap-2 lg:flex-1 lg:min-h-0">
             {characters.map((c) => (
               <button
                 key={c}
                 onClick={() => setFormData({ ...formData, character: c })}
-                className={`rounded-xl font-black transition-all border-2 text-xs px-2 py-2 active:scale-95 ${
+                className={`rounded-xl font-black transition-all border-2 text-[11px] sm:text-xs px-2 py-2 active:scale-95 min-w-0 truncate ${
                   formData.character === c
                     ? "bg-[#E96479] text-white border-[#E96479] shadow-md"
                     : "bg-[#FAFAFA] text-[#4D455D] border-transparent hover:bg-white hover:border-[#E5E5E5]"
@@ -218,56 +221,58 @@ export default function CreateStoryPage() {
           </div>
         </section>
 
-        {/* Moral + Level row */}
-        <section className="bg-white rounded-2xl p-3 flex flex-col gap-2 min-h-0 shadow-sm border border-[#F0F0F0]">
+        {/* Lesson to Learn */}
+        <section className="bg-white rounded-2xl p-3 flex flex-col gap-2 lg:min-h-0 shadow-sm border border-[#F0F0F0]">
           <h2 className="text-sm font-black text-[#4D455D] flex items-center gap-1.5">
-            <Smile size={14} className="text-green-500" /> Lesson to Learn
+            <Smile size={14} className="text-green-500 shrink-0" /> Lesson to Learn
           </h2>
-          <div className="grid grid-cols-3 gap-2 flex-1 min-h-0">
+          <div className="grid grid-cols-3 gap-2 lg:flex-1 lg:min-h-0">
             {morals.map((m) => (
               <button
                 key={m.name}
                 onClick={() => setFormData({ ...formData, moral: m.name })}
-                className={`flex items-center justify-center gap-1.5 rounded-xl font-black border-2 transition-all active:scale-95 text-xs ${
+                className={`flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl font-black border-2 transition-all active:scale-95 text-[11px] sm:text-xs px-1 py-2 min-w-0 ${
                   formData.moral === m.name
                     ? "bg-green-100 text-green-600 border-green-500 shadow-md"
                     : "bg-[#FAFAFA] text-[#707070] border-transparent hover:bg-white hover:border-[#E5E5E5]"
                 }`}
               >
-                <span className="[&_svg]:w-3.5 [&_svg]:h-3.5">{m.icon}</span> {m.name}
+                <span className="[&_svg]:w-3 [&_svg]:h-3 sm:[&_svg]:w-3.5 sm:[&_svg]:h-3.5 shrink-0">{m.icon}</span>
+                <span className="truncate">{m.name}</span>
               </button>
             ))}
           </div>
         </section>
 
-        <section className="bg-white rounded-2xl p-3 flex flex-col gap-2 min-h-0 shadow-sm border border-[#F0F0F0]">
+        {/* Difficulty */}
+        <section className="bg-white rounded-2xl p-3 flex flex-col gap-2 lg:min-h-0 shadow-sm border border-[#F0F0F0]">
           <h2 className="text-sm font-black text-[#4D455D] flex items-center gap-1.5">
-            <Rocket size={14} className="text-[#4D96FF]" /> Difficulty
+            <Rocket size={14} className="text-[#4D96FF] shrink-0" /> Difficulty
           </h2>
-          <div className="grid grid-cols-3 gap-2 flex-1 min-h-0">
+          <div className="grid grid-cols-3 gap-2 lg:flex-1 lg:min-h-0">
             {levels.map((l) => (
               <button
                 key={l.name}
                 onClick={() => setFormData({ ...formData, level: l.name })}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl font-black border-2 transition-all active:scale-95 px-1 py-1 ${
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl font-black border-2 transition-all active:scale-95 px-1 py-2 min-w-0 ${
                   formData.level === l.name
                     ? "bg-blue-50 text-[#4D96FF] border-[#4D96FF] shadow-md"
                     : "bg-[#FAFAFA] text-[#707070] border-transparent hover:bg-white hover:border-[#E5E5E5]"
                 }`}
               >
-                <span className="text-base">{l.emoji}</span>
-                <span className="text-[11px]">{l.label}</span>
+                <span className="text-base sm:text-lg">{l.emoji}</span>
+                <span className="text-[10px] sm:text-[11px] truncate w-full text-center">{l.label}</span>
               </button>
             ))}
           </div>
         </section>
 
-        {/* Language picker — full width */}
-        <section className="md:col-span-2 bg-white rounded-2xl p-3 flex items-center gap-3 shadow-sm border border-[#F0F0F0]">
+        {/* Language picker — full width on desktop, single row on phone */}
+        <section className="md:col-span-2 lg:col-span-2 bg-white rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 shadow-sm border border-[#F0F0F0]">
           <h2 className="text-sm font-black text-[#4D455D] flex items-center gap-1.5 flex-shrink-0">
-            <Heart size={14} className="text-[#E96479]" /> Language
+            <Heart size={14} className="text-[#E96479] shrink-0" /> Language
           </h2>
-          <div className="flex gap-2 flex-1">
+          <div className="flex gap-2 flex-1 min-w-0">
             {[
               { value: "english", label: "English", emoji: "🇬🇧" },
               { value: "urdu", label: "اردو", emoji: "🇵🇰" },
@@ -275,14 +280,14 @@ export default function CreateStoryPage() {
               <button
                 key={lang.value}
                 onClick={() => setFormData({ ...formData, language: lang.value })}
-                className={`flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-black border-2 transition-all active:scale-95 text-sm flex-1 ${
+                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl font-black border-2 transition-all active:scale-95 text-xs sm:text-sm flex-1 min-w-0 ${
                   formData.language === lang.value
                     ? "bg-[#E96479] text-white border-[#E96479] shadow-md"
                     : "bg-[#FAFAFA] text-[#707070] border-transparent hover:bg-white hover:border-[#E5E5E5]"
                 }`}
               >
-                <span className="text-lg">{lang.emoji}</span>
-                {lang.label}
+                <span className="text-base sm:text-lg">{lang.emoji}</span>
+                <span className="truncate">{lang.label}</span>
               </button>
             ))}
           </div>
@@ -293,16 +298,16 @@ export default function CreateStoryPage() {
       <button
         onClick={handleGenerate}
         disabled={loading}
-        className={`flex-shrink-0 w-full py-4 rounded-2xl font-black text-lg md:text-xl transition-all shadow-xl flex items-center justify-center gap-3 active:scale-95 ${
+        className={`flex-shrink-0 w-full py-3 sm:py-4 rounded-2xl font-black text-base sm:text-lg md:text-xl transition-all shadow-xl flex items-center justify-center gap-2 sm:gap-3 active:scale-95 ${
           loading
             ? "bg-gray-200 text-gray-400 cursor-not-allowed"
             : "bg-[#FFD93D] text-[#4D455D] hover:bg-[#FFC107]"
         }`}
       >
         {loading ? (
-          <>Mixing Magic Dust... <Sparkles className="animate-spin" size={22} /></>
+          <>Mixing Magic Dust... <Sparkles className="animate-spin" size={20} /></>
         ) : (
-          <>TELL ME A STORY! <Wand2 size={22} /></>
+          <>TELL ME A STORY! <Wand2 size={20} /></>
         )}
       </button>
 
