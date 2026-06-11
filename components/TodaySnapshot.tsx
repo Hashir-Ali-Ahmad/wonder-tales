@@ -64,10 +64,10 @@ export default function TodaySnapshot() {
   }, []);
 
   return (
-    <div className="bg-white p-6 rounded-3xl border border-[#E5E5E5]">
-      <div className="flex items-center gap-2 mb-4">
-        <Sun size={20} className="text-[#FFB800]" />
-        <h2 className="text-lg font-bold text-[#2D4356]">Today</h2>
+    <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
+      <div className="flex items-center gap-2 mb-3 sm:mb-4">
+        <Sun size={18} className="text-[#FFB800] shrink-0" />
+        <h2 className="text-base sm:text-lg font-bold text-[#2D4356]">Today</h2>
       </div>
 
       {loading ? (
@@ -82,16 +82,16 @@ export default function TodaySnapshot() {
       ) : (
         <>
           {/* Per-kid summary chips */}
-          <div className="flex flex-wrap gap-2 mb-5">
+          <div className="flex flex-wrap gap-2 mb-4 sm:mb-5">
             {summary.map((s) => (
               <div
                 key={s.childId}
-                className="bg-[#FFFDD0] border border-[#F4ECDA] rounded-2xl px-3 py-2 flex items-center gap-2"
+                className="bg-[#FFFDD0] border border-[#F4ECDA] rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-2 min-w-0 max-w-full"
               >
-                <span className="text-xl">{s.childAvatar || "🧒"}</span>
-                <div>
-                  <p className="text-xs font-black text-[#2D4356]">{s.childName}</p>
-                  <p className="text-[10px] font-bold text-[#707070] flex items-center gap-1.5 flex-wrap">
+                <span className="text-lg sm:text-xl shrink-0">{s.childAvatar || "🧒"}</span>
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs font-black text-[#2D4356] truncate">{s.childName}</p>
+                  <p className="text-[9px] sm:text-[10px] font-bold text-[#707070] flex items-center gap-1 sm:gap-1.5 flex-wrap">
                     {s.stories > 0 && (
                       <span className="flex items-center gap-0.5">
                         <Sparkles size={10} className="text-[#D9536C]" />
@@ -135,28 +135,28 @@ export default function TodaySnapshot() {
               cursor is over this list — without it, scrolling inside
               the list scrolled the WHOLE dashboard instead. */}
           <ul
-            className="space-y-2 max-h-72 overflow-y-auto pr-1"
+            className="space-y-2 max-h-60 sm:max-h-72 overflow-y-auto pr-1"
             data-lenis-prevent
           >
             {items.map((it, i) => (
               <li
                 key={`${it.at}-${i}`}
-                className="flex items-start gap-3 py-2 border-b border-[#F0F0F0] last:border-b-0"
+                className="flex items-start gap-2 sm:gap-3 py-2 border-b border-[#F0F0F0] last:border-b-0 min-w-0"
               >
-                <div className="w-7 h-7 rounded-full bg-[#FFFDD0] border border-[#F4ECDA] flex items-center justify-center flex-shrink-0">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FFFDD0] border border-[#F4ECDA] flex items-center justify-center shrink-0">
                   {KIND_ICON[it.kind]}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-[#2D4356] truncate">
+                  <p className="text-xs sm:text-sm font-bold text-[#2D4356] truncate">
                     <span className="text-[#D9536C]">{it.childName}</span>{" "}
                     <span className="font-medium text-[#707070]">·</span>{" "}
                     {it.title}
                   </p>
                   {it.detail && (
-                    <p className="text-xs text-[#707070] truncate">{it.detail}</p>
+                    <p className="text-[11px] sm:text-xs text-[#707070] truncate">{it.detail}</p>
                   )}
                 </div>
-                <span className="text-[10px] font-bold text-[#A0A0A0] flex-shrink-0 mt-1.5 whitespace-nowrap">
+                <span className="text-[9px] sm:text-[10px] font-bold text-[#A0A0A0] shrink-0 mt-1 sm:mt-1.5 whitespace-nowrap">
                   {timeAgo(it.at)}
                 </span>
               </li>

@@ -24,53 +24,53 @@ export default async function SettingsPage() {
   }));
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
+    <div className="max-w-3xl mx-auto space-y-5 sm:space-y-8 min-w-0">
       <div>
-        <h1 className="text-2xl font-bold text-[#4D455D] flex items-center gap-2">
-          <Settings className="text-[#E96479]" size={28} />
+        <h1 className="text-xl sm:text-2xl font-bold text-[#4D455D] flex items-center gap-2">
+          <Settings className="text-[#E96479] shrink-0" size={24} />
           Settings
         </h1>
-        <p className="text-[#707070] mt-1">Manage your account and preferences.</p>
+        <p className="text-sm sm:text-base text-[#707070] mt-1">Manage your account and preferences.</p>
       </div>
 
       {/* Account Info */}
-      <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5]">
-        <h2 className="text-lg font-bold text-[#4D455D] mb-6 flex items-center gap-2">
-          <User size={20} className="text-[#E96479]" />
+      <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
+        <h2 className="text-base sm:text-lg font-bold text-[#4D455D] mb-4 sm:mb-6 flex items-center gap-2">
+          <User size={18} className="text-[#E96479] shrink-0" />
           Account Information
         </h2>
-        <div className="space-y-4">
-          <div className="flex items-center gap-4 p-4 bg-[#FFFDD0] rounded-2xl">
-            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#FFD93D]">
+        <div className="space-y-3 sm:space-y-4">
+          <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-[#FFFDD0] rounded-xl sm:rounded-2xl min-w-0">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-[#FFD93D] shrink-0">
               <img
                 src={session.user?.image || "/api/placeholder/64/64"}
                 alt="Profile"
                 className="w-full h-full object-cover"
               />
             </div>
-            <div>
-              <p className="font-bold text-[#4D455D] text-lg">{session.user?.name || "Parent"}</p>
-              <p className="text-sm text-[#707070] flex items-center gap-1">
-                <Mail size={14} />
-                {session.user?.email}
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-[#4D455D] text-sm sm:text-lg truncate">{session.user?.name || "Parent"}</p>
+              <p className="text-xs sm:text-sm text-[#707070] flex items-center gap-1 min-w-0">
+                <Mail size={12} className="shrink-0" />
+                <span className="truncate">{session.user?.email}</span>
               </p>
             </div>
           </div>
-          <div className="p-4 bg-[#F8F9FA] rounded-2xl">
-            <p className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider mb-1">Account Type</p>
-            <p className="font-bold text-[#4D455D]">Google Account (OAuth)</p>
+          <div className="p-3 sm:p-4 bg-[#F8F9FA] rounded-xl sm:rounded-2xl">
+            <p className="text-[10px] sm:text-xs font-bold text-[#A0A0A0] uppercase tracking-wider mb-1">Account Type</p>
+            <p className="text-sm sm:text-base font-bold text-[#4D455D]">Google Account (OAuth)</p>
           </div>
-          <div className="p-4 bg-[#F8F9FA] rounded-2xl">
-            <p className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider mb-1">Role</p>
-            <p className="font-bold text-[#4D455D] capitalize">{session.user.role}</p>
+          <div className="p-3 sm:p-4 bg-[#F8F9FA] rounded-xl sm:rounded-2xl">
+            <p className="text-[10px] sm:text-xs font-bold text-[#A0A0A0] uppercase tracking-wider mb-1">Role</p>
+            <p className="text-sm sm:text-base font-bold text-[#4D455D] capitalize">{session.user.role}</p>
           </div>
         </div>
       </div>
 
       {/* Install as PWA */}
-      <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5]">
-        <h2 className="text-lg font-bold text-[#4D455D] mb-2">Install WonderTales</h2>
-        <p className="text-sm text-[#707070] mb-4">
+      <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
+        <h2 className="text-base sm:text-lg font-bold text-[#4D455D] mb-2">Install WonderTales</h2>
+        <p className="text-xs sm:text-sm text-[#707070] mb-4">
           Install the app on your device for full-screen, offline-friendly use.
           Your kid&apos;s sessions stay separate from the browser tabs you have open.
         </p>
@@ -78,21 +78,21 @@ export default async function SettingsPage() {
       </div>
 
       {/* Subscription */}
-      <div className="bg-white p-8 rounded-3xl border border-[#E5E5E5]">
-        <h2 className="text-lg font-bold text-[#4D455D] mb-4 flex items-center gap-2">
-          <Shield size={20} className="text-[#FFD93D]" />
+      <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
+        <h2 className="text-base sm:text-lg font-bold text-[#4D455D] mb-3 sm:mb-4 flex items-center gap-2">
+          <Shield size={18} className="text-[#FFD93D] shrink-0" />
           Subscription Plan
         </h2>
-        <div className="flex items-center justify-between p-4 bg-[#FFD93D]/10 rounded-2xl border-2 border-[#FFD93D]/30">
-          <div>
-            <p className="font-black text-[#4D455D] text-lg">Free Plan</p>
-            <p className="text-sm text-[#707070]">5 AI stories per month, basic modules</p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 sm:p-4 bg-[#FFD93D]/10 rounded-xl sm:rounded-2xl border-2 border-[#FFD93D]/30 min-w-0">
+          <div className="min-w-0">
+            <p className="font-black text-[#4D455D] text-base sm:text-lg">Free Plan</p>
+            <p className="text-xs sm:text-sm text-[#707070]">5 AI stories per month, basic modules</p>
           </div>
-          <span className="bg-[#FFD93D] text-[#4D455D] px-4 py-2 rounded-xl font-black text-sm">
+          <span className="bg-[#FFD93D] text-[#4D455D] px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl font-black text-xs sm:text-sm self-start sm:self-auto shrink-0">
             Current
           </span>
         </div>
-        <p className="mt-4 text-sm text-[#A0A0A0]">
+        <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-[#A0A0A0]">
           Premium plans with unlimited stories, books, and cartoons are coming soon.
         </p>
       </div>

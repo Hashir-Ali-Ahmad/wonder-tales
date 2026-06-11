@@ -82,28 +82,30 @@ export default function BadgeCelebration({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#FFFDD0] rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-sm w-full p-8 text-center relative animate-in zoom-in duration-300"
+        className="bg-[#FFFDD0] rounded-[32px] sm:rounded-[40px] border-4 border-[#F5C84B] shadow-2xl max-w-sm w-full p-5 sm:p-8 text-center relative animate-in zoom-in duration-300 max-h-[90vh] overflow-y-auto"
       >
         <button
           onClick={dismiss}
           aria-label="Close"
-          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-[#3D3548] flex items-center justify-center"
+          className="absolute top-2 right-2 sm:top-3 sm:right-3 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-[#3D3548] flex items-center justify-center"
         >
           <X size={18} />
         </button>
-        <div className="inline-flex items-center gap-1.5 bg-[#FFD93D]/30 border border-[#F5C84B] text-[#3D3548] px-3 py-1 rounded-full font-black text-xs uppercase tracking-widest mb-3">
+        <div className="inline-flex items-center gap-1.5 bg-[#FFD93D]/30 border border-[#F5C84B] text-[#3D3548] px-3 py-1 rounded-full font-black text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest mb-3">
           <Trophy size={14} className="text-[#D9536C]" /> New Badge!
         </div>
-        <div className="text-7xl mb-2 animate-bounce">{current.emoji}</div>
-        <h2 className="text-2xl font-black text-[#3D3548]">{current.title}</h2>
+        <div className="text-5xl sm:text-7xl mb-2 animate-bounce">{current.emoji}</div>
+        <h2 className="text-xl sm:text-2xl font-black text-[#3D3548] leading-tight">
+          {current.title}
+        </h2>
         {current.description && (
-          <p className="text-sm font-bold text-[#3D3548]/75 mt-2">
+          <p className="text-xs sm:text-sm font-bold text-[#3D3548]/75 mt-2">
             {current.description}
           </p>
         )}
         <button
           onClick={dismiss}
-          className="mt-6 bg-[#D9536C] hover:bg-[#B84158] text-white px-6 py-3 rounded-full font-black text-sm shadow-lg active:scale-95 transition-all"
+          className="mt-5 sm:mt-6 bg-[#D9536C] hover:bg-[#B84158] text-white px-5 sm:px-6 py-3 rounded-full font-black text-sm shadow-lg active:scale-95 transition-all w-full sm:w-auto"
         >
           {queue.length > 1 ? `Cool! (${queue.length - 1} more)` : "Awesome!"}
         </button>

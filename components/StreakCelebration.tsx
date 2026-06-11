@@ -78,25 +78,29 @@ export default function StreakCelebration({ streak }: { streak: number }) {
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="bg-gradient-to-br from-[#FFD93D] to-[#FF8F56] rounded-[40px] border-4 border-white shadow-2xl max-w-sm w-full p-8 text-center relative"
+          className="bg-gradient-to-br from-[#FFD93D] to-[#FF8F56] rounded-[32px] sm:rounded-[40px] border-4 border-white shadow-2xl max-w-sm w-full p-5 sm:p-8 text-center relative max-h-[90vh] overflow-y-auto"
         >
           <button
             onClick={dismiss}
             aria-label="Close"
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-[#3D3548] flex items-center justify-center"
+            className="absolute top-2 right-2 sm:top-3 sm:right-3 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-[#3D3548] flex items-center justify-center"
           >
             <X size={18} />
           </button>
-          <div className="inline-flex items-center gap-1.5 bg-white/40 border border-white text-[#3D3548] px-3 py-1 rounded-full font-black text-xs uppercase tracking-widest mb-3">
-            <Flame size={14} className="text-[#D9536C]" fill="currentColor" /> Streak
-            milestone
+          <div className="inline-flex items-center gap-1.5 bg-white/40 border border-white text-[#3D3548] px-3 py-1 rounded-full font-black text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest mb-3">
+            <Flame size={14} className="text-[#D9536C]" fill="currentColor" />{" "}
+            Streak milestone
           </div>
-          <div className="text-7xl mb-2 animate-bounce">{copy.emoji}</div>
-          <h2 className="text-3xl font-black text-[#3D3548]">{copy.title}</h2>
-          <p className="text-sm font-bold text-[#3D3548]/85 mt-2">{copy.line}</p>
+          <div className="text-5xl sm:text-7xl mb-2 animate-bounce">{copy.emoji}</div>
+          <h2 className="text-2xl sm:text-3xl font-black text-[#3D3548] leading-tight">
+            {copy.title}
+          </h2>
+          <p className="text-xs sm:text-sm font-bold text-[#3D3548]/85 mt-2">
+            {copy.line}
+          </p>
           <button
             onClick={dismiss}
-            className="mt-6 bg-[#3D3548] hover:bg-[#2D2538] text-white px-8 py-3 rounded-full font-black text-sm shadow-lg active:scale-95 transition-all"
+            className="mt-5 sm:mt-6 bg-[#3D3548] hover:bg-[#2D2538] text-white px-6 sm:px-8 py-3 rounded-full font-black text-sm shadow-lg active:scale-95 transition-all w-full sm:w-auto"
           >
             Keep going!
           </button>
