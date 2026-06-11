@@ -499,12 +499,22 @@ body.soft-mode {
    (e.g. Reading Ladder vowel-group selector). Native bars look ugly on
    short carousels; the chips themselves overflow off-screen to hint at
    scrollability. */
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* The global div::-webkit-scrollbar rule above uses !important, so a
+   plain `.no-scrollbar` rule loses the cascade. Match the trick used
+   by `.themed-scrollbar`: bump specificity to `html body .no-scrollbar`
+   AND use !important so we actually win on every overflow container. */
+html body .no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+html body .no-scrollbar::-webkit-scrollbar,
+html body .no-scrollbar::-webkit-scrollbar-track,
+html body .no-scrollbar::-webkit-scrollbar-thumb,
+html body .no-scrollbar::-webkit-scrollbar-corner {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
 }
 
 /* === Reading Ladder juice ===

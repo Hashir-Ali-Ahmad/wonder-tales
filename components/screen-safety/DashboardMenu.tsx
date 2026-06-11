@@ -89,17 +89,17 @@ export default function DashboardMenu({ xp, streak }: Props) {
         zIndex: 9999,
         display: "flex",
         flexDirection: "column",
-        padding: "1.25rem",
+        padding: "0.875rem",
       }}
     >
-          <header className="flex items-center justify-between mb-6 flex-shrink-0">
-            <h2 className="text-2xl font-black text-[#E96479]">Menu</h2>
+          <header className="flex items-center justify-between mb-3 flex-shrink-0">
+            <h2 className="text-xl font-black text-[#E96479]">Menu</h2>
             <button
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="bg-white w-11 h-11 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#3D3548] flex items-center justify-center hover:border-[#E96479] transition-colors"
+              className="bg-white w-10 h-10 rounded-xl shadow-sm border-2 border-[#E5E5E5] text-[#3D3548] flex items-center justify-center hover:border-[#E96479] transition-colors"
             >
-              <X size={22} />
+              <X size={20} />
             </button>
           </header>
 
@@ -108,22 +108,22 @@ export default function DashboardMenu({ xp, streak }: Props) {
               menu's rounded panel on mobile. Scroll still works via
               swipe / wheel; just no visible bar. */}
           <div
-            className="space-y-6 no-scrollbar"
+            className="space-y-4 no-scrollbar"
             style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
           >
             {/* Stats */}
             <section>
-              <h3 className="text-xs font-black uppercase tracking-widest text-[#707070] mb-3">
+              <h3 className="text-[10px] font-black uppercase tracking-widest text-[#707070] mb-2">
                 Your Progress
               </h3>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <StatCard
-                  icon={<Star className="text-[#FFD93D] fill-[#FFD93D]" size={22} />}
+                  icon={<Star className="text-[#FFD93D] fill-[#FFD93D]" size={18} />}
                   label="Total XP"
                   value={xp.toLocaleString()}
                 />
                 <StatCard
-                  icon={<Flame className="text-orange-500" size={22} />}
+                  icon={<Flame className="text-orange-500" size={18} />}
                   label="Day streak"
                   value={String(streak)}
                 />
@@ -132,20 +132,20 @@ export default function DashboardMenu({ xp, streak }: Props) {
 
             {/* Quick links */}
             <section>
-              <h3 className="text-xs font-black uppercase tracking-widest text-[#707070] mb-3">
+              <h3 className="text-[10px] font-black uppercase tracking-widest text-[#707070] mb-2">
                 Quick Links
               </h3>
               <Link
                 href="/child/achievements"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 bg-white border-2 border-[#E5E5E5] hover:border-[#E96479] rounded-2xl p-4 transition-colors"
+                className="flex items-center gap-2.5 bg-white border-2 border-[#E5E5E5] hover:border-[#E96479] rounded-xl p-2.5 transition-colors"
               >
-                <div className="w-11 h-11 rounded-xl bg-[#FFD93D]/30 flex items-center justify-center text-[#E96479]">
-                  <Trophy size={22} />
+                <div className="w-9 h-9 rounded-lg bg-[#FFD93D]/30 flex items-center justify-center text-[#E96479] flex-shrink-0">
+                  <Trophy size={18} />
                 </div>
-                <div className="flex-1">
-                  <p className="font-black text-[#3D3548]">Achievements</p>
-                  <p className="text-xs font-bold text-[#707070]">
+                <div className="flex-1 min-w-0">
+                  <p className="font-black text-[#3D3548] text-sm">Achievements</p>
+                  <p className="text-[11px] font-bold text-[#707070] truncate">
                     Badges and trophies you&apos;ve earned
                   </p>
                 </div>
@@ -154,16 +154,16 @@ export default function DashboardMenu({ xp, streak }: Props) {
 
             {/* Eye-friendly toggles */}
             <section>
-              <h3 className="text-xs font-black uppercase tracking-widest text-[#707070] mb-3">
+              <h3 className="text-[10px] font-black uppercase tracking-widest text-[#707070] mb-2">
                 Comfort
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <ToggleRow
                   icon={
                     softActive ? (
-                      <Moon size={22} className="text-indigo-500" />
+                      <Moon size={18} className="text-indigo-500" />
                     ) : (
-                      <Sun size={22} className="text-[#F5C84B]" />
+                      <Sun size={18} className="text-[#F5C84B]" />
                     )
                   }
                   title={
@@ -173,7 +173,7 @@ export default function DashboardMenu({ xp, streak }: Props) {
                         ? "Soft Mode — On"
                         : "Soft Mode — Off"
                   }
-                  subtitle="Warm tint that reduces blue light"
+                  subtitle="Warm tint reduces blue light"
                   active={softActive}
                   onClick={cycleSoft}
                   activeColor="#F5C84B"
@@ -181,13 +181,13 @@ export default function DashboardMenu({ xp, streak }: Props) {
                 <ToggleRow
                   icon={
                     cfg.calmMode ? (
-                      <Leaf size={22} className="text-white" />
+                      <Leaf size={18} className="text-white" />
                     ) : (
-                      <Zap size={22} className="text-[#5C8A60]" />
+                      <Zap size={18} className="text-[#5C8A60]" />
                     )
                   }
                   title={cfg.calmMode ? "Calm Mode — On" : "Calm Mode — Off"}
-                  subtitle="Removes animations and decorations"
+                  subtitle="Removes animations + decorations"
                   active={cfg.calmMode}
                   onClick={() => setScreenSafety({ calmMode: !cfg.calmMode })}
                   activeColor="#5C8A60"
@@ -199,9 +199,9 @@ export default function DashboardMenu({ xp, streak }: Props) {
           {/* Logout pinned to bottom */}
           <button
             onClick={() => signOut({ callbackUrl: "/auth/signin" })}
-            className="flex-shrink-0 mt-6 flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-6 py-4 rounded-2xl font-black text-lg shadow-lg transition-colors active:scale-95"
+            className="flex-shrink-0 mt-3 flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-5 py-3 rounded-xl font-black text-base shadow-lg transition-colors active:scale-95"
           >
-            <LogOut size={20} />
+            <LogOut size={18} />
             Log Out
           </button>
         </div>
@@ -235,14 +235,14 @@ function StatCard({
   value: string;
 }) {
   return (
-    <div className="bg-white border-2 border-[#E5E5E5] rounded-2xl p-4">
-      <div className="flex items-center gap-2 mb-1">
-        {icon}
-        <span className="text-xs font-bold text-[#707070] uppercase tracking-wider">
+    <div className="bg-white border-2 border-[#E5E5E5] rounded-xl p-2.5 min-w-0">
+      <div className="flex items-center gap-1.5 mb-0.5 min-w-0">
+        <span className="flex-shrink-0">{icon}</span>
+        <span className="text-[10px] font-bold text-[#707070] uppercase tracking-wider truncate">
           {label}
         </span>
       </div>
-      <div className="text-2xl font-black text-[#3D3548]">{value}</div>
+      <div className="text-xl font-black text-[#3D3548] tabular-nums">{value}</div>
     </div>
   );
 }
@@ -266,24 +266,24 @@ function ToggleRow({
     <button
       onClick={onClick}
       aria-pressed={active}
-      className="w-full flex items-center gap-3 bg-white border-2 rounded-2xl p-4 transition-colors text-left"
+      className="w-full flex items-center gap-2.5 bg-white border-2 rounded-xl p-2.5 transition-colors text-left min-w-0"
       style={{ borderColor: active ? activeColor : "#E5E5E5" }}
     >
       <div
-        className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
         style={{ background: active ? activeColor : "#FFFDD0" }}
       >
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-black text-[#3D3548] truncate">{title}</p>
-        <p className="text-xs font-bold text-[#707070] truncate">{subtitle}</p>
+        <p className="font-black text-[#3D3548] text-sm truncate">{title}</p>
+        <p className="text-[11px] font-bold text-[#707070] truncate">{subtitle}</p>
       </div>
       <span
-        className="relative inline-block flex-shrink-0"
+        className="relative inline-block shrink-0"
         style={{
-          width: 44,
-          height: 24,
+          width: 38,
+          height: 22,
           borderRadius: 9999,
           background: active ? activeColor : "#E5E5E5",
           transition: "background 0.2s",
@@ -293,9 +293,9 @@ function ToggleRow({
           style={{
             position: "absolute",
             top: 2,
-            left: active ? 22 : 2,
-            width: 20,
-            height: 20,
+            left: active ? 18 : 2,
+            width: 18,
+            height: 18,
             background: "#FFFFFF",
             borderRadius: 9999,
             transition: "left 0.2s",
