@@ -495,6 +495,140 @@ body.soft-mode {
   100% { transform: translateX(0)     scale(1);    opacity: 1; }
 }
 
+/* -------------------------------------------------------------------
+   Landing-page motion kit — used ONLY by app/page.tsx (the public
+   home). Kept here (vs Tailwind animate-* plugin) because each
+   animation uses long-cycle eases the kid-app's interaction code
+   doesn't need anywhere else.
+   ------------------------------------------------------------------- */
+@keyframes wt-float-y {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+.wt-float-y { animation: wt-float-y 6s ease-in-out infinite; }
+
+@keyframes wt-float-y-slow {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-22px) rotate(2deg); }
+}
+.wt-float-y-slow { animation: wt-float-y-slow 9s ease-in-out infinite; }
+
+@keyframes wt-orbit {
+  0%   { transform: rotate(0)   translateX(140px) rotate(0); }
+  100% { transform: rotate(360deg) translateX(140px) rotate(-360deg); }
+}
+.wt-orbit { animation: wt-orbit 22s linear infinite; }
+
+@keyframes wt-orbit-rev {
+  0%   { transform: rotate(0)        translateX(96px) rotate(0); }
+  100% { transform: rotate(-360deg)  translateX(96px) rotate(360deg); }
+}
+.wt-orbit-rev { animation: wt-orbit-rev 16s linear infinite; }
+
+@keyframes wt-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50%      { opacity: 1;    transform: scale(1.15); }
+}
+.wt-twinkle { animation: wt-twinkle 3.2s ease-in-out infinite; }
+
+@keyframes wt-gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.wt-gradient-shift {
+  background-size: 280% 280%;
+  animation: wt-gradient-shift 12s ease infinite;
+}
+
+@keyframes wt-marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.wt-marquee { animation: wt-marquee 38s linear infinite; }
+
+@keyframes wt-marquee-rev {
+  0%   { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.wt-marquee-rev { animation: wt-marquee-rev 44s linear infinite; }
+
+@keyframes wt-scroll-hint {
+  0%   { transform: translateY(0);    opacity: 0.4; }
+  50%  { transform: translateY(8px);  opacity: 1;   }
+  100% { transform: translateY(0);    opacity: 0.4; }
+}
+.wt-scroll-hint { animation: wt-scroll-hint 1.8s ease-in-out infinite; }
+
+/* Cursor-aware spotlight for hero text — softens the giant headline
+   so it doesn't look pasted on. Picks up the cream backdrop. */
+.wt-hero-glow {
+  background-image: radial-gradient(
+    ellipse 60% 80% at 50% 50%,
+    rgba(255, 217, 61, 0.42) 0%,
+    rgba(255, 217, 61, 0.12) 35%,
+    transparent 70%
+  );
+}
+
+/* Headline gradient — coral → deep purple, animated so it shifts on
+   long pages. Used for the WonderTales wordmark on the hero. */
+.wt-headline-grad {
+  background-image: linear-gradient(120deg, #E96479 0%, #FFD93D 35%, #E96479 60%, #7C3AED 100%);
+  background-size: 200% 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: wt-gradient-shift 9s ease infinite;
+}
+
+/* The hero owl sits inside an aurora — soft, slowly rotating conic
+   gradient ring used to give the bird a "main character" feel. */
+@keyframes wt-aurora-spin {
+  to { transform: rotate(360deg); }
+}
+.wt-aurora {
+  background: conic-gradient(
+    from 0deg,
+    #FFD93D 0%,
+    #E96479 25%,
+    #7C3AED 50%,
+    #4D96FF 75%,
+    #FFD93D 100%
+  );
+  filter: blur(34px);
+  opacity: 0.55;
+  animation: wt-aurora-spin 18s linear infinite;
+}
+
+/* Reveal-on-scroll for sections below the fold. The page's
+   IntersectionObserver adds .wt-in once a section's top enters
+   ~85% of the viewport. */
+.wt-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.wt-reveal.wt-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Soft / calm / reduced-motion stop everything cleanly — none of
+   these tokens are user-facing on the public landing today, but the
+   landing IS reachable while signed in, so the global preference
+   should still calm it. */
+@media (prefers-reduced-motion: reduce) {
+  .wt-float-y, .wt-float-y-slow, .wt-orbit, .wt-orbit-rev,
+  .wt-twinkle, .wt-gradient-shift, .wt-marquee, .wt-marquee-rev,
+  .wt-scroll-hint, .wt-aurora, .wt-headline-grad {
+    animation: none !important;
+  }
+  .wt-reveal { opacity: 1; transform: none; transition: none; }
+}
+
 /* Utility: hide native scrollbars on horizontally-scrollable chip rows
    (e.g. Reading Ladder vowel-group selector). Native bars look ugly on
    short carousels; the chips themselves overflow off-screen to hint at

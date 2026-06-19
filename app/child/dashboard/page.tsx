@@ -1,7 +1,17 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Sparkles, BookOpen, Play, Library, Film, Music, Gamepad2, Star, Palette } from "lucide-react";
+import {
+  Sparkles,
+  BookOpen,
+  Play,
+  Library,
+  Film,
+  Gamepad2,
+  Star,
+  Palette,
+  ArrowRight,
+} from "lucide-react";
 import AvatarDisplay from "@/components/AvatarDisplay";
 import AmbientBackground from "@/components/AmbientBackground";
 import ShopThemeBackdrop from "@/components/shop/ShopThemeBackdrop";
@@ -38,8 +48,7 @@ export default async function ChildDashboard() {
   // Read birthday fields via the raw MongoDB driver. The Mongoose
   // model can be cached against an older schema in dev (hot-reload
   // quirk) and silently filter out `dob` / `lastBirthdayCelebrated`
-  // even when they exist in the DB. The raw driver returns whatever's
-  // on the document.
+  // even when they exist in the DB.
   const birthdayDoc = (await Child.collection.findOne(
     { _id: new mongoose.Types.ObjectId(session.user.id) },
     { projection: { dob: 1, lastBirthdayCelebrated: 1 } },
@@ -48,9 +57,7 @@ export default async function ChildDashboard() {
   const lastBirthdayCelebrated = birthdayDoc?.lastBirthdayCelebrated ?? 0;
 
   // Daily-presence streak: bump on every dashboard load. updateStreak is
-  // idempotent — same-day visits don't double-count, consecutive days
-  // increment, gaps of 2+ days reset to 1. This way the streak reflects
-  // "days the child showed up" rather than only days they earned XP.
+  // idempotent — same-day visits don't double-count.
   const presenceStreak = await updateStreak(session.user.id);
 
   const xp = child.progress?.xp || 0;
@@ -66,8 +73,15 @@ export default async function ChildDashboard() {
   const pendingAssignment = assignments.find((a) => a.status === "pending");
   const dailyChallenge = getTodaysChallenge(session.user.id);
 
-  // Map assignment module token to the correct child-portal route.
-  // Appends ?assignment=<id> so the FinishBar can mark the mission complete.
+  // Time-of-day greeting. Pakistan is UTC+5 (no DST) so the server
+  // hour offset is the kid's local hour for any deployment region —
+  // we add the offset rather than trust the host clock.
+  const hourPK = (new Date().getUTCHours() + 5) % 24;
+  const greeting =
+    hourPK < 12 ? "Good morning" : hourPK < 17 ? "Good afternoon" : "Good evening";
+  const greetingUrdu =
+    hourPK < 12 ? "صبح بخیر" : hourPK < 17 ? "سہ پہر بخیر" : "شام بخیر";
+
   function missionHref(module: string, assignmentId: string): string {
     const base =
       module.startsWith("quiz/")
@@ -91,289 +105,482 @@ export default async function ChildDashboard() {
       <div className="calm-hide" aria-hidden="true">
         <AmbientBackground variant="stars" density="medium" />
       </div>
-      {/* v6.7 — paint the kid's equipped shop theme behind the cards
-          as a full illustrated scene (Truck Art, Jungle, Space, Mosque
-          of Lights). Opacity 0.5 was 0.85 — at the higher value, dark
-          themes (Jungle's emerald bottom + Space's midnight navy) bled
-          through the cards strongly enough that parents read it as
-          "a dark overlay is covering the screen". 0.5 keeps the scene
-          recognisable but lets the warm cream page bg breathe through. */}
       <ShopThemeBackdrop opacity={0.5} />
 
-      {/* Slim Header — avatar + name + level only. Everything else lives
-          inside the hamburger menu so the dashboard cards have room. */}
-      <header className="flex-shrink-0 flex justify-between items-center gap-3 relative z-10">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <AvatarDisplay avatar={child.avatar || session.user.avatar} size="md" />
-          <div className="min-w-0 flex-1">
-            <h1 className="text-lg sm:text-xl md:text-2xl font-black text-[#E96479] truncate leading-tight">
-              Hi, {session.user?.name}!
-            </h1>
-            {/* Meta row. On mobile we hide the decorative XP bar — the
-                Lvl pill already conveys the level, and dropping the bar
-                gives the star chip room to sit beside Lvl without
-                squashing anything. On sm+ all three (Lvl + XP + Star)
-                appear together. The star chip stays here (not on the
-                right of the avatar row) so the kid's name keeps the
-                full row width — long names like "Hashir Ali Ahmed"
-                truncate as late as possible. */}
-            <div className="flex gap-2 items-center mt-0.5">
-              <span className="bg-[#FFD93D] text-[#E96479] text-[10px] font-black px-2 py-0.5 rounded-full uppercase flex-shrink-0">
-                Lvl {level}
-              </span>
-              <div className="hidden sm:block flex-1 max-w-[140px] h-2 bg-gray-200 rounded-full overflow-hidden">
-                <div className="h-full bg-[#E96479] transition-all" style={{ width: `${xpProgress}%` }} />
-              </div>
-              <span className="text-[10px] font-bold text-[#707070] hidden sm:inline">{xpProgress}/100</span>
-              <InlineStarChip />
-              <InlineStreakChip streak={streak} shields={shields} />
-            </div>
+      {/* Premium header: avatar with circular XP ring + bilingual greeting +
+          tidy stats chip row. The menu button is fixed-positioned by
+          DashboardMenu itself (top-right of viewport) so we reserve a
+          pr-14 gutter here to keep content from sliding under it. */}
+      <header className="flex-shrink-0 flex items-center gap-3 relative z-10 pr-14 md:pr-16">
+        <AvatarWithRing
+          avatar={child.avatar || session.user.avatar}
+          xpProgress={xpProgress}
+          level={level}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-[#707070] truncate flex items-center gap-2 leading-none">
+            <span>{greeting}</span>
+            <span
+              className="text-sm sm:text-base normal-case tracking-normal text-[#7C3AED] -translate-y-px"
+              style={{ fontFamily: "var(--font-nastaliq), serif" }}
+              dir="rtl"
+              lang="ur"
+            >
+              {greetingUrdu}
+            </span>
+          </p>
+          <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-[#3D3548] truncate leading-tight mt-1">
+            Hi, <span className="text-[#E96479]">{session.user?.name}</span>
+            <span className="text-[#FFD93D] ml-1">!</span>
+          </h1>
+          <div className="flex gap-1.5 items-center mt-2 flex-wrap">
+            <span className="inline-flex items-center gap-1 bg-[#3D3548] text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0">
+              <Sparkles size={10} className="text-[#FFD93D]" /> Lvl {level}
+            </span>
+            <InlineStarChip />
+            <InlineStreakChip streak={streak} shields={shields} />
           </div>
         </div>
-
-        <DashboardMenu xp={xp} streak={streak} />
       </header>
 
-      {/* Slim banners row — Daily challenge + (optional) Parent mission.
-          When a mission is assigned, both banners share the row at sm+; on
-          small phones they stack into two slim rows so neither gets squashed. */}
+      {/* Fixed top-right menu button — rendered outside the header so its
+          position is anchored to the viewport corner, never to the
+          header's vertical center. The close X in the open panel uses
+          the same coordinates so the buttons swap in place. */}
+      <DashboardMenu xp={xp} streak={streak} />
+
+      {/* Mission strip — slim premium cards. Daily challenge always on;
+          parent mission slides in beside on sm+, stacks on phones. */}
       <div className={`flex-shrink-0 grid gap-2 sm:gap-3 relative z-10 ${pendingAssignment ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
-        <Link
+        <MissionCard
           href={dailyChallenge.href}
-          className="bg-gradient-to-r from-[#FFD93D] to-[#FF8F56] px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-[#4D455D] flex items-center justify-between shadow-md hover:shadow-lg transition-shadow min-w-0"
-        >
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <span className="text-2xl sm:text-3xl flex-shrink-0">{dailyChallenge.emoji}</span>
-            <div className="min-w-0">
-              <p className="text-[9px] font-black uppercase tracking-widest opacity-70 truncate">Today&apos;s Challenge</p>
-              <h3 className="text-xs sm:text-sm font-black truncate">
-                {dailyChallenge.title}
-                <span className="opacity-70 font-bold"> · +{dailyChallenge.xpReward} XP</span>
-              </h3>
-            </div>
-          </div>
-          <span className="bg-white text-[#E96479] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-black text-[10px] sm:text-xs uppercase tracking-wider whitespace-nowrap flex-shrink-0">
-            Go!
-          </span>
-        </Link>
+          variant="daily"
+          eyebrow="Today's Challenge"
+          title={dailyChallenge.title}
+          xpReward={dailyChallenge.xpReward}
+          emoji={dailyChallenge.emoji}
+          cta="Go!"
+        />
 
         {pendingAssignment && (
-          <Link
+          <MissionCard
             href={missionHref(pendingAssignment.module, String(pendingAssignment._id))}
-            className="bg-[#E96479] px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-white flex items-center justify-between shadow-md hover:shadow-lg transition-shadow min-w-0"
-          >
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <Sparkles className="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6" />
-              <div className="min-w-0">
-                <p className="text-[9px] font-black uppercase tracking-widest opacity-80 truncate">Parent Mission</p>
-                <h3 className="text-xs sm:text-sm font-black truncate">{pendingAssignment.title || "New mission!"}</h3>
-              </div>
-            </div>
-            <span className="bg-white text-[#E96479] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-black text-[10px] sm:text-xs uppercase tracking-wider whitespace-nowrap flex-shrink-0">
-              Start
-            </span>
-          </Link>
+            variant="mission"
+            eyebrow="Parent Mission"
+            title={pendingAssignment.title || "New mission!"}
+            cta="Start"
+          />
         )}
       </div>
 
       {/* Adventure grid — fills remaining viewport height. Always 3 cols × 3 rows
-          (even on tablet portrait at 580px) so the dashboard fits 100vh on
-          every kid-target device. Hero "My Stories" spans 2 cols on row 1. */}
+          so the dashboard fits 100vh on every kid-target device. Hero "My
+          Stories" spans 2 cols on row 1. */}
       <div className="flex-1 min-h-0 grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3 relative z-10">
-        <Link
-          href="/child/stories"
-          className="col-span-2 bg-gradient-to-br from-[#E96479] to-[#FFD93D] rounded-2xl lg:rounded-3xl border-2 border-white shadow-lg hover:-translate-y-1 transition-all cursor-pointer group relative overflow-hidden block min-h-0"
-        >
-          <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-bl-full pointer-events-none"></div>
-          <div className="absolute -bottom-6 -right-6 text-white/20 text-[120px] lg:text-[150px] font-black leading-none select-none pointer-events-none">
-            ✦
-          </div>
-          <div className="relative z-10 flex flex-col h-full p-3 sm:p-4 lg:p-5">
-            <div className="bg-white/20 backdrop-blur-sm rounded-lg sm:rounded-xl w-fit p-1.5 sm:p-2">
-              <BookOpen className="text-white w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7" />
-            </div>
-            <h2
-              className="text-xl sm:text-2xl lg:text-4xl font-black text-white leading-tight mt-1.5 sm:mt-2"
-              style={{ textShadow: "0 2px 4px rgba(0,0,0,0.25)" }}
-            >
-              My Stories
-            </h2>
-            <p
-              className="text-white font-bold text-[11px] sm:text-sm lg:text-base mt-1 max-w-md hidden sm:block"
-              style={{ textShadow: "0 1px 2px rgba(0,0,0,0.25)" }}
-            >
-              Read magical tales made just for you — or create a brand new one!
-            </p>
-            <div className="mt-auto pt-2 flex items-center gap-2 sm:gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-white rounded-full flex items-center justify-center text-[#E96479] group-hover:scale-110 transition-transform shadow-lg flex-shrink-0">
-                <Play fill="currentColor" className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5" />
-              </div>
-              <span className="text-white font-black text-[11px] sm:text-sm lg:text-base uppercase tracking-wider">
-                Start Reading
-              </span>
-            </div>
-          </div>
-        </Link>
+        <HeroStoriesCard />
 
-        {[
-          {
-            href: "/child/favorites",
-            gradient: "linear-gradient(135deg, #D9536C 0%, #FFB347 50%, #FFD93D 100%)",
-            solid: "#D9536C",
-            title: "Favorites",
-            desc: "Your starred adventures!",
-            emoji: "⭐",
-            Icon: Star,
-            pattern: "stripes",
-            tilt: "-1",
-          },
-          {
-            href: "/child/learn",
-            gradient: "linear-gradient(135deg, #2563EB 0%, #60A5FA 100%)",
-            solid: "#2563EB",
-            title: "Learning Area",
-            desc: "Alphabets, Numbers & Fun Games!",
-            emoji: "🔤",
-            Icon: Sparkles,
-            pattern: "dots",
-            tilt: "-1",
-          },
-          {
-            href: "/child/quiz",
-            gradient: "linear-gradient(135deg, #059669 0%, #34D399 100%)",
-            solid: "#059669",
-            title: "Mastery Quiz",
-            desc: "Test your knowledge & earn stars!",
-            emoji: "⭐",
-            Icon: Star,
-            pattern: "none",
-            tilt: "1",
-          },
-          {
-            href: "/child/books",
-            gradient: "linear-gradient(135deg, #EA580C 0%, #FDBA74 100%)",
-            solid: "#EA580C",
-            title: "Books",
-            desc: "Read amazing stories & learn!",
-            emoji: "📚",
-            Icon: Library,
-            pattern: "stripes",
-            tilt: "-1",
-          },
-          {
-            href: "/child/cartoons",
-            gradient: "linear-gradient(135deg, #7C3AED 0%, #C084FC 100%)",
-            solid: "#7C3AED",
-            title: "Cartoons",
-            desc: "Watch fun educational videos!",
-            emoji: "🎬",
-            Icon: Film,
-            pattern: "none",
-            tilt: "1",
-          },
-          // TEMP: Poems & Rhymes tile hidden from the kid dashboard
-          // until the Hinglish-leak fix in /api/child/poems/generate is
-          // verified across more topics. Uncomment to restore.
-          // {
-          //   href: "/child/poems",
-          //   gradient: "linear-gradient(135deg, #DB2777 0%, #F9A8D4 100%)",
-          //   solid: "#DB2777",
-          //   title: "Poems & Rhymes",
-          //   desc: "AI creates rhymes just for you!",
-          //   emoji: "🎵",
-          //   Icon: Music,
-          //   pattern: "none",
-          //   tilt: "-1",
-          // },
-          {
-            href: "/child/draw",
-            gradient: "linear-gradient(135deg, #E11D48 0%, #F97316 50%, #FACC15 100%)",
-            solid: "#E11D48",
-            title: "Drawing Studio",
-            desc: "Paint, colour-in and create!",
-            emoji: "🎨",
-            Icon: Palette,
-            pattern: "stripes",
-            tilt: "-1",
-          },
-          {
-            href: "/child/games",
-            gradient: "linear-gradient(135deg, #4338CA 0%, #818CF8 100%)",
-            solid: "#4338CA",
-            title: "Games",
-            desc: "Play fun arcade games!",
-            emoji: "🕹️",
-            Icon: Gamepad2,
-            pattern: "dots",
-            tilt: "1",
-          },
-        ].map((card) => (
-          <Link
-            key={card.href}
-            href={card.href}
-            className={`group relative rounded-2xl lg:rounded-3xl shadow-lg hover:-translate-y-1 ${card.tilt === "-1" ? "hover:-rotate-1" : "hover:rotate-1"} transition-all cursor-pointer block min-h-0`}
-          >
-            <div
-              data-calm-hide
-              className="absolute z-20 leading-none drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)] group-hover:scale-110 transition-transform pointer-events-none select-none text-[34px] sm:text-[44px] lg:text-[60px]"
-              style={{ top: "-12px", right: "-8px", transform: "rotate(18deg)" }}
-            >
-              {card.emoji}
-            </div>
-
-            <div
-              style={{ background: card.gradient }}
-              className="relative h-full rounded-2xl lg:rounded-3xl overflow-hidden p-3 sm:p-4 lg:p-5 text-white flex flex-col"
-            >
-              {card.pattern === "dots" && (
-                <div
-                  className="absolute inset-0 opacity-20 pointer-events-none"
-                  style={{
-                    backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
-                    backgroundSize: "18px 18px",
-                  }}
-                />
-              )}
-              {card.pattern === "stripes" && (
-                <div
-                  className="absolute inset-0 opacity-10 pointer-events-none"
-                  style={{
-                    backgroundImage: "repeating-linear-gradient(45deg, white 0 2px, transparent 2px 14px)",
-                  }}
-                />
-              )}
-
-              <div className="relative z-10 flex flex-col h-full">
-                <div className="bg-white/25 backdrop-blur-sm rounded-lg sm:rounded-xl w-fit p-1.5 sm:p-2 -rotate-6 group-hover:rotate-6 transition-transform">
-                  <card.Icon className="text-white w-4 h-4 sm:w-5 sm:h-5 lg:w-7 lg:h-7" />
-                </div>
-                <h2
-                  className="text-sm sm:text-lg lg:text-2xl font-black leading-tight mt-1.5 sm:mt-2.5"
-                  style={{ textShadow: "0 2px 4px rgba(0,0,0,0.3)" }}
-                >
-                  {card.title}
-                </h2>
-                <p
-                  className="text-white font-bold text-[11px] lg:text-sm mt-0.5 sm:mt-1 hidden sm:block"
-                  style={{ textShadow: "0 1px 2px rgba(0,0,0,0.3)" }}
-                >
-                  {card.desc}
-                </p>
-
-                <div className="mt-auto pt-1.5 sm:pt-3">
-                  <span
-                    style={{ color: card.solid }}
-                    className="inline-flex items-center gap-1 sm:gap-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1.5 lg:px-4 lg:py-2 rounded-full font-black text-[10px] sm:text-xs lg:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform whitespace-nowrap"
-                  >
-                    Let&apos;s Go <Play fill="currentColor" className="w-2.5 h-2.5 sm:w-3 sm:h-3 lg:w-3.5 lg:h-3.5" />
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Link>
+        {MODULES.map((card) => (
+          <ModuleTile key={card.href} card={card} />
         ))}
       </div>
-
     </div>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/*                       AVATAR + XP RING                             */
+/* ------------------------------------------------------------------ */
+
+function AvatarWithRing({
+  avatar,
+  xpProgress,
+  level,
+}: {
+  avatar?: string;
+  xpProgress: number;
+  level: number;
+}) {
+  const size = 64;
+  const stroke = 4;
+  const r = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * r;
+  const offset = circumference * (1 - xpProgress / 100);
+  return (
+    <div
+      className="relative flex-shrink-0"
+      style={{ width: size, height: size }}
+      aria-label={`Level ${level}, ${xpProgress} of 100 XP`}
+    >
+      <svg
+        className="absolute inset-0 -rotate-90"
+        width={size}
+        height={size}
+        aria-hidden
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="#FFFDD0"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="#E96479"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 600ms ease" }}
+        />
+      </svg>
+      <div className="absolute inset-[6px] flex items-center justify-center">
+        <AvatarDisplay avatar={avatar} size="md" className="border-0 shadow-none" />
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                         MISSION CARDS                              */
+/* ------------------------------------------------------------------ */
+
+function MissionCard({
+  href,
+  variant,
+  eyebrow,
+  title,
+  xpReward,
+  emoji,
+  cta,
+}: {
+  href: string;
+  variant: "daily" | "mission";
+  eyebrow: string;
+  title: string;
+  xpReward?: number;
+  emoji?: string;
+  cta: string;
+}) {
+  const isDaily = variant === "daily";
+  return (
+    <Link
+      href={href}
+      className={`group relative overflow-hidden rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all min-w-0 ${
+        isDaily
+          ? "bg-gradient-to-r from-[#FFD93D] via-[#FFB347] to-[#FF8F56] text-[#3D3548]"
+          : "bg-gradient-to-r from-[#E96479] to-[#D9536C] text-white"
+      }`}
+    >
+      {/* Glossy shimmer overlay */}
+      <span
+        className="absolute inset-y-0 -left-1/4 w-1/3 -skew-x-12 bg-white/25 opacity-0 group-hover:opacity-100 group-hover:translate-x-[300%] transition-all duration-700 pointer-events-none"
+        aria-hidden
+      />
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 relative z-10">
+        {isDaily ? (
+          <span className="text-2xl sm:text-3xl flex-shrink-0 drop-shadow">
+            {emoji}
+          </span>
+        ) : (
+          <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center flex-shrink-0">
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p
+            className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest truncate ${
+              isDaily ? "text-[#3D3548]/70" : "text-white/80"
+            }`}
+          >
+            {eyebrow}
+          </p>
+          <h3 className="text-xs sm:text-sm font-black truncate leading-tight">
+            {title}
+            {xpReward !== undefined && (
+              <span className="opacity-70 font-bold"> · +{xpReward} XP</span>
+            )}
+          </h3>
+        </div>
+      </div>
+      <span
+        className={`relative z-10 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-black text-[10px] sm:text-xs uppercase tracking-wider whitespace-nowrap flex-shrink-0 ${
+          isDaily ? "bg-white text-[#E96479]" : "bg-white text-[#E96479]"
+        }`}
+      >
+        {cta}
+        <ArrowRight size={10} className="group-hover:translate-x-0.5 transition-transform" />
+      </span>
+    </Link>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                       HERO STORIES CARD                            */
+/* ------------------------------------------------------------------ */
+
+function HeroStoriesCard() {
+  return (
+    <Link
+      href="/child/stories"
+      className="col-span-2 group relative block min-h-0 rounded-2xl lg:rounded-3xl overflow-hidden shadow-xl hover:-translate-y-1 transition-all border-2 border-white"
+      style={{
+        backgroundImage:
+          "linear-gradient(135deg, #E96479 0%, #FF8F56 45%, #FFD93D 100%)",
+      }}
+    >
+      {/* Glow corner */}
+      <div
+        className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/25 blur-2xl pointer-events-none"
+        aria-hidden
+      />
+      {/* Floating decorative sparkles */}
+      <span
+        className="absolute top-3 right-4 wt-twinkle pointer-events-none"
+        aria-hidden
+      >
+        <Sparkles size={16} className="text-white drop-shadow" />
+      </span>
+      <span
+        className="absolute bottom-3 right-12 wt-twinkle pointer-events-none"
+        style={{ animationDelay: "0.8s" }}
+        aria-hidden
+      >
+        <Sparkles size={12} className="text-[#FFFDD0] drop-shadow" />
+      </span>
+      <div
+        className="absolute -bottom-8 -right-6 text-white/15 text-[140px] lg:text-[170px] font-black leading-none select-none pointer-events-none"
+        aria-hidden
+      >
+        ✦
+      </div>
+
+      {/* Faint diagonal stripes for depth */}
+      <div
+        className="absolute inset-0 opacity-10 pointer-events-none"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(45deg, white 0 2px, transparent 2px 18px)",
+        }}
+        aria-hidden
+      />
+
+      <div className="relative z-10 flex flex-col h-full p-3 sm:p-4 lg:p-4 min-h-0">
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="bg-white/25 backdrop-blur rounded-xl w-fit p-1.5">
+            <BookOpen className="text-white w-5 h-5 sm:w-6 sm:h-6" />
+          </div>
+          <span className="text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] text-white/90 bg-white/20 backdrop-blur px-2 py-0.5 rounded-full">
+            Featured
+          </span>
+        </div>
+
+        <h2
+          className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-[0.95] mt-1.5 sm:mt-2 tracking-tight"
+          style={{ textShadow: "0 2px 4px rgba(0,0,0,0.2)" }}
+        >
+          My Stories
+        </h2>
+        <p
+          className="text-white/95 font-bold text-[11px] sm:text-xs lg:text-sm mt-0.5 sm:mt-1 max-w-md hidden sm:block leading-snug"
+          style={{ textShadow: "0 1px 2px rgba(0,0,0,0.18)" }}
+        >
+          Magical tales made just for you.
+        </p>
+
+        <div className="mt-auto pt-2 flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white rounded-full flex items-center justify-center text-[#E96479] group-hover:scale-110 group-hover:rotate-12 transition-transform shadow-lg flex-shrink-0">
+            <Play fill="currentColor" className="w-3.5 h-3.5 sm:w-4 sm:h-4 translate-x-0.5" />
+          </div>
+          <span className="text-white font-black text-xs sm:text-sm uppercase tracking-[0.15em]">
+            Start Reading
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                         MODULE TILES                               */
+/* ------------------------------------------------------------------ */
+
+interface ModuleCard {
+  href: string;
+  gradient: string;
+  solid: string;
+  title: string;
+  desc: string;
+  emoji: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  pattern: "stripes" | "dots" | "none";
+  tilt: "1" | "-1";
+}
+
+const MODULES: ModuleCard[] = [
+  {
+    href: "/child/favorites",
+    gradient: "linear-gradient(135deg, #D9536C 0%, #FFB347 50%, #FFD93D 100%)",
+    solid: "#D9536C",
+    title: "Favorites",
+    desc: "Your starred adventures!",
+    emoji: "⭐",
+    Icon: Star,
+    pattern: "stripes",
+    tilt: "-1",
+  },
+  {
+    href: "/child/learn",
+    gradient: "linear-gradient(135deg, #2563EB 0%, #60A5FA 100%)",
+    solid: "#2563EB",
+    title: "Learning Area",
+    desc: "Alphabets, Numbers & Fun Games!",
+    emoji: "🔤",
+    Icon: Sparkles,
+    pattern: "dots",
+    tilt: "-1",
+  },
+  {
+    href: "/child/quiz",
+    gradient: "linear-gradient(135deg, #059669 0%, #34D399 100%)",
+    solid: "#059669",
+    title: "Mastery Quiz",
+    desc: "Test your knowledge & earn stars!",
+    emoji: "🧠",
+    Icon: Star,
+    pattern: "none",
+    tilt: "1",
+  },
+  {
+    href: "/child/books",
+    gradient: "linear-gradient(135deg, #EA580C 0%, #FDBA74 100%)",
+    solid: "#EA580C",
+    title: "Books",
+    desc: "Read amazing stories & learn!",
+    emoji: "📚",
+    Icon: Library,
+    pattern: "stripes",
+    tilt: "-1",
+  },
+  {
+    href: "/child/cartoons",
+    gradient: "linear-gradient(135deg, #7C3AED 0%, #C084FC 100%)",
+    solid: "#7C3AED",
+    title: "Cartoons",
+    desc: "Watch fun educational videos!",
+    emoji: "🎬",
+    Icon: Film,
+    pattern: "none",
+    tilt: "1",
+  },
+  {
+    href: "/child/draw",
+    gradient: "linear-gradient(135deg, #E11D48 0%, #F97316 50%, #FACC15 100%)",
+    solid: "#E11D48",
+    title: "Drawing Studio",
+    desc: "Paint, colour-in and create!",
+    emoji: "🎨",
+    Icon: Palette,
+    pattern: "stripes",
+    tilt: "-1",
+  },
+  {
+    href: "/child/games",
+    gradient: "linear-gradient(135deg, #4338CA 0%, #818CF8 100%)",
+    solid: "#4338CA",
+    title: "Games",
+    desc: "Play fun arcade games!",
+    emoji: "🕹️",
+    Icon: Gamepad2,
+    pattern: "dots",
+    tilt: "1",
+  },
+];
+
+function ModuleTile({ card }: { card: ModuleCard }) {
+  return (
+    <Link
+      href={card.href}
+      className={`group relative rounded-2xl lg:rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-1.5 ${card.tilt === "-1" ? "hover:-rotate-1" : "hover:rotate-1"} transition-all cursor-pointer block min-h-0`}
+    >
+      {/* Floating sticker emoji — smaller and more controlled than v1.
+          Wrapped in a glassy chip with a thin coloured ring so it reads
+          as a "badge" rather than a sticker stuck to the corner. */}
+      <div
+        data-calm-hide
+        className="absolute z-20 top-1.5 right-1.5 sm:top-2 sm:right-2 w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-2xl bg-white/85 backdrop-blur shadow-md border-2 border-white flex items-center justify-center text-base sm:text-lg lg:text-xl group-hover:scale-110 group-hover:rotate-12 transition-transform pointer-events-none select-none"
+        aria-hidden
+      >
+        {card.emoji}
+      </div>
+
+      <div
+        style={{ background: card.gradient }}
+        className="relative h-full rounded-2xl lg:rounded-3xl overflow-hidden p-3 sm:p-4 lg:p-5 text-white flex flex-col"
+      >
+        {card.pattern === "dots" && (
+          <div
+            className="absolute inset-0 opacity-25 pointer-events-none"
+            style={{
+              backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
+              backgroundSize: "18px 18px",
+            }}
+            aria-hidden
+          />
+        )}
+        {card.pattern === "stripes" && (
+          <div
+            className="absolute inset-0 opacity-15 pointer-events-none"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(45deg, white 0 2px, transparent 2px 14px)",
+            }}
+            aria-hidden
+          />
+        )}
+        {/* Soft glow corner — gives the tile depth without raising its
+            saturation. */}
+        <div
+          className="absolute -top-10 -left-10 w-32 h-32 rounded-full bg-white/15 blur-2xl pointer-events-none"
+          aria-hidden
+        />
+
+        <div className="relative z-10 flex flex-col h-full">
+          <div className="bg-white/30 backdrop-blur rounded-xl w-fit p-1.5 sm:p-2 -rotate-6 group-hover:rotate-0 transition-transform">
+            <card.Icon className="text-white w-4 h-4 sm:w-5 sm:h-5 lg:w-7 lg:h-7" />
+          </div>
+          <h2
+            className="text-sm sm:text-lg lg:text-2xl font-black leading-tight mt-1.5 sm:mt-2.5 tracking-tight"
+            style={{ textShadow: "0 1px 2px rgba(0,0,0,0.22)" }}
+          >
+            {card.title}
+          </h2>
+          <p
+            className="text-white/95 font-bold text-[11px] lg:text-sm mt-0.5 sm:mt-1 hidden sm:block leading-snug"
+            style={{ textShadow: "0 1px 1px rgba(0,0,0,0.18)" }}
+          >
+            {card.desc}
+          </p>
+
+          <div className="mt-auto pt-1.5 sm:pt-3">
+            <span
+              style={{ color: card.solid }}
+              className="inline-flex items-center gap-1 sm:gap-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1.5 lg:px-4 lg:py-2 rounded-full font-black text-[10px] sm:text-xs lg:text-sm uppercase tracking-wider shadow group-hover:scale-105 transition-transform whitespace-nowrap"
+            >
+              Let&apos;s Go{" "}
+              <Play
+                fill="currentColor"
+                className="w-2.5 h-2.5 sm:w-3 sm:h-3 lg:w-3.5 lg:h-3.5"
+              />
+            </span>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+

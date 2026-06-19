@@ -21,6 +21,14 @@ const UserSchema = new Schema(
     googleId: {
       type: String,
     },
+    // Set once, when the parent finishes the /welcome wizard. The
+    // welcome page checks this on every visit and redirects away to
+    // /parent/dashboard if it's already set — guarantees the wizard
+    // is a true first-run experience, even if the parent later deletes
+    // all their kids and re-adds them.
+    onboardedAt: {
+      type: Date,
+    },
   },
   { timestamps: true },
 );

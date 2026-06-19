@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Type, Settings2, Headphones, Sun } from "lucide-react";
 import { useReadingSettings, FontSize, FontFamily } from "./useReadingSettings";
 
@@ -37,11 +37,44 @@ export default function ReadingControls({
 }) {
   const { settings, update } = useReadingSettings();
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  // Dismiss-on-outside-tap + Escape. mousedown (not click) so the panel
+  // closes the instant the user starts the gesture — feels native, and
+  // also dodges the case where a child element's onClick stops
+  // propagation before the document click would fire. We exclude the
+  // trigger button so its own onClick can flip the state without our
+  // listener immediately re-closing what the user just opened.
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: MouseEvent | TouchEvent) {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (panelRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+      setOpen(false);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <>
       {open && (
         <div
+          ref={panelRef}
+          role="dialog"
+          aria-label="Reading settings"
           className="fixed right-6 z-40 w-72 rounded-3xl shadow-2xl border-2 p-5 space-y-4 animate-in slide-in-from-bottom-2 duration-200"
           style={{
             bottom: "180px",
@@ -167,9 +200,11 @@ export default function ReadingControls({
       )}
 
       <button
+        ref={triggerRef}
         onClick={() => setOpen((o) => !o)}
         title="Reading settings"
         aria-label="Reading settings"
+        aria-expanded={open}
         className="fixed right-6 z-40 rounded-full shadow-lg border-2 transition-colors flex items-center justify-center"
         style={{
           bottom: "120px",

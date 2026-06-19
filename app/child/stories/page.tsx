@@ -2,15 +2,27 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Plus, Sparkles, Clock, WifiOff } from "lucide-react";
-import PageHeader from "@/components/PageHeader";
+import {
+  BookOpen,
+  Plus,
+  Sparkles,
+  Clock,
+  WifiOff,
+  ArrowLeft,
+  Wand2,
+} from "lucide-react";
 import { useSession } from "next-auth/react";
-import { cacheStories, getAllCachedStories, getCachedStoryIds } from "@/lib/offline-storage";
+import {
+  cacheStories,
+  getAllCachedStories,
+  getCachedStoryIds,
+} from "@/lib/offline-storage";
 import EmptyState from "@/components/EmptyState";
 import StoryCardArt from "@/components/StoryCardArt";
 import { formatShortDate } from "@/lib/format-date";
 import GlassCard from "@/components/premium/GlassCard";
 import EntranceStagger from "@/components/premium/EntranceStagger";
+import { WonderOwl } from "@/components/Mascot";
 
 const THEME_EMOJI: Record<string, string> = {
   Space: "🚀",
@@ -40,9 +52,11 @@ export default function MagicBookshelf() {
       fetchStories();
     }
 
-    // Track online/offline status.
     const goOffline = () => setIsOffline(true);
-    const goOnline = () => { setIsOffline(false); fetchStories(); };
+    const goOnline = () => {
+      setIsOffline(false);
+      fetchStories();
+    };
     window.addEventListener("offline", goOffline);
     window.addEventListener("online", goOnline);
     setIsOffline(!navigator.onLine);
@@ -55,24 +69,17 @@ export default function MagicBookshelf() {
 
   const fetchStories = async () => {
     try {
-      const res = await fetch(`/api/child/stories?childId=${session?.user?.id}`);
+      const res = await fetch(
+        `/api/child/stories?childId=${session?.user?.id}`,
+      );
       const data = await res.json();
 
       if (Array.isArray(data)) {
         setStories(data);
-
-        // Cache all fetched stories to IndexedDB for offline access.
         cacheStories(data);
-
-        // Update cached IDs for badge display.
         getCachedStoryIds().then(setCachedIds);
       }
-      // Entrance animation now handled by <EntranceStagger> wrapping
-      // the grid — same component the books library uses, so the two
-      // pages match visually and we avoid maintaining a parallel GSAP
-      // selector-based stagger here.
     } catch {
-      // Offline or network error — load from IndexedDB.
       const cached = await getAllCachedStories();
       if (cached.length > 0) {
         setStories(cached);
@@ -85,137 +92,258 @@ export default function MagicBookshelf() {
   };
 
   return (
-    // h-full + overflow-y-auto so the page is its OWN scroll container
-    // (matches Books page). Without this, the wrapping <main> (which is
-    // `overflow-hidden` for list routes via ChromeAwareMain) clipped the
-    // content and there was no scrollbar at all.
-    <div className="h-full overflow-y-auto bg-[#FFFDD0] p-6 md:p-12">
-      <div className="max-w-7xl mx-auto">
-        <PageHeader
-          backHref="/child/dashboard"
-          title="Magic Bookshelf"
-          subtitle="Your personal library of AI stories"
-          icon={<BookOpen className="text-[#E96479]" />}
-          rightSlot={
-            <div className="flex items-center gap-2">
-              {isOffline && (
-                <div className="hidden sm:flex items-center gap-1.5 bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg font-bold text-xs border border-orange-200">
-                  <WifiOff size={14} /> Offline
-                </div>
-              )}
-              <Link
-                href="/child/stories/create"
-                className="bg-[#E96479] text-white px-3 sm:px-5 h-10 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md hover:shadow-lg active:scale-95 transition-all"
-              >
-                <Plus size={16} />
-                <span className="hidden sm:inline">Create New</span>
-                <span className="sm:hidden">New</span>
-              </Link>
-            </div>
-          }
+    <div className="h-full overflow-y-auto bg-[#FFFDD0]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-5 sm:py-8 md:py-10">
+        <BackBar />
+        <BookshelfHero
+          storyCount={stories.length}
+          loading={loading}
+          isOffline={isOffline}
         />
-      </div>
 
-      {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 animate-pulse">
-          <Sparkles className="text-[#FFD93D] mb-4" size={48} />
-          <p className="text-2xl font-bold text-[#707070]">Summoning stories...</p>
-        </div>
-      ) : stories.length === 0 ? (
-        <EmptyState
-          size="lg"
-          mood="reading"
-          title="Your shelf is empty!"
-          description="Every great adventurer needs a story. Wonder the Owl is ready to help you create your first one!"
-          action={
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-20 animate-pulse">
+            <Sparkles className="text-[#FFD93D] mb-4" size={48} />
+            <p className="text-xl sm:text-2xl font-bold text-[#707070]">
+              Summoning stories...
+            </p>
+          </div>
+        ) : stories.length === 0 ? (
+          <EmptyShelf />
+        ) : (
+          <section className="mt-8 sm:mt-10">
+            <header className="flex items-end justify-between gap-3 mb-5 sm:mb-6">
+              <div>
+                <p className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.22em] text-[#E96479] mb-1">
+                  <span className="w-2 h-2 rounded-full bg-[#E96479]" />
+                  Your library
+                </p>
+                <h2 className="text-xl sm:text-2xl font-black text-[#3D3548] leading-tight">
+                  {stories.length}{" "}
+                  {stories.length === 1 ? "tale" : "tales"} on the shelf
+                </h2>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest bg-[#E96479]/15 text-[#E96479]">
+                <BookOpen size={11} /> Tap to read
+              </span>
+            </header>
+
+            <EntranceStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+              {stories.map((story) => {
+                const badgeColor =
+                  THEME_BADGE_COLORS[story.theme] ||
+                  THEME_BADGE_COLORS["Magic Forest"];
+                const themeEmoji = THEME_EMOJI[story.theme] || "✨";
+                const isUrdu = story.language === "urdu";
+                const isCached = cachedIds.has(story._id);
+                return (
+                  <GlassCard
+                    key={story._id}
+                    href={`/child/stories/${story._id}`}
+                    tint="rgba(233, 100, 121, 0.22)"
+                    className="overflow-hidden"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <StoryCardArt theme={story.theme} />
+                      <div
+                        className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"
+                        style={{
+                          background:
+                            "linear-gradient(to top, rgba(0,0,0,0.35) 0%, transparent 100%)",
+                        }}
+                      />
+                      <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] font-black text-[#3D3548] uppercase tracking-wider shadow-sm flex items-center gap-1">
+                        <span>{themeEmoji}</span>
+                        {story.theme || "Story"}
+                      </div>
+                      {isCached && (
+                        <div className="absolute top-2 right-2 bg-green-500 text-white px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1">
+                          <WifiOff size={10} /> Saved
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-5">
+                      <h3
+                        className={`text-lg sm:text-xl font-black text-[#3D3548] mb-2 line-clamp-2 ${
+                          isUrdu ? "font-urdu text-right" : ""
+                        }`}
+                        dir={isUrdu ? "rtl" : "ltr"}
+                      >
+                        {story.title}
+                      </h3>
+                      <div className="flex items-center justify-between text-xs font-bold text-[#707070] uppercase tracking-wider">
+                        <span className="flex items-center gap-1.5">
+                          <Clock size={12} />
+                          {formatShortDate(story.createdAt)}
+                        </span>
+                        <span
+                          className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-white/60 group-hover:gap-2 transition-all"
+                          style={{
+                            backgroundColor: badgeColor.bg,
+                            color: badgeColor.text,
+                          }}
+                        >
+                          Read <Sparkles size={10} />
+                        </span>
+                      </div>
+                    </div>
+                  </GlassCard>
+                );
+              })}
+            </EntranceStagger>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                           BACK BAR                                 */
+/* ------------------------------------------------------------------ */
+
+function BackBar() {
+  return (
+    <div className="mb-4 sm:mb-5 flex items-center justify-between gap-3">
+      <Link
+        href="/child/dashboard"
+        aria-label="Back to dashboard"
+        className="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur border border-[#E5E5E5] px-3 py-2 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-95 text-[#3D3548] font-black text-xs sm:text-sm"
+      >
+        <ArrowLeft size={14} /> Home
+      </Link>
+      <div className="inline-flex items-center gap-1.5 bg-white border border-[#FFD93D] rounded-full px-3 py-1 shadow-sm">
+        <BookOpen size={12} className="text-[#E96479]" />
+        <span className="text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-[#3D3548]">
+          Bookshelf
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                        BOOKSHELF HERO                              */
+/* ------------------------------------------------------------------ */
+
+function BookshelfHero({
+  storyCount,
+  loading,
+  isOffline,
+}: {
+  storyCount: number;
+  loading: boolean;
+  isOffline: boolean;
+}) {
+  return (
+    <section
+      className="relative overflow-hidden rounded-[28px] sm:rounded-[36px] p-5 sm:p-8 lg:p-10 text-white shadow-2xl"
+      style={{
+        backgroundImage:
+          "linear-gradient(135deg, #E96479 0%, #FF9F66 45%, #FFD93D 100%)",
+      }}
+    >
+      <div
+        className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/25 blur-3xl pointer-events-none"
+        aria-hidden
+      />
+      <div
+        className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#FFD93D]/30 blur-3xl pointer-events-none"
+        aria-hidden
+      />
+      <div
+        className="absolute inset-0 opacity-20 pointer-events-none"
+        style={{
+          backgroundImage:
+            "radial-gradient(1.5px 1.5px at 18% 30%, white, transparent), radial-gradient(1px 1px at 60% 70%, white, transparent), radial-gradient(2px 2px at 80% 22%, white, transparent), radial-gradient(1px 1px at 30% 80%, white, transparent), radial-gradient(1.5px 1.5px at 90% 60%, white, transparent)",
+          backgroundSize: "320px 320px",
+        }}
+        aria-hidden
+      />
+
+      <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3 mb-3 flex-wrap">
+            <span
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center shrink-0"
+              aria-hidden
+            >
+              <WonderOwl size={36} mood="reading" />
+            </span>
+            <p className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur border border-white/30 rounded-full px-3 py-1 text-[10px] sm:text-xs font-black uppercase tracking-[0.22em]">
+              <Sparkles size={12} />
+              {loading
+                ? "Loading..."
+                : storyCount === 0
+                  ? "Empty shelf"
+                  : `${storyCount} ${storyCount === 1 ? "tale" : "tales"} saved`}
+            </p>
+            {isOffline && (
+              <span className="inline-flex items-center gap-1 bg-orange-500/30 backdrop-blur border border-orange-300/50 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-white">
+                <WifiOff size={11} /> Offline
+              </span>
+            )}
+          </div>
+
+          <h1 className="font-black tracking-tight leading-[0.95] text-[clamp(2rem,7vw,4.5rem)]">
+            Magic <span className="text-[#3D3548]">Bookshelf</span>
+          </h1>
+          <p
+            className="mt-2 text-xl sm:text-3xl text-[#3D3548]"
+            style={{
+              fontFamily: "var(--font-nastaliq), serif",
+              lineHeight: 1.8,
+              paddingTop: "0.15em",
+            }}
+            dir="rtl"
+            lang="ur"
+          >
+            میری کہانیاں
+          </p>
+          <p className="mt-3 sm:mt-4 text-sm sm:text-base font-bold text-white/95 max-w-xl leading-relaxed">
+            {storyCount === 0
+              ? "Every story Wonder writes for you lands here. Time to write your first."
+              : "Every tale Wonder wrote for you, saved forever. Tap a cover to read it again."}
+          </p>
+
+          <div className="mt-5 sm:mt-6">
             <Link
               href="/child/stories/create"
-              className="inline-flex items-center gap-2 bg-[#FFD93D] text-[#4D455D] px-10 py-5 rounded-[40px] font-black text-2xl shadow-xl hover:-translate-y-2 transition-all active:scale-95 sparkle-click"
+              className="group inline-flex items-center gap-2 bg-white text-[#E96479] hover:bg-[#FFFDD0] px-5 sm:px-6 py-3 rounded-2xl font-black text-sm sm:text-base shadow-xl transition-all active:scale-95"
             >
-              Start Your First Quest <Plus size={28} />
+              <Plus size={18} />
+              Create a new story
+              <Wand2 size={16} className="group-hover:rotate-12 transition-transform" />
             </Link>
-          }
-        />
-      ) : (
-        <EntranceStagger className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-          {stories.map((story) => {
-            const badgeColor =
-              THEME_BADGE_COLORS[story.theme] ||
-              THEME_BADGE_COLORS["Magic Forest"];
-            const themeEmoji = THEME_EMOJI[story.theme] || "✨";
-            const isUrdu = story.language === "urdu";
-            const isCached = cachedIds.has(story._id);
-            return (
-              <GlassCard
-                key={story._id}
-                href={`/child/stories/${story._id}`}
-                tint="rgba(233, 100, 121, 0.22)"
-                className="overflow-hidden"
-              >
-                {/* Cover region — same aspect-[4/3] proportions as the
-                    books library so the two grids align pixel-for-pixel
-                    on every breakpoint. The themed SVG fills the cover
-                    in place of a static thumbnail. */}
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <StoryCardArt theme={story.theme} />
-                  {/* Bottom-edge fade so the topic chip stays legible
-                      even on busy patterns like Candy Land. */}
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"
-                    style={{
-                      background:
-                        "linear-gradient(to top, rgba(0,0,0,0.35) 0%, transparent 100%)",
-                    }}
-                  />
-                  {/* Theme chip — same position + styling as the topic
-                      chip on book cards. */}
-                  <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] font-black text-[#4D455D] uppercase tracking-wider shadow-sm flex items-center gap-1">
-                    <span>{themeEmoji}</span>
-                    {story.theme || "Story"}
-                  </div>
-                  {/* "Saved offline" badge stays visible — it's the only
-                      story-specific signal worth surfacing on the card. */}
-                  {isCached && (
-                    <div className="absolute top-2 right-2 bg-green-500 text-white px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1">
-                      <WifiOff size={10} /> Saved
-                    </div>
-                  )}
-                </div>
-                <div className="p-5">
-                  <h3
-                    className={`text-lg sm:text-xl font-black text-[#3D3548] mb-2 line-clamp-2 ${
-                      isUrdu ? "font-urdu text-right" : ""
-                    }`}
-                    dir={isUrdu ? "rtl" : "ltr"}
-                  >
-                    {story.title}
-                  </h3>
-                  <div className="flex items-center justify-between text-xs font-bold text-[#707070] uppercase tracking-wider">
-                    <span className="flex items-center gap-1.5">
-                      <Clock size={12} />
-                      {formatShortDate(story.createdAt)}
-                    </span>
-                    <span
-                      className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-white/60 group-hover:gap-2 transition-all"
-                      style={{
-                        backgroundColor: badgeColor.bg,
-                        color: badgeColor.text,
-                      }}
-                    >
-                      Read <Sparkles size={10} />
-                    </span>
-                  </div>
-                </div>
-              </GlassCard>
-            );
-          })}
-        </EntranceStagger>
-      )}
-
-      {/* Background Decor */}
-      <div className="fixed bottom-0 right-0 p-12 opacity-10 pointer-events-none">
-        <Sparkles size={200} className="text-[#E96479]" />
+          </div>
+        </div>
       </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                          EMPTY SHELF                               */
+/* ------------------------------------------------------------------ */
+
+function EmptyShelf() {
+  return (
+    <div className="mt-10">
+      <EmptyState
+        size="lg"
+        mood="reading"
+        title="Your shelf is empty!"
+        description="Every great adventurer needs a story. Wonder the Owl is ready to help you create your first one!"
+        action={
+          <Link
+            href="/child/stories/create"
+            className="inline-flex items-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-8 py-4 rounded-2xl font-black text-base sm:text-lg shadow-xl shadow-[#E96479]/30 hover:-translate-y-0.5 transition-all active:scale-95"
+          >
+            <Plus size={20} />
+            Start Your First Quest
+          </Link>
+        }
+      />
     </div>
   );
 }

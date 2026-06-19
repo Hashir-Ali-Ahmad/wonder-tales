@@ -76,32 +76,29 @@ export default function DashboardMenu({ xp, streak }: Props) {
   }
 
   const panel = open ? (
+    /* Panel padding intentionally mirrors the dashboard wrapper
+       (`p-3 md:p-5`) so the close X button lands at the EXACT same
+       coordinate as the hamburger it replaced — opening the menu
+       should feel like the button stays put while the page swaps
+       out beneath it. */
     <div
       role="dialog"
       aria-modal="true"
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: "#FFFDD0",
-        zIndex: 9999,
-        display: "flex",
-        flexDirection: "column",
-        padding: "0.875rem",
-      }}
+      className="fixed inset-0 z-[9999] bg-[#FFFDD0] flex flex-col p-3 md:p-5"
     >
-          <header className="flex items-center justify-between mb-3 flex-shrink-0">
+          <header className="flex items-center mb-3 flex-shrink-0 h-10">
             <h2 className="text-xl font-black text-[#E96479]">Menu</h2>
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Close menu"
-              className="bg-white w-10 h-10 rounded-xl shadow-sm border-2 border-[#E5E5E5] text-[#3D3548] flex items-center justify-center hover:border-[#E96479] transition-colors"
-            >
-              <X size={20} />
-            </button>
           </header>
+          {/* X close button — fixed to the EXACT same top/right offset
+              as the dashboard hamburger so the two icons swap in place
+              instead of jumping vertically when the menu opens. */}
+          <button
+            onClick={() => setOpen(false)}
+            aria-label="Close menu"
+            className="fixed top-3 right-3 md:top-5 md:right-5 z-[10000] bg-white w-10 h-10 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#3D3548] flex items-center justify-center hover:border-[#F5C84B] transition-colors"
+          >
+            <X size={20} />
+          </button>
 
           {/* Scroll container — uses the .no-scrollbar utility so the
               global coral pill scrollbar doesn't punch through the
@@ -209,10 +206,16 @@ export default function DashboardMenu({ xp, streak }: Props) {
 
   return (
     <>
+      {/* Hamburger is fixed-positioned to top-right of the VIEWPORT
+          (not the dashboard header) so its coordinate is independent
+          of however tall the surrounding header content is. The close
+          X inside the panel uses the IDENTICAL fixed coordinates, so
+          opening / closing the menu swaps icons in place without the
+          button ever appearing to jump. */}
       <button
         onClick={() => setOpen(true)}
         aria-label="Open menu"
-        className="bg-white w-10 h-10 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#3D3548] flex items-center justify-center hover:border-[#F5C84B] transition-colors flex-shrink-0"
+        className="fixed top-3 right-3 md:top-5 md:right-5 z-50 bg-white w-10 h-10 rounded-2xl shadow-sm border-2 border-[#E5E5E5] text-[#3D3548] flex items-center justify-center hover:border-[#F5C84B] transition-colors"
       >
         <Menu size={20} />
       </button>

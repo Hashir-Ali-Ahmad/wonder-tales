@@ -1,15 +1,28 @@
-import { Plus, Users, BookOpen, Star, TrendingUp } from "lucide-react";
+import {
+  Plus,
+  Users,
+  BookOpen,
+  Star,
+  TrendingUp,
+  Flame,
+  Trophy,
+  ArrowRight,
+  Target,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import Story from "@/models/Story";
+import User from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import LiveActivityFeed from "@/components/LiveActivityFeed";
 import HealthyHabitsWidget from "@/components/HealthyHabitsWidget";
 import PWAInstall from "@/components/PWAInstall";
 import TodaySnapshot from "@/components/TodaySnapshot";
+import AvatarDisplay from "@/components/AvatarDisplay";
 import type { LearningHistoryEntry } from "@/types/models";
 
 export default async function ParentDashboard() {
@@ -18,21 +31,31 @@ export default async function ParentDashboard() {
 
   const children = await Child.find({ parentId: session?.user?.id! });
 
-  // First-time parent? Send them through onboarding.
+  // First-time parent (no kids AND never completed onboarding) → wizard.
+  // Once onboardedAt is set, we never redirect to /welcome again — even
+  // if the parent later deletes all their kids — so the wizard is a
+  // true one-time first-run experience.
   if (children.length === 0) {
-    redirect("/welcome");
+    const user = await User.findById(session?.user?.id).select("onboardedAt");
+    if (!user?.onboardedAt) {
+      redirect("/welcome");
+    }
   }
 
   const childIds = children.map((c) => c._id);
 
-  // Compute real stats
-  const totalStories = childIds.length > 0
-    ? await Story.countDocuments({ childId: { $in: childIds } })
-    : 0;
+  const totalStories =
+    childIds.length > 0
+      ? await Story.countDocuments({ childId: { $in: childIds } })
+      : 0;
 
-  const avgXp = children.length > 0
-    ? Math.round(children.reduce((sum, c) => sum + (c.progress?.xp || 0), 0) / children.length)
-    : 0;
+  const avgXp =
+    children.length > 0
+      ? Math.round(
+          children.reduce((sum, c) => sum + (c.progress?.xp || 0), 0) /
+            children.length,
+        )
+      : 0;
 
   const totalQuizzes = children.reduce((sum, c) => {
     const history = (c.learningHistory || []) as LearningHistoryEntry[];
@@ -40,131 +63,208 @@ export default async function ParentDashboard() {
     return sum + quizEntries.length;
   }, 0);
 
+  const totalBadges = children.reduce(
+    (sum, c) => sum + (c.progress?.badges?.length || 0),
+    0,
+  );
+
+  const topStreak = children.reduce(
+    (max, c) => Math.max(max, c.progress?.streak?.current || 0),
+    0,
+  );
+
+  // Time-of-day greeting (Pakistan = UTC+5, no DST).
+  const hourPK = (new Date().getUTCHours() + 5) % 24;
+  const greeting =
+    hourPK < 12 ? "Good morning" : hourPK < 17 ? "Good afternoon" : "Good evening";
+  const greetingUrdu =
+    hourPK < 12 ? "صبح بخیر" : hourPK < 17 ? "سہ پہر بخیر" : "شام بخیر";
+
+  const firstName = (session?.user?.name || "Parent").split(" ")[0];
+  const kidLabel = children.length === 1 ? "kid" : "kids";
+
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Quick Stats — 2 cols on phones, 4 cols on tablet+. Padding +
-          icon sizes scale down on mobile so 4 cards still breathe. */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-        {[
-          {
-            label: "Children",
-            value: children.length,
-            icon: <Users size={20} />,
-            iconBg: "bg-[#FFD93D]/20",
-            iconColor: "text-[#E96479]",
-          },
-          {
-            label: "Avg. XP",
-            value: avgXp.toLocaleString(),
-            icon: <TrendingUp size={20} />,
-            iconBg: "bg-green-100",
-            iconColor: "text-green-600",
-          },
-          {
-            label: "Stories",
-            value: totalStories,
-            icon: <BookOpen size={20} />,
-            iconBg: "bg-purple-100",
-            iconColor: "text-purple-600",
-          },
-          {
-            label: "Quizzes",
-            value: totalQuizzes,
-            icon: <Star size={20} />,
-            iconBg: "bg-[#FFD93D]/20",
-            iconColor: "text-[#E96479]",
-          },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            className="bg-white p-3 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] flex items-center gap-2 sm:gap-3 md:gap-4 hover:shadow-md transition-shadow min-w-0"
-          >
-            <div
-              className={`w-10 h-10 sm:w-12 sm:h-12 ${stat.iconBg} rounded-xl sm:rounded-2xl flex items-center justify-center ${stat.iconColor} flex-shrink-0`}
-            >
-              {stat.icon}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-sm font-medium text-[#707070] truncate">
-                {stat.label}
-              </p>
-              <p className="text-lg sm:text-2xl font-bold text-[#4D455D] tabular-nums truncate">
-                {stat.value}
-              </p>
-            </div>
+    <div className="space-y-5 sm:space-y-7 min-w-0">
+      {/* HERO GREETING — gradient panel with parent name + bilingual
+          time-of-day greeting + at-a-glance family summary + primary
+          actions. First thing every parent sees. */}
+      <section
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-xl"
+        style={{
+          backgroundImage:
+            "linear-gradient(135deg, #E96479 0%, #7C3AED 60%, #3D3548 100%)",
+        }}
+      >
+        {/* Soft glow corners + faint starfield for depth */}
+        <div
+          className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#FFD93D]/20 blur-3xl pointer-events-none"
+          aria-hidden
+        />
+        <div
+          className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#4D96FF]/20 blur-3xl pointer-events-none"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 opacity-20 pointer-events-none"
+          style={{
+            backgroundImage:
+              "radial-gradient(1px 1px at 20% 30%, white, transparent), radial-gradient(1.5px 1.5px at 70% 20%, white, transparent), radial-gradient(1px 1px at 40% 75%, white, transparent), radial-gradient(2px 2px at 85% 55%, white, transparent)",
+            backgroundSize: "300px 300px",
+          }}
+          aria-hidden
+        />
+
+        <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 lg:gap-8">
+          <div className="min-w-0 flex-1">
+            <p className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.22em] text-white/80 mb-2">
+              <span>{greeting}</span>
+              <span
+                className="text-sm sm:text-base normal-case tracking-normal text-[#FFD93D]"
+                style={{ fontFamily: "var(--font-nastaliq), serif" }}
+                dir="rtl"
+                lang="ur"
+              >
+                {greetingUrdu}
+              </span>
+            </p>
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05]">
+              Hi {firstName},{" "}
+              <span className="text-[#FFD93D]">your family is doing great.</span>
+            </h1>
+            <p className="mt-3 text-sm sm:text-base font-bold text-white/90 leading-relaxed max-w-2xl">
+              {children.length} {kidLabel} learning · {totalStories}{" "}
+              {totalStories === 1 ? "story" : "stories"} written ·{" "}
+              {totalBadges} {totalBadges === 1 ? "badge" : "badges"} earned
+              {topStreak > 1 ? ` · ${topStreak}-day streak ` : " "}
+              this season.
+            </p>
           </div>
-        ))}
+
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 flex-shrink-0">
+            <Link
+              href="/parent/children"
+              className="group inline-flex items-center justify-center gap-2 bg-white text-[#E96479] hover:bg-[#FFFDD0] px-5 py-3 rounded-2xl font-black text-sm shadow-md transition-all active:scale-95"
+            >
+              <Target size={16} />
+              Assign a Mission
+              <ArrowRight
+                size={14}
+                className="group-hover:translate-x-0.5 transition-transform"
+              />
+            </Link>
+            <Link
+              href="/parent/children"
+              className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur border border-white/30 text-white hover:bg-white/25 px-5 py-3 rounded-2xl font-black text-sm transition-all active:scale-95"
+            >
+              <Plus size={16} />
+              Add a kid
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* STATS — 4 cards with accent strips, no busy borders. Each card
+          shows one number that actually matters to the parent. */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <StatCard
+          label="Children"
+          value={String(children.length)}
+          icon={<Users size={18} />}
+          accent="#E96479"
+          trend={`${children.length === 1 ? "1 active profile" : `${children.length} active profiles`}`}
+        />
+        <StatCard
+          label="Avg. XP"
+          value={avgXp.toLocaleString()}
+          icon={<TrendingUp size={18} />}
+          accent="#059669"
+          trend="across the family"
+        />
+        <StatCard
+          label="Stories"
+          value={totalStories.toLocaleString()}
+          icon={<BookOpen size={18} />}
+          accent="#7C3AED"
+          trend={`${totalStories === 1 ? "tale" : "tales"} written`}
+        />
+        <StatCard
+          label="Badges"
+          value={totalBadges.toLocaleString()}
+          icon={<Trophy size={18} />}
+          accent="#F59E0B"
+          trend={`${totalQuizzes} quizzes done`}
+        />
       </div>
 
-      {/* Today snapshot — what the kids did today, glanceable. */}
+      {/* TODAY SNAPSHOT */}
       <TodaySnapshot />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
-        {/* Children List */}
-        <div className="lg:col-span-2 space-y-4 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg sm:text-xl font-bold text-[#4D455D]">Family Members</h2>
-            <Link href="/parent/children" className="text-[#E96479] font-bold text-xs sm:text-sm hover:underline flex-shrink-0">Manage all</Link>
+        {/* FAMILY MEMBERS — redesigned cards with XP bar, level, streak,
+            badges, and quick-assign action. */}
+        <div className="lg:col-span-2 space-y-3 sm:space-y-4 min-w-0">
+          <div className="flex items-end justify-between gap-2">
+            <div>
+              <h2 className="text-lg sm:text-xl font-black text-[#3D3548] flex items-center gap-2">
+                <ShieldCheck size={18} className="text-[#E96479]" />
+                Family Members
+              </h2>
+              <p className="text-xs sm:text-sm font-bold text-[#707070] mt-0.5">
+                Tap a child to assign a mission or view their progress.
+              </p>
+            </div>
+            <Link
+              href="/parent/children"
+              className="text-[#E96479] font-black text-xs sm:text-sm hover:underline flex-shrink-0 inline-flex items-center gap-1"
+            >
+              Manage all <ArrowRight size={12} />
+            </Link>
           </div>
 
           {children.length === 0 ? (
-            <div className="bg-white rounded-3xl border-2 border-dashed border-[#E5E5E5] p-6 sm:p-12 text-center">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#F5F5F5] rounded-full flex items-center justify-center mx-auto mb-4 text-[#707070]">
-                <Plus size={28} />
+            <div className="bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-[#E5E5E5] p-6 sm:p-10 text-center">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#FFFDD0] rounded-full flex items-center justify-center mx-auto mb-3 text-[#E96479] border-2 border-[#FFD93D]">
+                <Plus size={26} />
               </div>
-              <h3 className="font-bold text-[#4D455D] text-base sm:text-lg">No kids added yet</h3>
-              <p className="text-[#707070] mb-6 text-sm">Create a profile for your child to start their magical adventure!</p>
-              <Link href="/parent/children" className="bg-[#E96479] text-white px-6 py-3 rounded-2xl font-bold shadow-lg hover:shadow-red-200 transition-all active:scale-95 inline-block w-full sm:w-auto">
-                Add Child Profile
+              <h3 className="font-black text-[#3D3548] text-base sm:text-lg">
+                No kids on this account yet
+              </h3>
+              <p className="text-[#707070] mb-5 text-xs sm:text-sm font-bold">
+                Add a profile to start their magical adventure.
+              </p>
+              <Link
+                href="/parent/children"
+                className="inline-flex items-center justify-center gap-2 bg-[#E96479] text-white px-6 py-3 rounded-2xl font-black shadow-md hover:shadow-lg transition-all active:scale-95"
+              >
+                <Plus size={16} /> Add a kid
               </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {children.map((child) => (
-                <div key={child._id} className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] flex items-center gap-3 sm:gap-4 hover:border-[#FFD93D] transition-all group min-w-0">
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#FFD93D]/20 rounded-full border-2 border-[#FFD93D] flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform flex-shrink-0">
-                    {child.avatar || "👶"}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-[#4D455D] text-base sm:text-lg truncate">{child.name}</h3>
-                    <p className="text-[10px] sm:text-xs text-[#707070] font-medium uppercase tracking-wider mb-1.5 sm:mb-2">Level {child.progress?.level || 1}</p>
-                    <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#E96479]"
-                        style={{ width: `${(child.progress?.xp % 100) || 20}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
+              {children.map((child, i) => (
+                <FamilyCard key={String(child._id)} child={child} rank={i} />
               ))}
             </div>
           )}
         </div>
 
-        {/* Family Leaderboard — This Week */}
+        {/* LEADERBOARD — podium card for top 3, list for the rest */}
         {children.length > 1 && (
-          <div className="lg:col-span-2 bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
-            <h2 className="text-base sm:text-lg font-bold text-[#4D455D] mb-4 flex items-center gap-2">
-              🏆 This Week&apos;s Leaderboard
-            </h2>
-            <div className="space-y-2 sm:space-y-3">
-              {[...children]
-                .sort((a, b) => (b.progress?.xp || 0) - (a.progress?.xp || 0))
-                .map((child, i) => (
-                  <div key={child._id} className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 bg-[#FFFDD0] rounded-xl sm:rounded-2xl min-w-0">
-                    <span className="text-xl sm:text-2xl font-black text-[#E96479] w-7 sm:w-8 text-center flex-shrink-0">
-                      {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`}
-                    </span>
-                    <span className="text-lg sm:text-xl flex-shrink-0">{child.avatar || "👶"}</span>
-                    <span className="font-bold text-[#4D455D] flex-1 text-sm sm:text-base truncate">{child.name}</span>
-                    <span className="font-black text-[#E96479] text-sm sm:text-base whitespace-nowrap flex-shrink-0">{child.progress?.xp || 0} XP</span>
-                  </div>
-                ))}
+          <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] shadow-sm min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <h2 className="text-base sm:text-lg font-black text-[#3D3548] flex items-center gap-2">
+                <Trophy size={18} className="text-[#FFD93D] fill-[#FFD93D]" />
+                Leaderboard
+              </h2>
+              <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#707070]">
+                This week
+              </span>
             </div>
+            <Leaderboard children={children} />
           </div>
         )}
 
-        {/* Healthy Habits — screen-time bar chart per child */}
+        {/* HEALTHY HABITS */}
         <HealthyHabitsWidget
           children={children.map((c: any) => ({
             _id: String(c._id),
@@ -173,13 +273,248 @@ export default async function ParentDashboard() {
           }))}
         />
 
-        {/* Live Activity (Socket.IO) */}
+        {/* LIVE ACTIVITY */}
         <LiveActivityFeed parentId={session?.user?.id!} />
       </div>
 
-      {/* "Add to Home Screen" prompt — only fires on browsers that
-          support beforeinstallprompt and only the first time. */}
       <PWAInstall />
     </div>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/*                          STAT CARD                                 */
+/* ------------------------------------------------------------------ */
+
+function StatCard({
+  label,
+  value,
+  icon,
+  accent,
+  trend,
+}: {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  accent: string;
+  trend?: string;
+}) {
+  return (
+    <div
+      className="relative overflow-hidden bg-white p-3 sm:p-5 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] hover:shadow-md transition-shadow min-w-0"
+    >
+      {/* Soft accent corner */}
+      <div
+        className="absolute -top-8 -right-8 w-24 h-24 rounded-full pointer-events-none opacity-15"
+        style={{ background: accent }}
+        aria-hidden
+      />
+      <div className="relative flex items-center gap-3 sm:gap-4 min-w-0">
+        <span
+          className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-sm"
+          style={{ backgroundColor: accent }}
+        >
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] text-[#707070] truncate">
+            {label}
+          </p>
+          <p className="text-lg sm:text-2xl font-black text-[#3D3548] tabular-nums truncate leading-tight">
+            {value}
+          </p>
+          {trend && (
+            <p className="text-[10px] sm:text-[11px] font-bold text-[#A0A0A0] truncate mt-0.5">
+              {trend}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                          FAMILY CARD                               */
+/* ------------------------------------------------------------------ */
+
+function FamilyCard({ child, rank }: { child: any; rank: number }) {
+  const level = child.progress?.level || 1;
+  const xp = child.progress?.xp || 0;
+  const xpInLevel = xp % 100;
+  const streak = child.progress?.streak?.current || 0;
+  const badges = child.progress?.badges?.length || 0;
+  // Cycle through a small accent palette so the family cards don't all
+  // read as identical coral. Stable per-child via index in the listing.
+  const palette = ["#E96479", "#7C3AED", "#059669", "#F59E0B", "#4D96FF"];
+  const accent = palette[rank % palette.length];
+
+  return (
+    <Link
+      href={`/parent/children/${child._id}`}
+      className="group relative overflow-hidden bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] hover:border-[#FFD93D] hover:shadow-lg transition-all min-w-0"
+    >
+      <div
+        className="absolute -top-10 -right-10 w-32 h-32 rounded-full pointer-events-none opacity-10 group-hover:opacity-20 transition-opacity"
+        style={{ background: accent }}
+        aria-hidden
+      />
+
+      <div className="relative flex items-center gap-3 sm:gap-4 mb-3 min-w-0">
+        <div className="relative flex-shrink-0">
+          <AvatarDisplay
+            avatar={child.avatar || "👶"}
+            size="md"
+            className="group-hover:scale-105 transition-transform"
+          />
+          <span
+            className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full bg-white border-2 text-[9px] font-black uppercase tracking-wider shadow-sm"
+            style={{ borderColor: accent, color: accent }}
+          >
+            L{level}
+          </span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-black text-[#3D3548] text-base sm:text-lg truncate leading-tight">
+            {child.name}
+          </h3>
+          <p className="text-[10px] sm:text-xs text-[#707070] font-bold uppercase tracking-wider truncate">
+            @{child.username || "kid"}
+          </p>
+        </div>
+      </div>
+
+      {/* XP bar */}
+      <div className="mb-3">
+        <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-black mb-1">
+          <span className="text-[#707070] uppercase tracking-wider">
+            Level {level}
+          </span>
+          <span style={{ color: accent }} className="tabular-nums">
+            {xpInLevel} / 100 XP
+          </span>
+        </div>
+        <div className="h-2 bg-[#F4ECDA] rounded-full overflow-hidden">
+          <div
+            className="h-full rounded-full transition-all"
+            style={{
+              width: `${xpInLevel || 6}%`,
+              background: `linear-gradient(to right, ${accent}, ${accent}cc)`,
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Mini stats row */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 text-[11px] sm:text-xs font-bold text-[#707070]">
+          <span className="inline-flex items-center gap-1">
+            <Flame size={12} className="text-orange-500" />
+            <span className="text-[#3D3548] tabular-nums">{streak}</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Trophy size={12} className="text-[#FFD93D]" />
+            <span className="text-[#3D3548] tabular-nums">{badges}</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Star size={12} className="text-[#E96479]" />
+            <span className="text-[#3D3548] tabular-nums">
+              {xp.toLocaleString()}
+            </span>
+          </span>
+        </div>
+        <span
+          className="text-[10px] sm:text-xs font-black uppercase tracking-wider inline-flex items-center gap-1 group-hover:gap-1.5 transition-all"
+          style={{ color: accent }}
+        >
+          Open <ArrowRight size={12} />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                           LEADERBOARD                              */
+/* ------------------------------------------------------------------ */
+
+function Leaderboard({ children }: { children: any[] }) {
+  const sorted = [...children].sort(
+    (a, b) => (b.progress?.xp || 0) - (a.progress?.xp || 0),
+  );
+  const podium = sorted.slice(0, 3);
+  const rest = sorted.slice(3);
+
+  const medal = (i: number) =>
+    i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+  const tone = (i: number) =>
+    i === 0
+      ? "from-[#FFD93D] to-[#FF8F56]"
+      : i === 1
+        ? "from-[#A0A0A0] to-[#D4D4D4]"
+        : i === 2
+          ? "from-[#C77848] to-[#E5A26B]"
+          : "from-[#FFFDD0] to-[#FFFDD0]";
+
+  return (
+    <div className="space-y-2 sm:space-y-3">
+      {podium.map((child, i) => (
+        <div
+          key={String(child._id)}
+          className={`relative overflow-hidden flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl min-w-0 ${
+            i === 0 ? "text-[#3D3548]" : "text-[#3D3548]"
+          } bg-gradient-to-r ${tone(i)}`}
+        >
+          <span className="text-xl sm:text-2xl flex-shrink-0">
+            {medal(i)}
+          </span>
+          <span className="text-base sm:text-lg flex-shrink-0">
+            {child.avatar || "👶"}
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="font-black text-sm sm:text-base truncate leading-tight">
+              {child.name}
+            </p>
+            <p
+              className={`text-[10px] font-black uppercase tracking-widest ${
+                i === 0 ? "text-[#3D3548]/70" : "text-[#3D3548]/65"
+              }`}
+            >
+              Level {child.progress?.level || 1}
+            </p>
+          </div>
+          <span className="font-black text-sm sm:text-base whitespace-nowrap flex-shrink-0 tabular-nums">
+            {(child.progress?.xp || 0).toLocaleString()} XP
+          </span>
+        </div>
+      ))}
+
+      {rest.map((child, i) => (
+        <div
+          key={String(child._id)}
+          className="flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-xl bg-[#FAFAFA] border border-[#F0F0F0] min-w-0"
+        >
+          <span className="text-xs sm:text-sm font-black text-[#707070] w-7 sm:w-8 text-center flex-shrink-0 tabular-nums">
+            #{i + 4}
+          </span>
+          <span className="text-base flex-shrink-0">
+            {child.avatar || "👶"}
+          </span>
+          <span className="font-bold text-[#3D3548] flex-1 text-xs sm:text-sm truncate">
+            {child.name}
+          </span>
+          <span className="font-black text-[#707070] text-xs sm:text-sm whitespace-nowrap flex-shrink-0 tabular-nums">
+            {(child.progress?.xp || 0).toLocaleString()}
+          </span>
+        </div>
+      ))}
+
+      {children.length <= 1 && (
+        <p className="text-xs font-bold text-[#A0A0A0] text-center py-4">
+          Add a second kid to see the leaderboard light up.
+        </p>
+      )}
+    </div>
+  );
+}
+
