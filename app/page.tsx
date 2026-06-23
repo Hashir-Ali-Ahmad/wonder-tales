@@ -174,10 +174,10 @@ function HeroSection() {
           ہر بچے کا تخیّل، ایک کہانی
         </p>
 
-        {/* CTAs */}
+        {/* CTAs — demo first (no signup), then signup, then safety */}
         <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
           <Link
-            href="/auth/signin"
+            href="/demo"
             className="group relative inline-flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-7 sm:px-10 py-4 rounded-2xl font-black text-base sm:text-lg shadow-xl shadow-[#E96479]/30 transition-all active:scale-95 overflow-hidden"
           >
             <span
@@ -189,7 +189,8 @@ function HeroSection() {
               aria-hidden
             />
             <span className="relative flex items-center gap-2">
-              Start the Magic
+              <PlayCircle size={18} />
+              Try the demo — no sign-up
               <ArrowRight
                 size={18}
                 className="group-hover:translate-x-1 transition-transform"
@@ -197,11 +198,11 @@ function HeroSection() {
             </span>
           </Link>
           <Link
-            href="/safety"
+            href="/auth/signin"
             className="inline-flex items-center justify-center gap-2 bg-white border-2 border-[#3D3548] text-[#3D3548] px-7 sm:px-10 py-4 rounded-2xl font-black text-base sm:text-lg shadow-md hover:shadow-lg hover:bg-[#3D3548] hover:text-white transition-all active:scale-95"
           >
-            <PlayCircle size={18} />
-            How it works
+            <Sparkles size={18} />
+            Sign in
           </Link>
         </div>
 
@@ -715,17 +716,17 @@ function FinalCTASection() {
           </p>
           <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
             <Link
-              href="/auth/signin"
+              href="/demo"
               className="inline-flex items-center justify-center gap-2 bg-white text-[#E96479] hover:bg-[#FFFDD0] px-8 sm:px-10 py-4 rounded-2xl font-black text-base sm:text-lg shadow-xl transition-all active:scale-95"
             >
-              Start the Magic
-              <Sparkles size={18} className="text-[#FFD93D]" />
+              <PlayCircle size={18} />
+              Try the live demo
             </Link>
             <Link
-              href="/safety"
+              href="/auth/signin"
               className="inline-flex items-center justify-center gap-2 bg-[#3D3548]/30 backdrop-blur border-2 border-white text-white hover:bg-[#3D3548]/50 px-8 sm:px-10 py-4 rounded-2xl font-black text-base sm:text-lg transition-all active:scale-95"
             >
-              For parents
+              Create account
               <ArrowRight size={18} />
             </Link>
           </div>
@@ -1085,10 +1086,10 @@ function ProductPreview() {
 
         <RevealOnScroll className="mt-10 text-center">
           <Link
-            href="/auth/signin"
+            href="/demo"
             className="inline-flex items-center gap-2 bg-[#3D3548] hover:bg-[#2A2433] text-white px-7 py-3.5 rounded-2xl font-black text-sm sm:text-base shadow-lg transition-all active:scale-95"
           >
-            <PlayCircle size={18} /> See the full experience
+            <PlayCircle size={18} /> Open the live demo
             <ArrowRight size={16} />
           </Link>
         </RevealOnScroll>
