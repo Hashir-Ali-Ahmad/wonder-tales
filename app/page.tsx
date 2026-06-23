@@ -15,10 +15,16 @@ import {
   PlayCircle,
   Trophy,
   Wand2,
+  Check,
+  X,
+  Printer,
+  Award,
+  Gamepad2,
 } from "lucide-react";
 import { WonderOwl } from "@/components/Mascot";
 import AmbientBackground from "@/components/AmbientBackground";
 import RevealOnScroll from "@/components/landing/RevealOnScroll";
+import AnimatedCounter from "@/components/landing/AnimatedCounter";
 
 /**
  * Public landing — the only fully-anonymous page in the app. Designed
@@ -34,8 +40,11 @@ export default function Home() {
     <main className="bg-[#FFFDD0] text-[#3D3548] overflow-x-clip">
       <HeroSection />
       <TrustStrip />
+      <ImpactStats />
       <ModulesSection />
+      <WhyWonderTales />
       <BilingualShowcase />
+      <ProductPreview />
       <TopicMarquee />
       <FinalCTASection />
       <SiteFooter />
@@ -723,6 +732,554 @@ function FinalCTASection() {
         </RevealOnScroll>
       </div>
     </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                          IMPACT STATS                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Big-number row right under the trust strip. Numbers count up on
+ * scroll so a judge's eye is captured by motion before they read the
+ * label. Counts are intentionally rounded and specific — every figure
+ * maps to something tangible inside the app (modules shipped, badges
+ * available, languages supported, etc.).
+ */
+function ImpactStats() {
+  const stats: Array<{
+    value: number;
+    suffix?: string;
+    label: string;
+    sub: string;
+    accent: string;
+    icon: React.ReactNode;
+  }> = [
+    {
+      value: 60,
+      suffix: "+",
+      label: "Learning modules",
+      sub: "across 6 worlds",
+      accent: "#E96479",
+      icon: <BookOpen size={20} />,
+    },
+    {
+      value: 30,
+      suffix: "+",
+      label: "Islamic lessons",
+      sub: "Qaida → Surahs",
+      accent: "#5C8A60",
+      icon: <Moon size={20} />,
+    },
+    {
+      value: 14,
+      label: "Pakistan modules",
+      sub: "Flag · Heroes · Cities",
+      accent: "#D9536C",
+      icon: <Map size={20} />,
+    },
+    {
+      value: 4,
+      label: "Mini games",
+      sub: "phonics + math fun",
+      accent: "#4D96FF",
+      icon: <Gamepad2 size={20} />,
+    },
+    {
+      value: 8,
+      label: "Certificates",
+      sub: "one per badge",
+      accent: "#FFD93D",
+      icon: <Award size={20} />,
+    },
+    {
+      value: 0,
+      label: "Ads or tracking",
+      sub: "ever, forever",
+      accent: "#7C3AED",
+      icon: <Shield size={20} />,
+    },
+  ];
+
+  return (
+    <section className="relative px-4 sm:px-8 mt-10 sm:mt-14">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-6 sm:mb-8">
+          <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black uppercase tracking-[0.25em] text-[#707070]">
+            <span className="w-6 h-px bg-[#3D3548]" />
+            By the numbers
+            <span className="w-6 h-px bg-[#3D3548]" />
+          </p>
+          <h2 className="mt-2 text-2xl sm:text-4xl font-black text-[#3D3548] tracking-tight">
+            One app. <span className="text-[#E96479]">Hundreds of moments.</span>
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className="group relative rounded-3xl p-4 sm:p-5 bg-white border-2 hover:-translate-y-1 transition-all overflow-hidden flex flex-col shadow-[0_14px_32px_-14px_rgba(45,39,64,0.22)]"
+              style={{ borderColor: s.accent }}
+            >
+              {/* Soft accent gleam in the top-right corner */}
+              <span
+                aria-hidden
+                className="absolute -top-8 -right-8 w-24 h-24 rounded-full opacity-30 pointer-events-none"
+                style={{
+                  background: `radial-gradient(circle, ${s.accent} 0%, transparent 70%)`,
+                }}
+              />
+
+              <span
+                className="relative z-10 inline-flex items-center justify-center w-11 h-11 rounded-2xl mb-3 text-white shadow-sm"
+                style={{ background: s.accent }}
+              >
+                {s.icon}
+              </span>
+
+              <div
+                className="relative z-10 font-black text-4xl sm:text-5xl leading-none tracking-tight"
+                style={{ color: s.accent }}
+              >
+                <AnimatedCounter to={s.value} suffix={s.suffix || ""} />
+              </div>
+              <p className="relative z-10 mt-2 text-sm font-black text-[#3D3548] leading-tight">
+                {s.label}
+              </p>
+              <p className="relative z-10 text-[10px] sm:text-[11px] font-bold text-[#707070] leading-tight mt-0.5">
+                {s.sub}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                        WHY WONDERTALES                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Side-by-side comparison. Calls out everything WonderTales does that
+ * "typical kids apps" (YouTube Kids, generic ad-funded learning apps)
+ * skip. Designed to live above the bilingual showcase so judges have
+ * the differentiation framework before they see the demo.
+ */
+function WhyWonderTales() {
+  const rows: Array<{ feature: string; us: string; them: string }> = [
+    { feature: "Bilingual — real Nastaliq + native voice", us: "yes", them: "no" },
+    { feature: "Pakistani identity — flag, heroes, naghmay", us: "yes", them: "no" },
+    { feature: "AAP-aligned eye-break + bedtime lock", us: "yes", them: "partial" },
+    { feature: "Live parent dashboard with screen-time", us: "yes", them: "no" },
+    { feature: "Zero ads. Zero tracking. Forever.", us: "yes", them: "no" },
+    { feature: "Print-ready bilingual certificates", us: "yes", them: "no" },
+    { feature: "Calm Mode for sensory-sensitive kids", us: "yes", them: "no" },
+    { feature: "Works fully offline (PWA)", us: "yes", them: "partial" },
+  ];
+
+  return (
+    <section className="relative px-4 sm:px-8 py-20 sm:py-28 overflow-hidden">
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[640px] rounded-full blur-3xl opacity-25 pointer-events-none"
+        style={{ background: "radial-gradient(circle, #7C3AED 0%, transparent 60%)" }}
+        aria-hidden
+      />
+
+      <div className="relative max-w-5xl mx-auto">
+        <div className="text-center mb-10 sm:mb-14">
+          <p className="inline-flex items-center gap-1.5 bg-[#7C3AED] text-white px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-[0.25em] mb-4">
+            <Sparkles size={12} /> What makes us different
+          </p>
+          <h2 className="font-black text-[#3D3548] text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-tight">
+            Not just <em className="not-italic text-[#707070] line-through decoration-[#E96479] decoration-4">another</em>
+            <br className="sm:hidden" />{" "}
+            <span className="text-[#E96479]">kids app.</span>
+          </h2>
+          <p className="mt-4 text-base sm:text-lg font-bold text-[#707070] max-w-2xl mx-auto">
+            Built ground-up for Pakistani families. Every choice — from the
+            calligraphy to the eye-break rules — exists for a reason.
+          </p>
+        </div>
+
+        {/* === Mobile: card-list layout (< sm) === */}
+        <div className="sm:hidden bg-white rounded-3xl shadow-[0_20px_40px_-18px_rgba(45,39,64,0.25)] overflow-hidden border-2 border-[#FFD93D]/40">
+          {/* Compact column legend at the top so the per-row pills don't
+              need duplicate labels */}
+          <div className="flex items-center justify-around gap-2 px-4 py-3 bg-gradient-to-r from-[#FFFDD0] via-white to-[#FFF8DC] border-b-2 border-[#FFD93D]/40">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E96479] text-white font-black text-[10px] uppercase tracking-widest shadow">
+              <Sparkles size={10} /> Us
+            </span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#707070]">
+              vs
+            </span>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#3D3548]/10 text-[#3D3548] font-black text-[10px] uppercase tracking-widest">
+              Others
+            </span>
+          </div>
+          <ul className="divide-y divide-[#FFD93D]/20">
+            {rows.map((row) => (
+              <li
+                key={row.feature}
+                className="px-4 py-3 flex items-center justify-between gap-3"
+              >
+                <span className="font-bold text-[13px] text-[#3D3548] leading-snug flex-1 min-w-0">
+                  {row.feature}
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <CompareCell value={row.us} positive />
+                  <CompareCell value={row.them} positive={false} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* === Desktop: full table layout (sm+) === */}
+        <div className="hidden sm:block bg-white rounded-3xl shadow-[0_30px_60px_-24px_rgba(45,39,64,0.25)] overflow-hidden border-2 border-[#FFD93D]/40">
+            <table className="w-full border-collapse">
+              <colgroup>
+                <col />
+                <col style={{ width: "160px" }} />
+                <col style={{ width: "160px" }} />
+              </colgroup>
+              <thead>
+                <tr className="bg-gradient-to-r from-[#FFFDD0] via-white to-[#FFF8DC] border-b-2 border-[#FFD93D]/40">
+                  <th className="text-left px-4 sm:px-6 py-4 text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-[#707070] align-middle">
+                    Feature
+                  </th>
+                  <th className="text-center px-2 sm:px-4 py-4 align-middle">
+                    <span className="inline-flex items-center gap-1.5 justify-center px-3 py-1.5 rounded-full bg-[#E96479] text-white font-black text-[10px] sm:text-xs uppercase tracking-widest shadow whitespace-nowrap">
+                      <Sparkles size={11} /> WonderTales
+                    </span>
+                  </th>
+                  <th className="text-center px-2 sm:px-4 py-4 align-middle">
+                    <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-full bg-[#3D3548]/10 text-[#3D3548] font-black text-[10px] sm:text-xs uppercase tracking-widest whitespace-nowrap">
+                      Typical apps
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr
+                    key={row.feature}
+                    className="border-t border-[#FFD93D]/20 hover:bg-[#FFFDD0]/60 transition-colors"
+                  >
+                    <td className="px-4 sm:px-6 py-3 sm:py-4 font-bold text-sm sm:text-base text-[#3D3548] leading-snug align-middle">
+                      {row.feature}
+                    </td>
+                    <td className="px-2 sm:px-4 py-3 sm:py-4 text-center align-middle">
+                      <CompareCell value={row.us} positive />
+                    </td>
+                    <td className="px-2 sm:px-4 py-3 sm:py-4 text-center align-middle">
+                      <CompareCell value={row.them} positive={false} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CompareCell({
+  value,
+  positive,
+}: {
+  value: string;
+  positive: boolean;
+}) {
+  if (value === "yes") {
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-black text-[10px] sm:text-xs whitespace-nowrap ${
+          positive
+            ? "bg-[#5C8A60] text-white shadow-sm"
+            : "bg-[#5C8A60]/15 text-[#5C8A60]"
+        }`}
+      >
+        <Check size={12} aria-hidden /> Yes
+      </span>
+    );
+  }
+  if (value === "partial") {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-amber-100 text-amber-700 font-black text-[10px] sm:text-xs border border-amber-300 whitespace-nowrap">
+        Sometimes
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#3D3548]/10 text-[#3D3548]/60 font-black text-[10px] sm:text-xs whitespace-nowrap">
+      <X size={12} aria-hidden /> No
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                        PRODUCT PREVIEW                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Showcase row of what's *actually* inside the kid portal. Pure CSS
+ * mock-ups (no external screenshots — keeps the page lighthouse-100
+ * and never breaks if a screenshot becomes stale). Each tile fakes a
+ * different real surface: dashboard XP ring, certificate, daily quiz.
+ */
+function ProductPreview() {
+  return (
+    <section className="relative px-4 sm:px-8 py-20 sm:py-28 overflow-hidden bg-[#FFFDD0]">
+      {/* Diagonal stripes faint background */}
+      <div
+        className="absolute inset-0 opacity-30 pointer-events-none"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(45deg, rgba(255, 217, 61, 0.18) 0px, rgba(255, 217, 61, 0.18) 2px, transparent 2px, transparent 18px)",
+        }}
+        aria-hidden
+      />
+
+      <div className="relative max-w-6xl mx-auto">
+        <RevealOnScroll className="text-center mb-12 sm:mb-16">
+          <p className="inline-flex items-center gap-1.5 bg-[#3D3548] text-white px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-[0.25em] mb-4">
+            <Eye size={12} /> Peek inside
+          </p>
+          <h2 className="font-black text-[#3D3548] text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-tight">
+            Three things kids do every day.
+          </h2>
+        </RevealOnScroll>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+          <RevealOnScroll className="relative bg-white rounded-3xl p-5 sm:p-6 shadow-[0_20px_50px_-18px_rgba(61,53,72,0.3)] border border-[#FFD93D]/30 hover:-translate-y-1 transition-transform">
+            <span className="absolute -top-3 left-5 px-2.5 py-1 rounded-full bg-[#E96479] text-white text-[10px] font-black uppercase tracking-widest shadow">
+              Daily dash
+            </span>
+            <PreviewDashboard />
+          </RevealOnScroll>
+
+          <RevealOnScroll
+            delay={120}
+            className="relative bg-white rounded-3xl p-5 sm:p-6 shadow-[0_20px_50px_-18px_rgba(61,53,72,0.3)] border border-[#FFD93D]/30 hover:-translate-y-1 transition-transform"
+          >
+            <span className="absolute -top-3 left-5 px-2.5 py-1 rounded-full bg-[#7C3AED] text-white text-[10px] font-black uppercase tracking-widest shadow">
+              Print-ready
+            </span>
+            <PreviewCertificate />
+          </RevealOnScroll>
+
+          <RevealOnScroll
+            delay={240}
+            className="relative bg-white rounded-3xl p-5 sm:p-6 shadow-[0_20px_50px_-18px_rgba(61,53,72,0.3)] border border-[#FFD93D]/30 hover:-translate-y-1 transition-transform"
+          >
+            <span className="absolute -top-3 left-5 px-2.5 py-1 rounded-full bg-[#5C8A60] text-white text-[10px] font-black uppercase tracking-widest shadow">
+              Bilingual quiz
+            </span>
+            <PreviewQuiz />
+          </RevealOnScroll>
+        </div>
+
+        <RevealOnScroll className="mt-10 text-center">
+          <Link
+            href="/auth/signin"
+            className="inline-flex items-center gap-2 bg-[#3D3548] hover:bg-[#2A2433] text-white px-7 py-3.5 rounded-2xl font-black text-sm sm:text-base shadow-lg transition-all active:scale-95"
+          >
+            <PlayCircle size={18} /> See the full experience
+            <ArrowRight size={16} />
+          </Link>
+        </RevealOnScroll>
+      </div>
+    </section>
+  );
+}
+
+function PreviewDashboard() {
+  return (
+    <div className="text-left">
+      <div className="flex items-center gap-3 mb-3">
+        {/* Circular XP ring fake */}
+        <div className="relative w-14 h-14 shrink-0">
+          <svg
+            className="absolute inset-0 -rotate-90"
+            width="56"
+            height="56"
+            aria-hidden
+          >
+            <circle cx="28" cy="28" r="24" fill="none" stroke="#FFFDD0" strokeWidth="4" />
+            <circle
+              cx="28"
+              cy="28"
+              r="24"
+              fill="none"
+              stroke="#E96479"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="150.79"
+              strokeDashoffset="45"
+            />
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center text-2xl">
+            🦉
+          </div>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[9px] font-black uppercase tracking-widest text-[#707070] leading-none">
+            Good evening
+          </p>
+          <p className="font-black text-base text-[#3D3548] truncate">
+            Hi, <span className="text-[#E96479]">Ayesha</span>
+            <span className="text-[#FFD93D] ml-0.5">!</span>
+          </p>
+          <div className="flex items-center gap-1 mt-1">
+            <span className="inline-flex items-center gap-1 bg-[#3D3548] text-white text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+              <Sparkles size={8} className="text-[#FFD93D]" /> Lvl 7
+            </span>
+            <span className="inline-flex items-center gap-0.5 bg-[#FFD93D]/30 text-[#3D3548] text-[9px] font-black px-1.5 py-0.5 rounded-full">
+              ⭐ 240
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="rounded-2xl p-3 mb-2 bg-gradient-to-r from-[#FFD93D] via-[#FFB347] to-[#FF8F56] text-[#3D3548]">
+        <p className="text-[8px] font-black uppercase tracking-widest text-[#3D3548]/70">
+          Today&apos;s challenge
+        </p>
+        <p className="font-black text-sm">Trace 3 letters in Urdu</p>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5">
+        {[
+          { e: "🔤", t: "Alphabets", c: "#E96479" },
+          { e: "🧮", t: "Math", c: "#4D96FF" },
+          { e: "🌙", t: "Islamic", c: "#5C8A60" },
+          { e: "🇵🇰", t: "Pakistan", c: "#D9536C" },
+          { e: "📚", t: "Stories", c: "#7C3AED" },
+          { e: "🎨", t: "Draw", c: "#FFD93D" },
+        ].map((m) => (
+          <div
+            key={m.t}
+            className="rounded-lg p-1.5 text-center"
+            style={{ background: `${m.c}1A` }}
+          >
+            <div className="text-base">{m.e}</div>
+            <p className="text-[8px] font-black text-[#3D3548] truncate">
+              {m.t}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PreviewCertificate() {
+  return (
+    <div className="text-center">
+      <div
+        className="relative aspect-[1/1.414] mx-auto bg-white rounded-xl mb-3 overflow-hidden"
+        style={{
+          maxWidth: "200px",
+          boxShadow: "0 8px 24px -8px rgba(45,39,64,0.25)",
+          border: "2px solid #FFD93D",
+        }}
+      >
+        <div
+          aria-hidden
+          className="absolute inset-1 rounded-lg border border-[#3D3548]/30"
+        />
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-3">
+          <p className="text-[7px] font-black uppercase tracking-widest text-[#E96479]">
+            ★ Certificate ★
+          </p>
+          <p
+            className="mt-1 font-black text-sm text-[#3D3548] leading-none"
+            style={{ fontFamily: "var(--font-serif), Georgia, serif" }}
+          >
+            Ayesha Khan
+          </p>
+          <div className="my-1.5 w-12 h-px bg-[#FFD93D]" />
+          <div className="text-2xl">🏆</div>
+          <p className="text-[8px] font-black text-[#3D3548] mt-0.5">
+            Quiz Champion
+          </p>
+          <p className="text-[6px] font-bold text-[#707070] mt-1">
+            Wonder the Owl · 2026
+          </p>
+        </div>
+      </div>
+      <p className="text-sm font-black text-[#3D3548]">Earn it. Print it.</p>
+      <p className="text-xs font-bold text-[#707070] mt-0.5 leading-snug">
+        Every badge unlocks a bilingual certificate kids actually want to hang up.
+      </p>
+      <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFD93D]/25 border border-[#FFD93D] text-[#3D3548] font-black text-[10px]">
+        <Printer size={12} /> A4 · Save as PDF
+      </div>
+    </div>
+  );
+}
+
+function PreviewQuiz() {
+  return (
+    <div className="text-left">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-[9px] font-black uppercase tracking-widest text-[#707070] bg-[#FFFDD0] border border-[#FFD93D]/40 px-1.5 py-0.5 rounded-full">
+          Q 3 of 5
+        </span>
+        <span className="inline-flex items-center gap-1 text-[9px] font-black text-[#5C8A60]">
+          <Trophy size={10} /> +20 XP
+        </span>
+      </div>
+      <div className="rounded-xl bg-gradient-to-br from-[#5C8A60]/10 via-white to-[#FFD93D]/10 p-3 mb-2 border border-[#5C8A60]/20">
+        <p className="text-3xl text-center mb-1">🦒</p>
+        <p className="font-black text-sm text-[#3D3548] text-center leading-tight">
+          Which letter does Giraffe start with?
+        </p>
+        <p
+          className="font-black text-base text-[#7C3AED] text-center mt-0.5"
+          style={{ fontFamily: "var(--font-nastaliq), serif" }}
+          dir="rtl"
+          lang="ur"
+        >
+          زرافہ
+        </p>
+      </div>
+      <div className="space-y-1.5">
+        {[
+          { l: "A", w: "Apple", correct: false },
+          { l: "G", w: "Giraffe", correct: true, picked: true },
+          { l: "K", w: "Kite", correct: false },
+        ].map((o) => (
+          <div
+            key={o.l}
+            className={`flex items-center gap-2 rounded-lg px-2 py-1.5 border-2 ${
+              o.picked
+                ? "bg-[#5C8A60] text-white border-[#5C8A60]"
+                : "bg-[#F8F9FA] text-[#3D3548] border-transparent"
+            }`}
+          >
+            <span
+              className={`w-5 h-5 rounded text-[10px] font-black flex items-center justify-center ${
+                o.picked
+                  ? "bg-white text-[#5C8A60]"
+                  : "bg-[#E5E5E5] text-[#3D3548]"
+              }`}
+            >
+              {o.l}
+            </span>
+            <span className="text-xs font-black flex-1">{o.w}</span>
+            {o.picked && <Check size={12} />}
+          </div>
+        ))}
+      </div>
+      <div className="mt-2.5 rounded-lg bg-green-50 border border-green-200 px-2 py-1.5">
+        <p className="text-[10px] font-black text-green-800 flex items-center gap-1">
+          <Check size={10} /> Nice work!
+        </p>
+      </div>
+    </div>
   );
 }
 

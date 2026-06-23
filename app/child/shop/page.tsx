@@ -231,10 +231,14 @@ function SectionHeading({
   return (
     <div className={`flex items-end justify-between gap-3 ${className}`}>
       <div className="min-w-0">
-        <h2 className="text-lg sm:text-xl md:text-2xl font-black text-[#4D455D] leading-tight">
+        <p className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.22em] text-[#E96479] mb-1">
+          <span className="w-2 h-2 rounded-full bg-[#FFD93D]" />
+          Star Shop
+        </p>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-[#3D3548] leading-tight">
           {title}
         </h2>
-        <p className="text-xs sm:text-sm text-[#707070] font-bold truncate">
+        <p className="text-xs sm:text-sm text-[#707070] font-bold truncate mt-0.5">
           {subtitle}
         </p>
       </div>
@@ -266,93 +270,126 @@ function ItemCard({
   const affordable = stars >= item.price;
   const showLock = !owned && !affordable;
 
-  // Split layout — accent band on top, cream body on bottom. This way
-  // pale `item.color` values (e.g. Prayer Cap's white) can't bleed into
-  // the body text. Body text is always dark on cream so contrast is
-  // guaranteed regardless of which theme colour we ship.
+  // Detect items whose own colour is so light it would disappear into
+  // the white card (Prayer Cap, certain pale themes). For those we
+  // fall back to the brand gold so every card still has visual depth.
+  function hexBrightness(hex: string): number {
+    const m = hex.match(/^#?([0-9a-f]{6})$/i);
+    if (!m) return 0;
+    const n = parseInt(m[1], 16);
+    return ((n >> 16) & 0xff) * 0.299 + ((n >> 8) & 0xff) * 0.587 + (n & 0xff) * 0.114;
+  }
+  const tint =
+    hexBrightness(item.color) > 220 ? "#FFD93D" : item.color;
+
   return (
     <div
-      className="relative rounded-3xl overflow-hidden flex flex-col min-h-[210px] shadow-lg border-2"
+      className={`group relative rounded-3xl flex flex-col min-h-[230px] shadow-[0_10px_28px_-12px_rgba(45,39,64,0.18)] hover:shadow-[0_18px_40px_-12px_rgba(45,39,64,0.25)] hover:-translate-y-1 transition-all overflow-hidden border ${
+        equipped
+          ? "border-emerald-400 ring-2 ring-emerald-400/30"
+          : owned
+            ? "border-[#FFD93D]/60"
+            : "border-black/5"
+      }`}
       style={{
-        background: "#FFFEF7",
-        borderColor: item.color,
+        // Soft cream→white base gradient gives the card body inherent
+        // depth so even pale-tinted items aren't flat slabs of white.
+        background:
+          "linear-gradient(180deg, #FFFCEC 0%, #FFFFFF 55%, #FFFFFF 100%)",
       }}
     >
-      {/* === Accent band === */}
+      {/* Coloured aurora behind the emoji — boosted opacity + always
+          uses a tint that has enough chroma to register. */}
       <div
-        className="relative flex items-center justify-center h-[92px]"
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-32 pointer-events-none"
         style={{
-          background: `linear-gradient(135deg, ${item.color} 0%, ${item.color}DD 100%)`,
+          background: `radial-gradient(120% 100% at 50% 0%, ${tint}55 0%, ${tint}1F 55%, transparent 85%)`,
         }}
-      >
-        {/* Pattern overlay — radial dots, sized so dense colours look
-            textured, pale colours (white prayer-cap) still show some
-            grain instead of a flat blank. */}
+      />
+      {/* Subtle dot pattern over the wash for premium texture */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-32 opacity-50 pointer-events-none"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgba(45,39,64,0.07) 1px, transparent 1.2px)",
+          backgroundSize: "16px 16px",
+          maskImage:
+            "linear-gradient(to bottom, black 0%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, black 0%, transparent 100%)",
+        }}
+      />
+
+      {/* Status pin (top-right) */}
+      <div className="absolute top-2.5 right-2.5 z-20">
+        {equipped ? (
+          <span
+            data-calm-hide
+            aria-label="Wearing"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-white shadow-md"
+          >
+            <Check size={11} aria-hidden /> On
+          </span>
+        ) : owned ? (
+          <span
+            aria-label="Owned"
+            className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFD93D] text-[#3D3548] shadow-md"
+          >
+            Owned
+          </span>
+        ) : showLock ? (
+          <span
+            aria-label="Locked"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#3D3548] text-white shadow-md"
+          >
+            <Lock size={12} aria-hidden />
+          </span>
+        ) : null}
+      </div>
+
+      {/* Emoji disc — floating, centered above the body. The disc
+          surface uses cream (not white) so even on a white card it
+          reads as a distinct floating tile. */}
+      <div className="relative z-10 flex justify-center pt-5">
         <div
-          aria-hidden
-          className="absolute inset-0 opacity-25 pointer-events-none"
+          className="relative w-[78px] h-[78px] sm:w-[88px] sm:h-[88px] rounded-2xl flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform"
           style={{
-            backgroundImage:
-              "radial-gradient(circle, rgba(255,255,255,0.55) 1px, transparent 1.2px)",
-            backgroundSize: "14px 14px",
+            background:
+              "linear-gradient(135deg, #FFFFFF 0%, #FFF5D6 100%)",
+            boxShadow: `0 10px 26px -8px ${tint}55, 0 2px 6px -2px rgba(45,39,64,0.18), inset 0 1px 0 rgba(255,255,255,0.9)`,
+            border: `2px solid ${tint}40`,
           }}
-        />
-        {/* Big emoji on a soft glass chip — always readable against
-            its own white-ish chip even when the band is light. */}
-        <div className="relative z-10 bg-white/85 backdrop-blur-sm rounded-2xl px-3.5 py-2 -rotate-6 shadow-sm">
-          <span className="text-3xl sm:text-4xl leading-none" aria-hidden>
+        >
+          <span className="text-3xl sm:text-4xl leading-none drop-shadow-sm" aria-hidden>
             {item.emoji}
           </span>
         </div>
-
-        {/* Status pin — icon-only when locked so it never clips. */}
-        <div className="absolute top-2 right-2 z-10">
-          {equipped ? (
-            <span
-              data-calm-hide
-              aria-label="Wearing"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-white shadow"
-            >
-              <Check size={11} aria-hidden /> On
-            </span>
-          ) : owned ? (
-            <span
-              aria-label="Owned"
-              className="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white text-[#3D3548] shadow"
-            >
-              Owned
-            </span>
-          ) : showLock ? (
-            <span
-              aria-label="Locked"
-              className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/55 text-white shadow"
-            >
-              <Lock size={12} aria-hidden />
-            </span>
-          ) : null}
-        </div>
       </div>
 
-      {/* === Body (cream + dark text) === */}
-      <div className="flex-1 flex flex-col p-3.5 sm:p-4">
+      {/* === Body === */}
+      <div className="flex-1 flex flex-col px-4 pt-3 pb-4 text-center">
         <h3 className="text-base sm:text-lg font-black leading-tight text-[#3D3548]">
           {item.name}
         </h3>
         {item.nameUrdu && (
           <p
-            className="font-urdu text-sm sm:text-base font-black text-[#4D455D] mt-0.5"
+            className="font-urdu text-sm sm:text-base font-black text-[#7C3AED] mt-0.5"
             style={{ lineHeight: 1.7 }}
+            dir="rtl"
+            lang="ur"
           >
             {item.nameUrdu}
           </p>
         )}
-        <p className="text-[11px] sm:text-xs font-bold text-[#707070] mt-1 leading-snug">
+        <p className="text-[11px] sm:text-xs font-bold text-[#707070] mt-1.5 leading-snug line-clamp-2">
           {item.blurb}
         </p>
 
-        {/* CTA row pinned to the bottom of the body */}
-        <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#FFF8DC] text-[#3D3548] font-black text-xs border border-[#FFD93D]">
+        {/* CTA row pinned to bottom */}
+        <div className="mt-auto pt-3.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#FFF8DC] text-[#3D3548] font-black text-xs border border-[#FFD93D]/70 shadow-sm">
             <Star
               size={12}
               fill="#FFD93D"
@@ -367,10 +404,10 @@ function ItemCard({
               type="button"
               onClick={onEquip}
               disabled={busy || !loaded}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-black text-xs shadow active:scale-95 disabled:opacity-60 ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-black text-xs shadow-md active:scale-95 hover:-translate-y-0.5 transition-all disabled:opacity-60 ${
                 equipped
-                  ? "bg-white text-[#3D3548] border border-[#E5E7EB]"
-                  : "bg-emerald-500 text-white"
+                  ? "bg-white text-[#3D3548] border border-emerald-300"
+                  : "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white"
               }`}
             >
               {equipped ? "Unequip" : "Wear"}
@@ -380,9 +417,9 @@ function ItemCard({
               type="button"
               onClick={onBuy}
               disabled={busy || !loaded || !affordable}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-black text-xs shadow active:scale-95 disabled:opacity-60 ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-black text-xs shadow-md active:scale-95 hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:hover:translate-y-0 ${
                 affordable
-                  ? "bg-[#FFD93D] text-[#3D3548]"
+                  ? "bg-gradient-to-br from-[#FFD93D] to-[#F5B800] text-[#3D3548]"
                   : "bg-gray-200 text-gray-500"
               }`}
             >
@@ -398,14 +435,15 @@ function ItemCard({
         </div>
       </div>
 
-      {/* Tiny owl preview for outfits when equipped, so the kid sees
-          how Wonder will look without leaving the shop. */}
+      {/* Equipped outfit preview — small owl badge in the corner that
+          doesn't crash into the CTA. Sits inside the card frame, not
+          peeking out, so it never overlaps buttons. */}
       {item.kind === "owl_outfit" && equipped && (
         <div
           aria-hidden
-          className="absolute -bottom-3 -right-3 opacity-90 pointer-events-none"
+          className="absolute bottom-2 left-2 opacity-90 pointer-events-none"
         >
-          <WonderOwl mood="celebrating" size={56} />
+          <WonderOwl mood="celebrating" size={36} />
         </div>
       )}
     </div>

@@ -48,3 +48,5 @@ _create_chapter2_docx.mjs
 *.drawio
 *.docx
 *.drawio.bkp
+_create_db_schema_diagram.mjs
+Database_shcema_design.png

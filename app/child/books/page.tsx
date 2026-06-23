@@ -283,15 +283,28 @@ function FilterBar({
         <div className="hidden sm:flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#707070] shrink-0">
           <Filter size={14} /> Filter
         </div>
-        <select
-          value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          className="px-3 sm:px-4 py-2 min-h-[44px] rounded-2xl bg-white/85 backdrop-blur border border-[#E5E5E5] font-black text-xs sm:text-sm focus:border-[#EA580C] outline-none shrink-0 shadow-sm text-[#3D3548]"
-        >
-          <option value="">All Languages</option>
-          <option value="english">English</option>
-          <option value="urdu">Urdu</option>
-        </select>
+        {[
+          { value: "", label: "All Languages", emoji: "🌐" },
+          { value: "english", label: "English", emoji: "🇬🇧" },
+          { value: "urdu", label: "Urdu", emoji: "🇵🇰" },
+        ].map((l) => {
+          const isActive = language === l.value;
+          return (
+            <button
+              key={l.value || "all-lang"}
+              onClick={() => setLanguage(l.value)}
+              className={`px-3 sm:px-4 py-2 min-h-[44px] rounded-2xl font-black text-xs sm:text-sm transition-all whitespace-nowrap shrink-0 backdrop-blur inline-flex items-center gap-1.5 ${
+                isActive
+                  ? "bg-[#EA580C] text-white shadow-md"
+                  : "bg-white/85 border border-[#E5E5E5] text-[#3D3548] hover:border-[#EA580C] shadow-sm"
+              }`}
+            >
+              <span>{l.emoji}</span>
+              {l.label}
+              {isActive && <Sparkles size={11} />}
+            </button>
+          );
+        })}
         {TOPICS.map((t) => {
           const isActive = topic === t.value;
           return (

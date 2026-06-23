@@ -13,6 +13,7 @@ import {
   BookOpen,
   Wand2,
   Lock,
+  Printer,
 } from "lucide-react";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
@@ -670,6 +671,16 @@ function BadgeTile({
       <p className="text-[10px] sm:text-xs text-[#707070] mt-1 line-clamp-2 leading-snug">
         {badge.description}
       </p>
+
+      {earned && (
+        <Link
+          href={`/child/certificate/${badge.id}`}
+          aria-label={`Print certificate for ${badge.name}`}
+          className="mt-2.5 sm:mt-3 inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 rounded-xl bg-gradient-to-br from-[#FFD93D] to-[#F5B800] text-[#3D3548] font-black text-[10px] sm:text-xs shadow-md hover:-translate-y-0.5 active:scale-95 transition-all"
+        >
+          <Printer size={12} aria-hidden /> Print Certificate
+        </Link>
+      )}
     </div>
   );
 }
