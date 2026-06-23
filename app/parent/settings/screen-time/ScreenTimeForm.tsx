@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Save, Check } from "lucide-react";
 import { emitParentSettingsUpdated } from "@/lib/socket";
+import ThemedTimePicker from "@/components/ThemedTimePicker";
 
 interface ChildConfig {
   _id: string;
@@ -55,12 +56,18 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E5E5E5] p-4 sm:p-6 space-y-4 sm:space-y-5">
-      <div className="flex items-center gap-3 pb-3 sm:pb-4 border-b border-[#F0F0F0]">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#FFD93D]/20 rounded-2xl flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">
+    <div className="wt-card relative overflow-hidden p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <span
+        className="absolute top-0 left-0 right-0 h-0.5 bg-[#FFD93D]"
+        aria-hidden
+      />
+      <div className="flex items-center gap-3 pb-3 sm:pb-4 border-b border-white/10">
+        <div className="w-11 h-11 sm:w-12 sm:h-12 bg-[#FFD93D]/25 border-2 border-[#FFD93D] rounded-2xl flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow-sm">
           {child.avatar}
         </div>
-        <h2 className="text-lg sm:text-xl font-bold text-[#2D4356] truncate">{child.name}</h2>
+        <h2 className="text-lg sm:text-xl font-black text-white truncate">
+          {child.name}
+        </h2>
       </div>
 
       {/* Session limits */}
@@ -73,9 +80,9 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
             step={1}
             value={cfg.maxSessionMinutes}
             onChange={(e) => update("maxSessionMinutes", parseInt(e.target.value, 10))}
-            className="w-full accent-[#D9536C]"
+            className="w-full accent-[#FFD93D]"
           />
-          <p className="text-xs text-[#A0A0A0] mt-1">
+          <p className="text-xs text-white/45 mt-1">
             AAP: ≤60 min for ages 3-5, ≤120 min for 6-8. (1 min available for testing.)
           </p>
         </Field>
@@ -87,9 +94,9 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
             step={1}
             value={cfg.cooldownMinutes}
             onChange={(e) => update("cooldownMinutes", parseInt(e.target.value, 10))}
-            className="w-full accent-[#D9536C]"
+            className="w-full accent-[#FFD93D]"
           />
-          <p className="text-xs text-[#A0A0A0] mt-1">
+          <p className="text-xs text-white/45 mt-1">
             How long the app stays locked after the daily cap is reached.
           </p>
         </Field>
@@ -98,19 +105,17 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
       {/* Bedtime */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Field label="Bedtime starts at">
-          <input
-            type="time"
+          <ThemedTimePicker
             value={cfg.bedtimeStart}
-            onChange={(e) => update("bedtimeStart", e.target.value)}
-            className="w-full px-4 py-2 border-2 border-[#E5E5E5] rounded-xl font-bold text-[#2D4356] focus:border-[#D9536C] outline-none"
+            onChange={(v) => update("bedtimeStart", v)}
+            ariaLabel="Bedtime start time"
           />
         </Field>
         <Field label="Bedtime ends at">
-          <input
-            type="time"
+          <ThemedTimePicker
             value={cfg.bedtimeEnd}
-            onChange={(e) => update("bedtimeEnd", e.target.value)}
-            className="w-full px-4 py-2 border-2 border-[#E5E5E5] rounded-xl font-bold text-[#2D4356] focus:border-[#D9536C] outline-none"
+            onChange={(v) => update("bedtimeEnd", v)}
+            ariaLabel="Bedtime end time"
           />
         </Field>
       </div>
@@ -148,7 +153,7 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
         <button
           onClick={save}
           disabled={saving}
-          className="flex items-center gap-2 bg-[#D9536C] hover:bg-[#B84158] disabled:opacity-60 text-white px-6 py-3 rounded-2xl font-black transition-colors"
+          className="inline-flex items-center gap-2 bg-[#FFD93D] hover:bg-[#FFC107] disabled:opacity-60 text-[#2D2740] px-6 py-3 rounded-2xl font-black shadow-lg shadow-[#FFD93D]/40 hover:-translate-y-0.5 active:scale-95 transition-all"
         >
           {saved ? <Check size={18} /> : <Save size={18} />}
           {saved ? "Saved!" : saving ? "Saving..." : "Save Settings"}
@@ -161,7 +166,7 @@ export default function ScreenTimeForm({ child }: { child: ChildConfig }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-sm font-bold text-[#2D4356] mb-2">{label}</span>
+      <span className="block text-sm font-bold text-white mb-2">{label}</span>
       {children}
     </label>
   );
@@ -178,7 +183,7 @@ function Toggle({
 }) {
   return (
     <label className="flex items-center justify-between gap-3 sm:gap-4 cursor-pointer py-1">
-      <span className="font-bold text-[#2D4356] text-sm flex-1 min-w-0">{label}</span>
+      <span className="font-bold text-white text-sm flex-1 min-w-0">{label}</span>
       <span
         role="switch"
         tabIndex={0}
@@ -199,12 +204,12 @@ function Toggle({
           height: "30px",
           minWidth: "56px",
           borderRadius: "9999px",
-          background: checked ? "#D9536C" : "#E5E5E5",
+          background: checked ? "#FFD93D" : "rgba(255, 255, 255, 0.15)",
           transition: "background 0.2s",
           flexShrink: 0,
           padding: 0,
           margin: 0,
-          border: 0,
+          border: checked ? "1px solid #FFD93D" : "1px solid rgba(255, 255, 255, 0.25)",
           boxSizing: "border-box",
           cursor: "pointer",
           outline: "none",

@@ -64,18 +64,27 @@ export default function TodaySnapshot() {
   }, []);
 
   return (
-    <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
+    <div className="wt-card relative overflow-hidden p-4 sm:p-6 min-w-0">
+      <span
+        className="absolute top-0 left-0 right-0 h-0.5 bg-[#FFB800]"
+        aria-hidden
+      />
       <div className="flex items-center gap-2 mb-3 sm:mb-4">
-        <Sun size={18} className="text-[#FFB800] shrink-0" />
-        <h2 className="text-base sm:text-lg font-bold text-[#2D4356]">Today</h2>
+        <span
+          className="w-9 h-9 rounded-xl bg-[#FFD93D]/20 text-[#FFD93D] flex items-center justify-center shrink-0 border border-[#FFD93D]/30"
+          aria-hidden
+        >
+          <Sun size={18} />
+        </span>
+        <h2 className="text-base sm:text-lg font-black text-white">Today</h2>
       </div>
 
       {loading ? (
-        <p className="text-sm font-bold text-[#A0A0A0] py-3">Loading…</p>
+        <p className="text-sm font-bold text-white/55 py-3">Loading…</p>
       ) : summary.length === 0 ? (
         <div className="py-6 text-center">
-          <p className="text-sm font-bold text-[#707070]">No activity yet today.</p>
-          <p className="text-xs text-[#A0A0A0] mt-1">
+          <p className="text-sm font-bold text-white/70">No activity yet today.</p>
+          <p className="text-xs text-white/50 mt-1">
             When your kids read, watch, or quiz, you&apos;ll see it here.
           </p>
         </div>
@@ -86,12 +95,12 @@ export default function TodaySnapshot() {
             {summary.map((s) => (
               <div
                 key={s.childId}
-                className="bg-[#FFFDD0] border border-[#F4ECDA] rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-2 min-w-0 max-w-full"
+                className="wt-row rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-2 min-w-0 max-w-full"
               >
                 <span className="text-lg sm:text-xl shrink-0">{s.childAvatar || "🧒"}</span>
                 <div className="min-w-0">
-                  <p className="text-[11px] sm:text-xs font-black text-[#2D4356] truncate">{s.childName}</p>
-                  <p className="text-[9px] sm:text-[10px] font-bold text-[#707070] flex items-center gap-1 sm:gap-1.5 flex-wrap">
+                  <p className="text-[11px] sm:text-xs font-black text-white truncate">{s.childName}</p>
+                  <p className="text-[9px] sm:text-[10px] font-bold text-white/65 flex items-center gap-1 sm:gap-1.5 flex-wrap">
                     {s.stories > 0 && (
                       <span className="flex items-center gap-0.5">
                         <Sparkles size={10} className="text-[#D9536C]" />
@@ -141,22 +150,24 @@ export default function TodaySnapshot() {
             {items.map((it, i) => (
               <li
                 key={`${it.at}-${i}`}
-                className="flex items-start gap-2 sm:gap-3 py-2 border-b border-[#F0F0F0] last:border-b-0 min-w-0"
+                className="wt-row flex items-start gap-2 sm:gap-3 px-2.5 sm:px-3 py-2 sm:py-2.5 min-w-0"
               >
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FFFDD0] border border-[#F4ECDA] flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
                   {KIND_ICON[it.kind]}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-[#2D4356] truncate">
-                    <span className="text-[#D9536C]">{it.childName}</span>{" "}
-                    <span className="font-medium text-[#707070]">·</span>{" "}
+                  <p className="text-xs sm:text-sm font-black text-white truncate">
+                    <span className="text-[#FFD93D]">{it.childName}</span>{" "}
+                    <span className="font-medium text-white/40">·</span>{" "}
                     {it.title}
                   </p>
                   {it.detail && (
-                    <p className="text-[11px] sm:text-xs text-[#707070] truncate">{it.detail}</p>
+                    <p className="text-[11px] sm:text-xs font-bold text-white/65 truncate mt-0.5">
+                      {it.detail}
+                    </p>
                   )}
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-bold text-[#A0A0A0] shrink-0 mt-1 sm:mt-1.5 whitespace-nowrap">
+                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-white/50 shrink-0 mt-1 whitespace-nowrap">
                   {timeAgo(it.at)}
                 </span>
               </li>

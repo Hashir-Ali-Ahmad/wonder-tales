@@ -89,23 +89,23 @@ export default async function ParentDashboard() {
           time-of-day greeting + at-a-glance family summary + primary
           actions. First thing every parent sees. */}
       <section
-        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-xl"
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-2xl border border-white/10"
         style={{
           backgroundImage:
-            "linear-gradient(135deg, #E96479 0%, #7C3AED 60%, #3D3548 100%)",
+            "linear-gradient(135deg, #4A3D6A 0%, #4D455D 50%, #3D3548 100%)",
         }}
       >
         {/* Soft glow corners + faint starfield for depth */}
         <div
-          className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#FFD93D]/20 blur-3xl pointer-events-none"
+          className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#FFD93D]/22 blur-3xl pointer-events-none"
           aria-hidden
         />
         <div
-          className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#4D96FF]/20 blur-3xl pointer-events-none"
+          className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#E96479]/22 blur-3xl pointer-events-none"
           aria-hidden
         />
         <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
+          className="absolute inset-0 opacity-25 pointer-events-none"
           style={{
             backgroundImage:
               "radial-gradient(1px 1px at 20% 30%, white, transparent), radial-gradient(1.5px 1.5px at 70% 20%, white, transparent), radial-gradient(1px 1px at 40% 75%, white, transparent), radial-gradient(2px 2px at 85% 55%, white, transparent)",
@@ -143,7 +143,7 @@ export default async function ParentDashboard() {
           <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 flex-shrink-0">
             <Link
               href="/parent/children"
-              className="group inline-flex items-center justify-center gap-2 bg-white text-[#E96479] hover:bg-[#FFFDD0] px-5 py-3 rounded-2xl font-black text-sm shadow-md transition-all active:scale-95"
+              className="group inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#FFC107] text-[#2D2740] px-5 py-3 rounded-2xl font-black text-sm shadow-md transition-all active:scale-95"
             >
               <Target size={16} />
               Assign a Mission
@@ -205,36 +205,36 @@ export default async function ParentDashboard() {
         <div className="lg:col-span-2 space-y-3 sm:space-y-4 min-w-0">
           <div className="flex items-end justify-between gap-2">
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-[#3D3548] flex items-center gap-2">
-                <ShieldCheck size={18} className="text-[#E96479]" />
+              <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                <ShieldCheck size={18} className="text-[#FFD93D]" />
                 Family Members
               </h2>
-              <p className="text-xs sm:text-sm font-bold text-[#707070] mt-0.5">
+              <p className="text-xs sm:text-sm font-bold text-white/65 mt-0.5">
                 Tap a child to assign a mission or view their progress.
               </p>
             </div>
             <Link
               href="/parent/children"
-              className="text-[#E96479] font-black text-xs sm:text-sm hover:underline flex-shrink-0 inline-flex items-center gap-1"
+              className="text-[#FFD93D] font-black text-xs sm:text-sm hover:underline flex-shrink-0 inline-flex items-center gap-1"
             >
               Manage all <ArrowRight size={12} />
             </Link>
           </div>
 
           {children.length === 0 ? (
-            <div className="bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-[#E5E5E5] p-6 sm:p-10 text-center">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#FFFDD0] rounded-full flex items-center justify-center mx-auto mb-3 text-[#E96479] border-2 border-[#FFD93D]">
+            <div className="wt-card border-dashed p-6 sm:p-10 text-center">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#FFD93D]/20 rounded-full flex items-center justify-center mx-auto mb-3 text-[#FFD93D] border-2 border-[#FFD93D]/40 shadow-md">
                 <Plus size={26} />
               </div>
-              <h3 className="font-black text-[#3D3548] text-base sm:text-lg">
+              <h3 className="font-black text-white text-base sm:text-lg">
                 No kids on this account yet
               </h3>
-              <p className="text-[#707070] mb-5 text-xs sm:text-sm font-bold">
+              <p className="text-white/65 mb-5 text-xs sm:text-sm font-bold">
                 Add a profile to start their magical adventure.
               </p>
               <Link
                 href="/parent/children"
-                className="inline-flex items-center justify-center gap-2 bg-[#E96479] text-white px-6 py-3 rounded-2xl font-black shadow-md hover:shadow-lg transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#FFC107] text-[#2D2740] px-6 py-3 rounded-2xl font-black shadow-lg shadow-[#FFD93D]/30 hover:-translate-y-0.5 active:scale-95 transition-all"
               >
                 <Plus size={16} /> Add a kid
               </Link>
@@ -250,13 +250,17 @@ export default async function ParentDashboard() {
 
         {/* LEADERBOARD — podium card for top 3, list for the rest */}
         {children.length > 1 && (
-          <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] shadow-sm min-w-0">
+          <div className="wt-card relative overflow-hidden p-4 sm:p-5 min-w-0">
+            <span
+              className="absolute top-0 left-0 right-0 h-0.5 bg-[#FFD93D]"
+              aria-hidden
+            />
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h2 className="text-base sm:text-lg font-black text-[#3D3548] flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
                 <Trophy size={18} className="text-[#FFD93D] fill-[#FFD93D]" />
                 Leaderboard
               </h2>
-              <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#707070]">
+              <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-white/55">
                 This week
               </span>
             </div>
@@ -301,30 +305,40 @@ function StatCard({
 }) {
   return (
     <div
-      className="relative overflow-hidden bg-white p-3 sm:p-5 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] hover:shadow-md transition-shadow min-w-0"
+      className="wt-card relative overflow-hidden p-3 sm:p-5 hover:-translate-y-0.5 transition-transform min-w-0"
+      style={{
+        backgroundImage: `linear-gradient(135deg, rgba(77,69,93,0.55) 0%, ${accent}25 100%)`,
+      }}
     >
-      {/* Soft accent corner */}
       <div
-        className="absolute -top-8 -right-8 w-24 h-24 rounded-full pointer-events-none opacity-15"
+        className="absolute -top-10 -right-10 w-28 h-28 rounded-full pointer-events-none opacity-30 blur-2xl"
+        style={{ background: accent }}
+        aria-hidden
+      />
+      <span
+        className="absolute top-0 left-0 right-0 h-0.5 pointer-events-none"
         style={{ background: accent }}
         aria-hidden
       />
       <div className="relative flex items-center gap-3 sm:gap-4 min-w-0">
         <span
-          className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-sm"
+          className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-[#2D2740] flex-shrink-0 shadow-lg"
           style={{ backgroundColor: accent }}
         >
           {icon}
         </span>
         <div className="min-w-0">
-          <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] text-[#707070] truncate">
+          <p
+            className="text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] truncate"
+            style={{ color: accent }}
+          >
             {label}
           </p>
-          <p className="text-lg sm:text-2xl font-black text-[#3D3548] tabular-nums truncate leading-tight">
+          <p className="text-lg sm:text-2xl font-black text-white tabular-nums truncate leading-tight">
             {value}
           </p>
           {trend && (
-            <p className="text-[10px] sm:text-[11px] font-bold text-[#A0A0A0] truncate mt-0.5">
+            <p className="text-[10px] sm:text-[11px] font-bold text-white/65 truncate mt-0.5">
               {trend}
             </p>
           )}
@@ -352,10 +366,19 @@ function FamilyCard({ child, rank }: { child: any; rank: number }) {
   return (
     <Link
       href={`/parent/children/${child._id}`}
-      className="group relative overflow-hidden bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] hover:border-[#FFD93D] hover:shadow-lg transition-all min-w-0"
+      className="wt-card group relative overflow-hidden p-4 sm:p-5 hover:-translate-y-1 transition-transform min-w-0"
+      style={{
+        backgroundImage: `linear-gradient(135deg, rgba(77,69,93,0.55) 0%, ${accent}20 100%)`,
+      }}
     >
+      {/* Left accent ribbon */}
+      <span
+        className="absolute top-0 bottom-0 left-0 w-1 pointer-events-none"
+        style={{ background: accent }}
+        aria-hidden
+      />
       <div
-        className="absolute -top-10 -right-10 w-32 h-32 rounded-full pointer-events-none opacity-10 group-hover:opacity-20 transition-opacity"
+        className="absolute -top-12 -right-12 w-36 h-36 rounded-full pointer-events-none opacity-25 blur-2xl group-hover:opacity-40 transition-opacity"
         style={{ background: accent }}
         aria-hidden
       />
@@ -375,10 +398,10 @@ function FamilyCard({ child, rank }: { child: any; rank: number }) {
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-black text-[#3D3548] text-base sm:text-lg truncate leading-tight">
+          <h3 className="font-black text-white text-base sm:text-lg truncate leading-tight">
             {child.name}
           </h3>
-          <p className="text-[10px] sm:text-xs text-[#707070] font-bold uppercase tracking-wider truncate">
+          <p className="text-[10px] sm:text-xs text-white/60 font-bold uppercase tracking-wider truncate">
             @{child.username || "kid"}
           </p>
         </div>
@@ -387,14 +410,14 @@ function FamilyCard({ child, rank }: { child: any; rank: number }) {
       {/* XP bar */}
       <div className="mb-3">
         <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-black mb-1">
-          <span className="text-[#707070] uppercase tracking-wider">
+          <span className="text-white/60 uppercase tracking-wider">
             Level {level}
           </span>
           <span style={{ color: accent }} className="tabular-nums">
             {xpInLevel} / 100 XP
           </span>
         </div>
-        <div className="h-2 bg-[#F4ECDA] rounded-full overflow-hidden">
+        <div className="h-2 bg-black/30 rounded-full overflow-hidden border border-white/10">
           <div
             className="h-full rounded-full transition-all"
             style={{
@@ -407,18 +430,18 @@ function FamilyCard({ child, rank }: { child: any; rank: number }) {
 
       {/* Mini stats row */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 text-[11px] sm:text-xs font-bold text-[#707070]">
+        <div className="flex items-center gap-3 text-[11px] sm:text-xs font-bold text-white/65">
           <span className="inline-flex items-center gap-1">
-            <Flame size={12} className="text-orange-500" />
-            <span className="text-[#3D3548] tabular-nums">{streak}</span>
+            <Flame size={12} className="text-orange-400" />
+            <span className="text-white tabular-nums">{streak}</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <Trophy size={12} className="text-[#FFD93D]" />
-            <span className="text-[#3D3548] tabular-nums">{badges}</span>
+            <span className="text-white tabular-nums">{badges}</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <Star size={12} className="text-[#E96479]" />
-            <span className="text-[#3D3548] tabular-nums">
+            <span className="text-white tabular-nums">
               {xp.toLocaleString()}
             </span>
           </span>
@@ -462,7 +485,7 @@ function Leaderboard({ children }: { children: any[] }) {
         <div
           key={String(child._id)}
           className={`relative overflow-hidden flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl min-w-0 ${
-            i === 0 ? "text-[#3D3548]" : "text-[#3D3548]"
+            i === 0 ? "text-white" : "text-white"
           } bg-gradient-to-r ${tone(i)}`}
         >
           <span className="text-xl sm:text-2xl flex-shrink-0">
@@ -477,7 +500,7 @@ function Leaderboard({ children }: { children: any[] }) {
             </p>
             <p
               className={`text-[10px] font-black uppercase tracking-widest ${
-                i === 0 ? "text-[#3D3548]/70" : "text-[#3D3548]/65"
+                i === 0 ? "text-white/70" : "text-white/65"
               }`}
             >
               Level {child.progress?.level || 1}
@@ -492,25 +515,25 @@ function Leaderboard({ children }: { children: any[] }) {
       {rest.map((child, i) => (
         <div
           key={String(child._id)}
-          className="flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-xl bg-[#FAFAFA] border border-[#F0F0F0] min-w-0"
+          className="wt-row flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 min-w-0"
         >
-          <span className="text-xs sm:text-sm font-black text-[#707070] w-7 sm:w-8 text-center flex-shrink-0 tabular-nums">
+          <span className="text-xs sm:text-sm font-black text-white/55 w-7 sm:w-8 text-center flex-shrink-0 tabular-nums">
             #{i + 4}
           </span>
           <span className="text-base flex-shrink-0">
             {child.avatar || "👶"}
           </span>
-          <span className="font-bold text-[#3D3548] flex-1 text-xs sm:text-sm truncate">
+          <span className="font-bold text-white flex-1 text-xs sm:text-sm truncate">
             {child.name}
           </span>
-          <span className="font-black text-[#707070] text-xs sm:text-sm whitespace-nowrap flex-shrink-0 tabular-nums">
+          <span className="font-black text-white/70 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 tabular-nums">
             {(child.progress?.xp || 0).toLocaleString()}
           </span>
         </div>
       ))}
 
       {children.length <= 1 && (
-        <p className="text-xs font-bold text-[#A0A0A0] text-center py-4">
+        <p className="text-xs font-bold text-white/55 text-center py-4">
           Add a second kid to see the leaderboard light up.
         </p>
       )}

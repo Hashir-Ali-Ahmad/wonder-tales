@@ -1,7 +1,8 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { BarChart3 } from "lucide-react";
+import { BarChart3, TrendingUp } from "lucide-react";
+import ParentPageHero from "@/components/parent/ParentPageHero";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import Story from "@/models/Story";
@@ -93,30 +94,90 @@ export default async function AnalyticsPage() {
     }));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#4D455D] flex items-center gap-2">
-          <BarChart3 className="text-[#E96479] flex-shrink-0" size={24} />
-          Progress Analytics
-        </h1>
-        <p className="text-sm sm:text-base text-[#707070] mt-1">
-          Visual overview of your children&apos;s learning journey.
-        </p>
-      </div>
+    <div className="max-w-6xl mx-auto space-y-5 sm:space-y-7 min-w-0">
+      <ParentPageHero
+        eyebrow={
+          <>
+            <TrendingUp size={11} /> {children.length}{" "}
+            {children.length === 1 ? "child" : "children"}
+          </>
+        }
+        title="Progress"
+        accent="Analytics"
+        urdu="پیش رفت کا جائزہ"
+        description="Charts and totals across every kid in your family. See what's clicking, what's quiet, and which days they show up."
+        gradient="linear-gradient(135deg, #3D5A55 0%, #4D455D 50%, #3D3548 100%)"
+        actions={
+          <div className="inline-flex items-center gap-3 bg-white/15 backdrop-blur border border-white/25 rounded-2xl px-4 py-3 text-white">
+            <span className="w-11 h-11 rounded-2xl bg-white/25 flex items-center justify-center shrink-0">
+              <BarChart3 size={20} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-widest text-white/80">
+                Family XP
+              </p>
+              <p className="font-black text-base sm:text-lg tabular-nums leading-tight">
+                {childSummaries
+                  .reduce((s, c) => s + c.xp, 0)
+                  .toLocaleString()}
+              </p>
+            </div>
+          </div>
+        }
+      />
 
-      {/* Summary cards — 2 cols on phones, 4 on tablet+. Tighter padding
-          and smaller value text on small screens so 4-digit totals
-          don't overflow the card. */}
+      {/* Summary cards — each gets its own accent stripe + tinted bg */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {[
-          { label: "Total XP", value: childSummaries.reduce((s, c) => s + c.xp, 0).toLocaleString(), color: "text-[#E96479]" },
-          { label: "Stories", value: totalStories, color: "text-[#FFD93D]" },
-          { label: "Quizzes", value: totalQuizzes, color: "text-[#6BCB77]" },
-          { label: "Books Read", value: totalBooks, color: "text-[#4D96FF]" },
+          {
+            label: "Total XP",
+            value: childSummaries
+              .reduce((s, c) => s + c.xp, 0)
+              .toLocaleString(),
+            accent: "#E96479",
+          },
+          {
+            label: "Stories",
+            value: totalStories,
+            accent: "#F59E0B",
+          },
+          {
+            label: "Quizzes",
+            value: totalQuizzes,
+            accent: "#059669",
+          },
+          {
+            label: "Books Read",
+            value: totalBooks,
+            accent: "#4D96FF",
+          },
         ].map((stat) => (
-          <div key={stat.label} className="bg-white p-3 sm:p-5 rounded-2xl border border-[#E5E5E5] min-w-0">
-            <p className="text-[10px] sm:text-xs font-bold text-[#A0A0A0] uppercase tracking-wider truncate">{stat.label}</p>
-            <p className={`text-xl sm:text-2xl md:text-3xl font-black mt-1 ${stat.color} tabular-nums truncate`}>{stat.value}</p>
+          <div
+            key={stat.label}
+            className="wt-card relative overflow-hidden p-3 sm:p-5 min-w-0 hover:-translate-y-0.5 transition-transform"
+            style={{
+              backgroundImage: `linear-gradient(135deg, rgba(77,69,93,0.55) 0%, ${stat.accent}25 100%)`,
+            }}
+          >
+            <span
+              className="absolute top-0 left-0 right-0 h-0.5"
+              style={{ background: stat.accent, opacity: 0.8 }}
+              aria-hidden
+            />
+            <div
+              className="absolute -top-8 -right-8 w-24 h-24 rounded-full pointer-events-none opacity-12"
+              style={{ background: stat.accent }}
+              aria-hidden
+            />
+            <p
+              className="relative text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] truncate"
+              style={{ color: stat.accent }}
+            >
+              {stat.label}
+            </p>
+            <p className="relative text-xl sm:text-2xl md:text-3xl font-black mt-1 text-white tabular-nums truncate">
+              {stat.value}
+            </p>
           </div>
         ))}
       </div>

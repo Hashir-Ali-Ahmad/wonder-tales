@@ -3,15 +3,17 @@
 /**
  * Admin panel layout shell — wraps every /admin/(protected)/* route.
  *
- *   • Desktop (≥768px): persistent left sidebar + main content.
- *   • Mobile (<768px):  sidebar collapses into a slide-in drawer
- *                       opened by a hamburger in the top header.
+ *   • Desktop (≥md): persistent left sidebar with a deep slate-purple
+ *     gradient (the brand colour the admin already loved) + sectioned
+ *     nav with per-link accents.
+ *   • Mobile (<md):  sidebar collapses into a slide-in drawer opened
+ *     by a hamburger in the top header.
  *
  * Mirrors the ParentShell pattern: drawer auto-closes on route change,
  * ESC, backdrop tap, X button; body scroll is locked while open.
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useMemo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -23,6 +25,8 @@ import {
   LogOut,
   Menu,
   X,
+  Sparkles,
+  Crown,
 } from "lucide-react";
 
 interface Props {
@@ -34,15 +38,57 @@ interface NavItem {
   href: string;
   icon: ReactNode;
   label: string;
+  accent: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/admin/dashboard", icon: <LayoutDashboard size={18} />, label: "Dashboard" },
-  { href: "/admin/books", icon: <BookOpen size={18} />, label: "Books" },
-  { href: "/admin/cartoons", icon: <Film size={18} />, label: "Cartoons" },
-  { href: "/admin/moderation", icon: <Shield size={18} />, label: "Moderation" },
-  { href: "/admin/users", icon: <Users size={18} />, label: "Users" },
+  {
+    href: "/admin/dashboard",
+    icon: <LayoutDashboard size={18} />,
+    label: "Dashboard",
+    accent: "#FFD93D",
+  },
+  {
+    href: "/admin/users",
+    icon: <Users size={18} />,
+    label: "Users",
+    accent: "#4D96FF",
+  },
+  {
+    href: "/admin/books",
+    icon: <BookOpen size={18} />,
+    label: "Books",
+    accent: "#F59E0B",
+  },
+  {
+    href: "/admin/cartoons",
+    icon: <Film size={18} />,
+    label: "Cartoons",
+    accent: "#A78BFA",
+  },
+  {
+    href: "/admin/moderation",
+    icon: <Shield size={18} />,
+    label: "Moderation",
+    accent: "#E96479",
+  },
 ];
+
+function pageTitle(pathname: string): { title: string; subtitle: string } {
+  if (pathname.startsWith("/admin/users")) {
+    return { title: "User Management", subtitle: "Parents and children" };
+  }
+  if (pathname.startsWith("/admin/books")) {
+    return { title: "Book Catalog", subtitle: "Editable library content" };
+  }
+  if (pathname.startsWith("/admin/cartoons")) {
+    return { title: "Cartoon Catalog", subtitle: "Editable video content" };
+  }
+  if (pathname.startsWith("/admin/moderation")) {
+    return { title: "Moderation Queue", subtitle: "Flagged content review" };
+  }
+  return { title: "Admin Dashboard", subtitle: "Platform-wide metrics" };
+}
 
 function NavLink({
   item,
@@ -53,20 +99,40 @@ function NavLink({
   pathname: string;
   onNavigate?: () => void;
 }) {
-  const active = pathname === item.href || pathname.startsWith(item.href + "/");
+  const active =
+    pathname === item.href || pathname.startsWith(item.href + "/");
   return (
     <Link
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${
+      className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold transition-all ${
         active
-          ? "bg-white/15 text-white font-black border-l-4 border-[#FFD93D] pl-3"
-          : "text-white/80 hover:bg-white/10"
+          ? "bg-white/12 text-white font-black"
+          : "text-white/75 hover:bg-white/8 hover:text-white"
       }`}
     >
-      {item.icon}
-      <span className="truncate">{item.label}</span>
+      {active && (
+        <span
+          aria-hidden
+          className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full"
+          style={{ backgroundColor: item.accent }}
+        />
+      )}
+      <span
+        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+          active ? "shadow-md" : "bg-white/8 group-hover:bg-white/12"
+        }`}
+        style={active ? { backgroundColor: item.accent } : undefined}
+      >
+        <span
+          style={active ? { color: "#2D2740" } : { color: item.accent }}
+          className="transition-colors"
+        >
+          {item.icon}
+        </span>
+      </span>
+      <span className="truncate text-sm">{item.label}</span>
     </Link>
   );
 }
@@ -82,38 +148,69 @@ function SidebarBody({
 }) {
   return (
     <>
-      <div className="p-5 sm:p-6 border-b border-white/10">
-        <h2 className="text-xl font-bold text-[#FFD93D]">WonderTales</h2>
-        <p className="text-[10px] sm:text-xs text-white/50 font-medium uppercase tracking-wider mt-1">
-          Admin Panel
-        </p>
+      {/* Brand */}
+      <div className="px-5 pt-6 pb-5 border-b border-white/10">
+        <div className="flex items-center gap-2.5">
+          <span
+            className="w-10 h-10 rounded-2xl bg-[#FFD93D] text-[#2D2740] flex items-center justify-center shadow-md shrink-0"
+            aria-hidden
+          >
+            <Crown size={18} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-lg font-black text-white leading-tight">
+              WonderTales
+            </h2>
+            <p className="text-[10px] font-black text-white/55 uppercase tracking-[0.2em] leading-tight mt-0.5">
+              Admin Panel
+            </p>
+          </div>
+        </div>
       </div>
 
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.href}
-            item={item}
-            pathname={pathname}
-            onNavigate={onNavigate}
-          />
-        ))}
+      <nav className="flex-1 px-3 py-4 overflow-y-auto wt-admin-scrollbar">
+        <p className="px-3 mb-2 text-[10px] font-black text-white/40 uppercase tracking-[0.22em]">
+          Manage
+        </p>
+        <div className="space-y-1">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.href}
+              item={item}
+              pathname={pathname}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </div>
       </nav>
 
       <div className="p-3 border-t border-white/10">
-        <div
-          className="px-4 py-2 text-xs text-white/40 truncate mb-2"
-          title={userEmail}
-        >
-          {userEmail}
+        <div className="flex items-center gap-2.5 p-3 bg-white/8 backdrop-blur border border-white/10 rounded-2xl mb-2.5">
+          <span
+            className="w-9 h-9 rounded-xl bg-[#FFD93D]/20 text-[#FFD93D] flex items-center justify-center shrink-0 border border-[#FFD93D]/40"
+            aria-hidden
+          >
+            <Sparkles size={16} />
+          </span>
+          <div className="overflow-hidden min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/55 leading-tight">
+              Signed in
+            </p>
+            <p
+              className="text-xs font-black text-white truncate"
+              title={userEmail}
+            >
+              {userEmail}
+            </p>
+          </div>
         </div>
         <Link
           href="/api/auth/signout"
           onClick={onNavigate}
-          className="flex items-center gap-3 px-4 py-3 text-[#E96479] font-medium hover:bg-white/10 rounded-xl transition-all"
+          className="flex items-center gap-3 px-3 py-2.5 text-[#E96479] font-bold text-sm hover:bg-white/8 rounded-xl transition-all"
         >
-          <LogOut size={18} />
-          Logout
+          <LogOut size={16} />
+          Sign out
         </Link>
       </div>
     </>
@@ -123,6 +220,8 @@ function SidebarBody({
 export default function AdminShell({ children, userEmail }: Props) {
   const pathname = usePathname() || "";
   const [open, setOpen] = useState(false);
+
+  const { title, subtitle } = useMemo(() => pageTitle(pathname), [pathname]);
 
   useEffect(() => {
     setOpen(false);
@@ -147,10 +246,26 @@ export default function AdminShell({ children, userEmail }: Props) {
   }, [open]);
 
   return (
-    <div className="flex min-h-screen bg-[#FFFDD0]">
-      {/* Desktop sidebar — hidden below md */}
-      <aside className="hidden md:flex w-60 bg-[#4D455D] text-white flex-col flex-shrink-0 sticky top-0 h-screen">
-        <SidebarBody userEmail={userEmail} pathname={pathname} />
+    <div className="flex h-screen wt-admin-bg overflow-hidden">
+      {/* Desktop sidebar */}
+      <aside
+        className="hidden md:flex relative w-60 lg:w-64 flex-col flex-shrink-0 h-screen overflow-hidden text-white shadow-2xl"
+        style={{
+          backgroundImage:
+            "linear-gradient(180deg, #5C5470 0%, #4D455D 50%, #3D3548 100%)",
+        }}
+      >
+        <div
+          className="absolute -top-32 -left-16 w-72 h-72 rounded-full bg-[#E96479]/15 blur-3xl pointer-events-none"
+          aria-hidden
+        />
+        <div
+          className="absolute -bottom-32 -right-16 w-80 h-80 rounded-full bg-[#7C3AED]/20 blur-3xl pointer-events-none"
+          aria-hidden
+        />
+        <div className="relative flex flex-col h-full">
+          <SidebarBody userEmail={userEmail} pathname={pathname} />
+        </div>
       </aside>
 
       {/* Mobile drawer */}
@@ -168,55 +283,117 @@ export default function AdminShell({ children, userEmail }: Props) {
             className="absolute inset-0 bg-black/55 backdrop-blur-sm"
           />
           <aside
-            className="relative w-72 max-w-[85vw] bg-[#4D455D] text-white flex flex-col h-full shadow-2xl"
+            className="relative w-72 max-w-[85vw] flex-col flex h-full shadow-2xl overflow-hidden text-white"
             style={{
-              animation: "wt-admin-drawer-in 220ms cubic-bezier(0.32, 0.72, 0, 1)",
+              backgroundImage:
+                "linear-gradient(180deg, #5C5470 0%, #4D455D 50%, #3D3548 100%)",
+              animation:
+                "wt-admin-drawer-in 220ms cubic-bezier(0.32, 0.72, 0, 1)",
             }}
           >
+            <div
+              className="absolute -top-24 -left-12 w-60 h-60 rounded-full bg-[#E96479]/15 blur-3xl pointer-events-none"
+              aria-hidden
+            />
+            <div
+              className="absolute -bottom-24 -right-12 w-72 h-72 rounded-full bg-[#7C3AED]/20 blur-3xl pointer-events-none"
+              aria-hidden
+            />
             <div className="absolute top-3 right-3 z-10">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
-                className="p-2 rounded-xl text-white/90 hover:bg-white/10 active:scale-95"
+                className="w-9 h-9 rounded-xl bg-white/10 backdrop-blur text-white hover:bg-white/15 active:scale-95 flex items-center justify-center"
               >
-                <X size={20} aria-hidden />
+                <X size={18} aria-hidden />
               </button>
             </div>
-            <SidebarBody
-              userEmail={userEmail}
-              pathname={pathname}
-              onNavigate={() => setOpen(false)}
-            />
+            <div className="relative flex flex-col h-full">
+              <SidebarBody
+                userEmail={userEmail}
+                pathname={pathname}
+                onNavigate={() => setOpen(false)}
+              />
+            </div>
           </aside>
           <style jsx>{`
             @keyframes wt-admin-drawer-in {
-              from { transform: translateX(-100%); }
-              to { transform: translateX(0); }
+              from {
+                transform: translateX(-100%);
+              }
+              to {
+                transform: translateX(0);
+              }
             }
           `}</style>
         </div>
       )}
 
-      {/* Main content */}
-      <main className="flex-1 overflow-y-auto min-w-0">
-        {/* Mobile-only top header with hamburger */}
-        <header className="md:hidden h-14 bg-white border-b border-[#E5E5E5] flex items-center gap-3 px-3 sticky top-0 z-30">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={open}
-            className="p-2 rounded-xl text-[#4D455D] hover:bg-[#FFFDD0] active:scale-95"
-          >
-            <Menu size={22} aria-hidden />
-          </button>
-          <h1 className="text-base font-bold text-[#4D455D] truncate">
-            Admin Panel
-          </h1>
-        </header>
+      {/* Main content — its own scroll container so the top header
+          can be `sticky top-0` and actually stay pinned. Uses the
+          wt-admin-scrollbar utility for a slate-purple themed bar. */}
+      <main className="flex-1 overflow-y-auto min-w-0 h-screen wt-admin-scrollbar">
+        <TopHeader
+          title={title}
+          subtitle={subtitle}
+          onOpenMenu={() => setOpen(true)}
+          menuOpen={open}
+        />
         <div className="p-4 sm:p-6 md:p-8">{children}</div>
       </main>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                            TOP HEADER                              */
+/* ------------------------------------------------------------------ */
+
+function TopHeader({
+  title,
+  subtitle,
+  onOpenMenu,
+  menuOpen,
+}: {
+  title: string;
+  subtitle: string;
+  onOpenMenu: () => void;
+  menuOpen: boolean;
+}) {
+  return (
+    <header
+      className="h-14 sm:h-16 flex items-center justify-between gap-3 px-3 sm:px-6 md:px-8 sticky top-0 z-40 border-b backdrop-blur-md"
+      style={{
+        backgroundColor: "rgba(45, 39, 64, 0.85)",
+        borderColor: "rgba(255, 255, 255, 0.08)",
+      }}
+    >
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          aria-label="Open menu"
+          aria-expanded={menuOpen}
+          className="md:hidden w-10 h-10 rounded-2xl bg-white/10 border border-white/15 text-white hover:border-[#FFD93D] active:scale-95 transition-all flex items-center justify-center shadow-sm shrink-0"
+        >
+          <Menu size={20} aria-hidden />
+        </button>
+        <div className="min-w-0">
+          <h1 className="text-sm sm:text-base md:text-lg font-black text-white truncate leading-tight">
+            {title}
+          </h1>
+          <p className="hidden sm:block text-[10px] md:text-xs font-bold text-white/60 truncate leading-tight">
+            {subtitle}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="inline-flex items-center gap-1.5 bg-[#FFD93D] text-[#2D2740] px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap shadow-sm">
+          <Crown size={11} />
+          Admin
+        </div>
+      </div>
+    </header>
   );
 }

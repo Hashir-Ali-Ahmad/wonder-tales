@@ -1,10 +1,11 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Eye, Moon, Coffee, Heart } from "lucide-react";
+import { Eye, Moon, Coffee, Heart, Shield } from "lucide-react";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import ScreenTimeForm from "./ScreenTimeForm";
+import ParentPageHero from "@/components/parent/ParentPageHero";
 
 export default async function ScreenTimePage() {
   const session = await getServerSession(authOptions);
@@ -35,40 +36,63 @@ export default async function ScreenTimePage() {
   }));
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#2D4356] flex items-center gap-2">
-          <Heart className="text-[#D9536C] flex-shrink-0" size={24} />
-          Healthy Screen Time
-        </h1>
-        <p className="text-sm sm:text-base text-[#707070] mt-1">
-          Eye-health and screen-time guardrails for your kids. Defaults follow
-          AAP and AAO pediatric guidance.
-        </p>
-      </div>
+    <div className="max-w-5xl mx-auto space-y-5 sm:space-y-7 min-w-0">
+      <ParentPageHero
+        eyebrow={
+          <>
+            <Heart size={11} fill="currentColor" /> AAP &amp; AAO
+          </>
+        }
+        title="Healthy"
+        accent="Screen Time"
+        urdu="آنکھوں کا تحفظ"
+        description="Eye-health and screen-time guardrails for every child. Defaults follow pediatric guidance from the AAP and AAO."
+        gradient="linear-gradient(135deg, #5C3F4A 0%, #4D455D 50%, #3D3548 100%)"
+        actions={
+          <div className="inline-flex items-center gap-3 bg-white/15 backdrop-blur border border-white/25 rounded-2xl px-4 py-3 text-white">
+            <span className="w-11 h-11 rounded-2xl bg-white/25 flex items-center justify-center shrink-0">
+              <Shield size={20} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-widest text-white/80">
+                On by default
+              </p>
+              <p className="font-black text-base sm:text-lg leading-tight">
+                15 features
+              </p>
+            </div>
+          </div>
+        }
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
         <InfoCard
-          icon={<Eye className="text-[#D9536C]" size={20} />}
+          icon={<Eye size={18} />}
+          accent="#4D96FF"
           title="20-20-20 Rule"
           body="Every 20 minutes the app pauses and asks the child to look ~20 feet away for 20 seconds — recommended by the American Academy of Ophthalmology."
         />
         <InfoCard
-          icon={<Coffee className="text-[#D9536C]" size={20} />}
+          icon={<Coffee size={18} />}
+          accent="#FFD93D"
           title="Session Limit"
           body="When the daily active-time cap is reached, the app locks for a cool-down. AAP recommends ≤1h/day for ages 3-5 and ≤2h for 6-8."
         />
         <InfoCard
-          icon={<Moon className="text-[#D9536C]" size={20} />}
+          icon={<Moon size={18} />}
+          accent="#7C3AED"
           title="Bedtime Lock"
           body="Locks the kid portal during sleep hours. Reduces blue-light exposure that disrupts melatonin production."
         />
       </div>
 
       {plain.length === 0 ? (
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-12 text-center border-2 border-dashed border-[#E5E5E5]">
-          <p className="text-sm sm:text-base text-[#707070] font-bold">
-            Add a child profile first to configure screen-time settings.
+        <div className="wt-card relative overflow-hidden border-dashed p-6 sm:p-12 text-center">
+          <p className="text-sm sm:text-base font-black text-white">
+            Add a child profile first
+          </p>
+          <p className="text-xs sm:text-sm font-bold text-white/65 mt-1">
+            Screen-time settings need a kid to apply to.
           </p>
         </div>
       ) : (
@@ -84,20 +108,45 @@ export default async function ScreenTimePage() {
 
 function InfoCard({
   icon,
+  accent,
   title,
   body,
 }: {
   icon: React.ReactNode;
+  accent: string;
   title: string;
   body: string;
 }) {
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E5E5E5]">
-      <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
-        {icon}
-        <h3 className="font-bold text-[#2D4356] text-sm sm:text-base">{title}</h3>
+    <div
+      className="wt-card relative overflow-hidden p-4 sm:p-5"
+      style={{
+        backgroundImage: `linear-gradient(135deg, rgba(77,69,93,0.55) 0%, ${accent}25 100%)`,
+      }}
+    >
+      <span
+        className="absolute top-0 left-0 right-0 h-0.5"
+        style={{ background: accent }}
+        aria-hidden
+      />
+      <div className="flex items-center gap-2.5 mb-2">
+        <span
+          className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+          style={{
+            background: `${accent}30`,
+            color: accent,
+            border: `1px solid ${accent}50`,
+          }}
+        >
+          {icon}
+        </span>
+        <h3 className="font-black text-white text-sm sm:text-base">
+          {title}
+        </h3>
       </div>
-      <p className="text-xs sm:text-sm text-[#707070]">{body}</p>
+      <p className="text-xs sm:text-sm font-bold text-white/65 leading-relaxed">
+        {body}
+      </p>
     </div>
   );
 }

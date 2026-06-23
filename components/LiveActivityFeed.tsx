@@ -43,28 +43,42 @@ export default function LiveActivityFeed({ parentId }: { parentId: string }) {
   };
 
   return (
-    <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
-      <h2 className="text-base sm:text-xl font-bold text-[#4D455D] mb-4 sm:mb-6 flex items-center gap-2">
-        <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-green-500 rounded-full animate-pulse flex-shrink-0"></span>
+    <div className="wt-card relative overflow-hidden p-4 sm:p-6 min-w-0">
+      <span
+        className="absolute top-0 left-0 right-0 h-0.5 bg-green-500"
+        aria-hidden
+      />
+      <h2 className="text-base sm:text-xl font-black text-white mb-4 sm:mb-6 flex items-center gap-2">
+        <span className="w-9 h-9 rounded-xl bg-green-400/20 text-green-300 flex items-center justify-center shrink-0 border border-green-400/30 relative">
+          <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+        </span>
         Live Activity
       </h2>
       {/* data-lenis-prevent so the parent layout's Lenis smooth-scroll
           doesn't steal wheel events from this inner activity feed. */}
       <div
-        className="space-y-3 sm:space-y-4 max-h-[320px] sm:max-h-[400px] overflow-y-auto pr-1"
+        className="space-y-2 sm:space-y-2.5 max-h-[320px] sm:max-h-[400px] overflow-y-auto pr-1"
         data-lenis-prevent
       >
         {activities.map((a, i) => (
-          <div key={i} className="flex gap-2 sm:gap-3 min-w-0">
-            <div className="w-1.5 sm:w-2 bg-[#E96479] rounded-full flex-shrink-0"></div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs sm:text-sm font-bold text-[#4D455D] break-words">
+          <div
+            key={i}
+            className="wt-row relative overflow-hidden flex gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-2 sm:py-2.5 min-w-0"
+          >
+            <span
+              className="absolute top-0 bottom-0 left-0 w-1 bg-[#E96479]"
+              aria-hidden
+            />
+            <div className="min-w-0 flex-1 pl-1.5">
+              <p className="text-xs sm:text-sm font-black text-white break-words leading-snug">
                 {a.childName === "System" ? a.activity : `${a.childName} ${a.activity}`}
               </p>
               {a.detail && (
-                <p className="text-[11px] sm:text-xs text-[#707070] truncate">{a.detail}</p>
+                <p className="text-[11px] sm:text-xs font-bold text-white/65 truncate mt-0.5">
+                  {a.detail}
+                </p>
               )}
-              <p className="text-[9px] sm:text-[10px] text-[#A0A0A0] mt-1 uppercase font-bold tracking-tighter">
+              <p className="text-[9px] sm:text-[10px] text-white/50 mt-1 uppercase font-black tracking-widest">
                 {formatTime(a.timestamp)}
               </p>
             </div>

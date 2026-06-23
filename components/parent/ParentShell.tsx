@@ -4,19 +4,19 @@
  * Parent dashboard layout shell — wraps every /parent route.
  *
  * Two surfaces baked into one component:
- *   • Desktop (≥768px): persistent left sidebar + main content. Same
- *     look the parent already knows.
- *   • Mobile (<768px): the sidebar collapses into a slide-in drawer
- *     opened by a hamburger button in the top header. Tapping a link
- *     closes the drawer; tapping the backdrop, the X button, or ESC
- *     also closes it; body scroll is locked while the drawer is open.
+ *   • Desktop (≥md): persistent left sidebar with a rich gradient
+ *     backdrop, sectioned nav, glassy user card at the bottom.
+ *   • Mobile (<md): the sidebar collapses into a slide-in drawer
+ *     opened by a hamburger in the top header. Backdrop, X button,
+ *     ESC, and route-changes all close it; body scroll is locked
+ *     while open.
  *
- * Pre-fix the layout was a fixed `w-64` sidebar that always rendered,
- * which on a 320px phone stole 80% of the viewport and left the kid
- * detail / analytics pages effectively unusable.
+ * The top header carries a tiny brand pill, the active page title
+ * (derived from the route), a bilingual greeting, and a Free Plan
+ * chip. It stays sticky so the parent always sees "where am I?".
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useMemo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -28,6 +28,8 @@ import {
   Heart,
   Menu,
   X,
+  Sparkles,
+  Crown,
 } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
 import ParentSmoothScroll from "@/components/premium/ParentSmoothScroll";
@@ -44,44 +46,75 @@ interface NavItem {
   icon: ReactNode;
   label: string;
   matchSubpaths?: boolean;
+  accent?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
   {
     href: "/parent/dashboard",
-    icon: <LayoutDashboard size={18} className="text-[#FFD93D]" />,
+    icon: <LayoutDashboard size={18} />,
     label: "Dashboard",
+    accent: "#FFD93D",
   },
   {
     href: "/parent/children",
-    icon: <Users size={18} className="text-[#FFD93D]" />,
+    icon: <Users size={18} />,
     label: "Manage Kids",
     matchSubpaths: true,
+    accent: "#FF9F66",
   },
   {
     href: "/parent/history",
-    icon: <BookOpen size={18} className="text-[#FFD93D]" />,
+    icon: <BookOpen size={18} />,
     label: "Story History",
+    accent: "#4D96FF",
   },
   {
     href: "/parent/analytics",
-    icon: <BarChart3 size={18} className="text-[#FFD93D]" />,
+    icon: <BarChart3 size={18} />,
     label: "Analytics",
+    accent: "#34D399",
   },
   {
     href: "/parent/settings/screen-time",
-    icon: <Heart size={18} className="text-[#D9536C]" fill="#D9536C" />,
+    icon: <Heart size={18} />,
     label: "Screen Time",
+    accent: "#E96479",
   },
 ];
 
 const SECONDARY_NAV: NavItem[] = [
   {
     href: "/parent/settings",
-    icon: <Settings size={18} className="text-white/60" />,
+    icon: <Settings size={18} />,
     label: "Settings",
+    accent: "#A78BFA",
   },
 ];
+
+/** Title shown in the top header — derived from the current route so
+ *  the parent always sees "where am I" without us threading a prop. */
+function pageTitle(pathname: string): { title: string; subtitle: string } {
+  if (pathname.startsWith("/parent/children/")) {
+    return { title: "Child Profile", subtitle: "Assignments & progress" };
+  }
+  if (pathname.startsWith("/parent/children")) {
+    return { title: "Family Management", subtitle: "Add or edit kid accounts" };
+  }
+  if (pathname.startsWith("/parent/history")) {
+    return { title: "Story History", subtitle: "Everything your kids wrote" };
+  }
+  if (pathname.startsWith("/parent/analytics")) {
+    return { title: "Progress Analytics", subtitle: "Family learning at a glance" };
+  }
+  if (pathname.startsWith("/parent/settings/screen-time")) {
+    return { title: "Screen Time", subtitle: "Eye-health guardrails" };
+  }
+  if (pathname.startsWith("/parent/settings")) {
+    return { title: "Settings", subtitle: "Account, plan, privacy" };
+  }
+  return { title: "Welcome back!", subtitle: "Your family hub" };
+}
 
 function NavLink({
   item,
@@ -95,19 +128,40 @@ function NavLink({
   const active = item.matchSubpaths
     ? pathname === item.href || pathname.startsWith(item.href + "/")
     : pathname === item.href;
+  const accent = item.accent || "#FFD93D";
   return (
     <Link
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all relative ${
+      className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold transition-all ${
         active
-          ? "bg-white/15 text-white font-black border-l-4 border-[#FFD93D] pl-3"
-          : "text-white/90 hover:bg-white/10"
+          ? "bg-white/15 text-white font-black"
+          : "text-white/80 hover:bg-white/10 hover:text-white"
       }`}
     >
-      {item.icon}
-      <span className="truncate">{item.label}</span>
+      {/* Left accent bar — only visible when active */}
+      {active && (
+        <span
+          aria-hidden
+          className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full"
+          style={{ backgroundColor: accent }}
+        />
+      )}
+      <span
+        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+          active ? "shadow-md" : "bg-white/10 group-hover:bg-white/15"
+        }`}
+        style={active ? { backgroundColor: accent } : undefined}
+      >
+        <span
+          style={active ? { color: "#2D1B40" } : { color: accent }}
+          className="transition-colors"
+        >
+          {item.icon}
+        </span>
+      </span>
+      <span className="truncate text-sm">{item.label}</span>
     </Link>
   );
 }
@@ -127,54 +181,91 @@ function SidebarBody({
 }) {
   return (
     <>
-      <div className="p-5 sm:p-6 border-b border-white/10">
-        <h2 className="text-xl sm:text-2xl font-bold text-[#FFD93D]">
-          WonderTales
-        </h2>
-        <p className="text-[10px] sm:text-xs text-white/50 font-medium uppercase tracking-wider mt-1">
-          Parent Space
-        </p>
+      {/* Brand */}
+      <div className="px-5 pt-6 pb-5 border-b border-white/10">
+        <div className="flex items-center gap-2.5">
+          <span
+            className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#2D1B40] shadow-md"
+            style={{ backgroundColor: "#FFD93D" }}
+            aria-hidden
+          >
+            <Sparkles size={18} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-lg font-black text-white leading-tight">
+              WonderTales
+            </h2>
+            <p className="text-[10px] font-black text-white/55 uppercase tracking-[0.18em] leading-tight mt-0.5">
+              Parent Space
+            </p>
+          </div>
+        </div>
       </div>
 
-      <nav className="flex-1 p-3 sm:p-4 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.href}
-            item={item}
-            pathname={pathname}
-            onNavigate={onNavigate}
-          />
-        ))}
-        <div className="border-t border-white/10 mt-4 pt-4">
-          {SECONDARY_NAV.map((item) => (
-            <NavLink
-              key={item.href}
-              item={item}
-              pathname={pathname}
-              onNavigate={onNavigate}
-            />
-          ))}
+      {/* Nav sections */}
+      <nav className="flex-1 px-3 py-4 overflow-y-auto no-scrollbar space-y-5">
+        <div>
+          <p className="px-3 mb-2 text-[10px] font-black text-white/40 uppercase tracking-[0.22em]">
+            Main
+          </p>
+          <div className="space-y-1">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.href}
+                item={item}
+                pathname={pathname}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="px-3 mb-2 text-[10px] font-black text-white/40 uppercase tracking-[0.22em]">
+            Account
+          </p>
+          <div className="space-y-1">
+            {SECONDARY_NAV.map((item) => (
+              <NavLink
+                key={item.href}
+                item={item}
+                pathname={pathname}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
         </div>
       </nav>
 
-      <div className="p-3 sm:p-4 border-t border-white/10">
-        <div className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl mb-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={userImage || "/api/placeholder/40/40"}
-            alt=""
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#FFD93D] flex-shrink-0"
-          />
+      {/* User card + logout */}
+      <div className="p-3 border-t border-white/10">
+        <div className="flex items-center gap-3 p-3 bg-white/8 backdrop-blur border border-white/10 rounded-2xl mb-2.5">
+          <div className="relative shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={userImage || "/api/placeholder/40/40"}
+              alt=""
+              className="w-10 h-10 rounded-full border-2 border-[#FFD93D]"
+            />
+            <span
+              className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#FFD93D] flex items-center justify-center"
+              aria-hidden
+            >
+              <Crown size={9} className="text-[#2D1B40]" />
+            </span>
+          </div>
           <div className="overflow-hidden min-w-0">
-            <p className="font-bold text-sm text-white truncate">
+            <p className="font-black text-sm text-white truncate leading-tight">
               {userName || "Parent"}
             </p>
-            <p className="text-xs text-white/50 truncate">{userEmail}</p>
+            <p className="text-[10px] text-white/55 font-bold truncate">
+              {userEmail}
+            </p>
           </div>
         </div>
         <LogoutButton
           variant="parent"
-          className="flex items-center gap-3 w-full px-4 py-3 text-white/90 font-medium hover:bg-white/10 rounded-xl transition-all"
+          className="flex items-center gap-3 w-full px-3 py-2.5 text-white/85 font-bold text-sm hover:bg-white/10 rounded-xl transition-all"
         />
       </div>
     </>
@@ -190,13 +281,12 @@ export default function ParentShell({
   const pathname = usePathname() || "";
   const [open, setOpen] = useState(false);
 
-  // Close drawer whenever the route changes (post-navigation cleanup).
+  const { title, subtitle } = useMemo(() => pageTitle(pathname), [pathname]);
+
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
-  // Lock body scroll while the drawer is open so the backdrop layer
-  // owns the scroll, not the page underneath.
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -206,7 +296,6 @@ export default function ParentShell({
     };
   }, [open]);
 
-  // ESC closes the drawer — keyboard-user nicety.
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
@@ -217,20 +306,35 @@ export default function ParentShell({
   }, [open]);
 
   return (
-    <div className="flex h-screen bg-[#FFFDD0]">
-      {/* Desktop sidebar — hidden below md */}
-      <aside className="hidden md:flex w-64 bg-[#2D4356] text-white flex-col flex-shrink-0">
-        <SidebarBody
-          userName={userName}
-          userEmail={userEmail}
-          userImage={userImage}
-          pathname={pathname}
+    <div className="flex h-screen wt-parent-bg overflow-hidden">
+      {/* Desktop sidebar */}
+      <aside
+        className="hidden md:flex relative w-64 lg:w-72 flex-col flex-shrink-0 overflow-hidden text-white shadow-2xl"
+        style={{
+          backgroundImage:
+            "linear-gradient(180deg, #3D2657 0%, #2D1B40 50%, #1F1230 100%)",
+        }}
+      >
+        {/* Decorative aurora glow */}
+        <div
+          className="absolute -top-32 -left-16 w-72 h-72 rounded-full bg-[#E96479]/20 blur-3xl pointer-events-none"
+          aria-hidden
         />
+        <div
+          className="absolute -bottom-32 -right-16 w-80 h-80 rounded-full bg-[#7C3AED]/25 blur-3xl pointer-events-none"
+          aria-hidden
+        />
+        <div className="relative flex flex-col h-full">
+          <SidebarBody
+            userName={userName}
+            userEmail={userEmail}
+            userImage={userImage}
+            pathname={pathname}
+          />
+        </div>
       </aside>
 
-      {/* Mobile drawer — only renders when open. The fixed positioning
-          + backdrop float over the main content; nothing in the layout
-          flow shifts. */}
+      {/* Mobile drawer */}
       {open && (
         <div
           className="md:hidden fixed inset-0 z-50 flex"
@@ -238,74 +342,127 @@ export default function ParentShell({
           aria-modal="true"
           aria-label="Parent navigation"
         >
-          {/* Backdrop */}
           <button
             type="button"
             aria-label="Close menu"
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-black/55 backdrop-blur-sm"
           />
-          {/* Drawer panel */}
           <aside
-            className="relative w-72 max-w-[85vw] bg-[#2D4356] text-white flex flex-col h-full shadow-2xl"
+            className="relative w-72 max-w-[85vw] flex-col flex h-full shadow-2xl overflow-hidden text-white"
             style={{
+              backgroundImage:
+                "linear-gradient(180deg, #3D2657 0%, #2D1B40 50%, #1F1230 100%)",
               animation: "wt-drawer-in 220ms cubic-bezier(0.32, 0.72, 0, 1)",
             }}
           >
+            <div
+              className="absolute -top-24 -left-12 w-60 h-60 rounded-full bg-[#E96479]/20 blur-3xl pointer-events-none"
+              aria-hidden
+            />
+            <div
+              className="absolute -bottom-24 -right-12 w-72 h-72 rounded-full bg-[#7C3AED]/25 blur-3xl pointer-events-none"
+              aria-hidden
+            />
             <div className="absolute top-3 right-3 z-10">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
-                className="p-2 rounded-xl text-white/90 hover:bg-white/10 active:scale-95"
+                className="w-9 h-9 rounded-xl bg-white/10 backdrop-blur text-white hover:bg-white/15 active:scale-95 flex items-center justify-center"
               >
-                <X size={20} aria-hidden />
+                <X size={18} aria-hidden />
               </button>
             </div>
-            <SidebarBody
-              userName={userName}
-              userEmail={userEmail}
-              userImage={userImage}
-              pathname={pathname}
-              onNavigate={() => setOpen(false)}
-            />
+            <div className="relative flex flex-col h-full">
+              <SidebarBody
+                userName={userName}
+                userEmail={userEmail}
+                userImage={userImage}
+                pathname={pathname}
+                onNavigate={() => setOpen(false)}
+              />
+            </div>
           </aside>
           <style jsx>{`
             @keyframes wt-drawer-in {
-              from { transform: translateX(-100%); }
-              to { transform: translateX(0); }
+              from {
+                transform: translateX(-100%);
+              }
+              to {
+                transform: translateX(0);
+              }
             }
           `}</style>
         </div>
       )}
 
-      {/* Main content */}
+      {/* Main content — own scroll container so the top header can be
+          truly pinned. wt-admin-scrollbar applies the golden themed bar. */}
       <ParentSmoothScroll />
-      <main className="flex-1 overflow-y-auto min-w-0">
+      <main className="flex-1 overflow-y-auto min-w-0 h-screen wt-admin-scrollbar">
         <div data-lenis-content>
-          <header className="h-14 sm:h-16 bg-white border-b border-[#E5E5E5] flex items-center justify-between gap-3 px-3 sm:px-6 md:px-8 sticky top-0 z-30">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              {/* Hamburger — mobile only */}
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                aria-label="Open menu"
-                aria-expanded={open}
-                className="md:hidden p-2 rounded-xl text-[#2D4356] hover:bg-[#FFFDD0] active:scale-95 transition-transform"
-              >
-                <Menu size={22} aria-hidden />
-              </button>
-              <h1 className="text-base sm:text-lg md:text-xl font-bold text-[#2D4356] truncate">
-                Welcome Back!
-              </h1>
-            </div>
-            <div className="bg-[#FFD93D] text-[#2D4356] px-2.5 sm:px-4 py-1 rounded-full text-[11px] sm:text-sm font-bold shadow-sm flex-shrink-0 whitespace-nowrap">
-              Free Plan
-            </div>
-          </header>
+          <TopHeader
+            title={title}
+            subtitle={subtitle}
+            onOpenMenu={() => setOpen(true)}
+            menuOpen={open}
+          />
           <div className="p-4 sm:p-6 md:p-8">{children}</div>
         </div>
       </main>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                            TOP HEADER                              */
+/* ------------------------------------------------------------------ */
+
+function TopHeader({
+  title,
+  subtitle,
+  onOpenMenu,
+  menuOpen,
+}: {
+  title: string;
+  subtitle: string;
+  onOpenMenu: () => void;
+  menuOpen: boolean;
+}) {
+  return (
+    <header
+      className="h-14 sm:h-16 flex items-center justify-between gap-3 px-3 sm:px-6 md:px-8 sticky top-0 z-40 border-b backdrop-blur-md"
+      style={{
+        backgroundColor: "rgba(45, 39, 64, 0.85)",
+        borderColor: "rgba(255, 255, 255, 0.08)",
+      }}
+    >
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          aria-label="Open menu"
+          aria-expanded={menuOpen}
+          className="md:hidden w-10 h-10 rounded-2xl bg-white/10 border border-white/15 text-white hover:border-[#FFD93D] active:scale-95 transition-all flex items-center justify-center shadow-sm shrink-0"
+        >
+          <Menu size={20} aria-hidden />
+        </button>
+        <div className="min-w-0">
+          <h1 className="text-sm sm:text-base md:text-lg font-black text-white truncate leading-tight">
+            {title}
+          </h1>
+          <p className="hidden sm:block text-[10px] md:text-xs font-bold text-white/60 truncate leading-tight">
+            {subtitle}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="inline-flex items-center gap-1.5 bg-[#FFD93D] text-[#2D2740] px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap shadow-sm">
+          <Sparkles size={11} />
+          Free Plan
+        </div>
+      </div>
+    </header>
   );
 }
