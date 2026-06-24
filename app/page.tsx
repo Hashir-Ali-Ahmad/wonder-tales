@@ -25,6 +25,7 @@ import { WonderOwl } from "@/components/Mascot";
 import AmbientBackground from "@/components/AmbientBackground";
 import RevealOnScroll from "@/components/landing/RevealOnScroll";
 import AnimatedCounter from "@/components/landing/AnimatedCounter";
+import WonderGreeter from "@/components/landing/WonderGreeter";
 
 /**
  * Public landing — the only fully-anonymous page in the app. Designed
@@ -48,6 +49,7 @@ export default function Home() {
       <TopicMarquee />
       <FinalCTASection />
       <SiteFooter />
+      <WonderGreeter />
     </main>
   );
 }

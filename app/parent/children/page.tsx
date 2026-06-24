@@ -12,6 +12,7 @@ import {
   Target,
   Users,
   Search,
+  FileText,
 } from "lucide-react";
 import axios from "axios";
 import Link from "next/link";
@@ -370,6 +371,14 @@ export default function ChildrenPage() {
                 title="Assign mission & view details"
               >
                 <Target size={20} />
+              </Link>
+              <Link
+                href={`/parent/report/${child._id}`}
+                aria-label={`Print monthly report for ${child.name}`}
+                className="p-2.5 rounded-xl text-white/65 hover:text-[#FFD93D] hover:bg-[#FFD93D]/15 transition-colors flex items-center justify-center"
+                title="Monthly report (print/save as PDF)"
+              >
+                <FileText size={20} />
               </Link>
               <button
                 onClick={() => setDeleteTarget(child)}

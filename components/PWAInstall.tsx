@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, X } from "lucide-react";
+
+// Routes where the floating install prompt has no business — e.g.
+// print-preview pages where it would otherwise land in the saved PDF.
+const SUPPRESS_INSTALL_BANNER_PATHS = [
+  "/story-print",
+  "/child/certificate",
+  "/parent/report",
+];
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -11,6 +20,10 @@ interface BeforeInstallPromptEvent extends Event {
 export default function PWAInstall() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
+  const pathname = usePathname();
+  const suppressedRoute =
+    pathname &&
+    SUPPRESS_INSTALL_BANNER_PATHS.some((p) => pathname.startsWith(p));
 
   useEffect(() => {
     // Register service worker.
@@ -30,7 +43,7 @@ export default function PWAInstall() {
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
-  if (!installPrompt || dismissed) return null;
+  if (!installPrompt || dismissed || suppressedRoute) return null;
 
   const handleInstall = async () => {
     await installPrompt.prompt();
@@ -41,7 +54,10 @@ export default function PWAInstall() {
   };
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-white rounded-2xl shadow-2xl border-2 border-[#FFD93D] p-4 z-50 flex items-center gap-3">
+    <div
+      data-pwa-install
+      className="pwa-install-banner fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-white rounded-2xl shadow-2xl border-2 border-[#FFD93D] p-4 z-50 flex items-center gap-3"
+    >
       <div className="w-12 h-12 bg-[#E96479] rounded-xl flex items-center justify-center text-white flex-shrink-0">
         <Download size={24} />
       </div>

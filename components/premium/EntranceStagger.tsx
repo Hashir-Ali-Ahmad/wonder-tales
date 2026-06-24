@@ -16,6 +16,7 @@ export default function EntranceStagger({
   delay = 0,
   selector = ":scope > *",
   amount = 18,
+  dir,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -23,6 +24,9 @@ export default function EntranceStagger({
   selector?: string;
   /** How far children translate up before settling (px). */
   amount?: number;
+  /** Optional `dir` attribute — passed to the inner container so an
+   *  Urdu/Arabic grid can flow right-to-left without an extra wrapper. */
+  dir?: "ltr" | "rtl";
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -56,7 +60,7 @@ export default function EntranceStagger({
   }, [delay, selector, amount]);
 
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} className={className} dir={dir}>
       {children}
     </div>
   );

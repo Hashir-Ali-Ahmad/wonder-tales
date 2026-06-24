@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
-import { ArrowLeft, Volume2, Sparkles, Star, RefreshCcw, WifiOff } from "lucide-react";
+import { ArrowLeft, Volume2, Sparkles, Star, RefreshCcw, WifiOff, Printer } from "lucide-react";
 import Link from "next/link";
 import { speak } from "@/lib/speech-utils";
 import { getCachedStory, cacheStory } from "@/lib/offline-storage";
@@ -76,6 +76,15 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
     speak(story.content, null, isUrdu ? "ur-PK" : "en-US");
   };
 
+  const handlePrint = () => {
+    if (!story) return;
+    // Open the print-friendly view in a new tab. The dedicated route
+    // exists for exactly this use-case so the screen-safety chrome
+    // (FinishBar, ReadingControls, ListenOnlyOverlay, etc.) never
+    // leaks onto the printed page.
+    window.open(`/story-print/${id}`, "_blank");
+  };
+
   if (loading) return <MascotLoader size="md" message="Opening the magic book" />;
 
   if (!story) return (
@@ -120,6 +129,14 @@ export default function StorybookPage({ params }: { params: Promise<{ id: string
             </div>
           )}
           <FavoriteButton type="stories" id={id} className="px-2.5 py-2 shadow-sm" label={false} />
+          <button
+            onClick={handlePrint}
+            aria-label="Print this story"
+            title="Print or save as PDF — open in new tab"
+            className="p-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 bg-white text-[#3D3548] hover:text-[#E96479]"
+          >
+            <Printer size={20} aria-hidden />
+          </button>
           <button
             onClick={isReading ? handleStop : handleRead}
             aria-label={isReading ? "Stop reading aloud" : "Read story aloud"}

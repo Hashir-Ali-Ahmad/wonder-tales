@@ -6,6 +6,7 @@ import { ArrowLeft, Sparkles, Wand2, Rocket, TreePine, Fish, Candy, Smile, Shiel
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { emitChildActivity } from "@/lib/socket";
+import { WonderOwl } from "@/components/Mascot";
 
 type StoryMode = "quick" | "custom";
 
@@ -228,29 +229,111 @@ export default function CreateStoryPage() {
        Custom mode adds 4 textareas and the difficulty + language rows
        end up clipped against the bottom of the viewport otherwise. */
     <div className="min-h-full bg-[#FFFDD0] p-3 md:p-5 flex flex-col gap-3">
-      {/* Compact header */}
-      <header className="flex-shrink-0 flex items-center gap-2 sm:gap-3">
+      {/* Back row — slim, sits above the hero */}
+      <div className="flex-shrink-0 flex items-center justify-between gap-2">
         <Link
           href="/child/stories"
-          className="bg-white p-2 sm:p-2.5 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 text-[#E96479] flex-shrink-0"
+          className="inline-flex items-center gap-1.5 bg-white border border-[#FFD93D] px-3 py-2 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-95 text-[#3D3548] font-black text-xs sm:text-sm"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={14} /> My Stories
         </Link>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-lg sm:text-xl md:text-2xl font-black text-[#4D455D] leading-tight truncate">Start an Adventure</h1>
-          <p className="text-[#707070] font-bold text-[11px] sm:text-xs md:text-sm truncate">What magic shall we create today?</p>
-        </div>
         <button
           onClick={handleVoiceInput}
           disabled={listening}
-          className={`p-2 sm:p-2.5 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-90 flex-shrink-0 ${
-            listening ? "bg-red-500 text-white animate-pulse" : "bg-white text-[#4D455D] hover:text-[#E96479]"
+          aria-label="Speak your story idea"
+          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl shadow-sm transition-all active:scale-95 font-black text-xs sm:text-sm ${
+            listening
+              ? "bg-red-500 text-white animate-pulse"
+              : "bg-white border border-[#FFD93D] text-[#3D3548] hover:bg-[#FFFDD0]"
           }`}
-          title="Speak your story idea"
         >
-          {listening ? <MicOff size={18} /> : <Mic size={18} />}
+          {listening ? <MicOff size={14} /> : <Mic size={14} />}
+          {listening ? "Listening…" : "Use voice"}
         </button>
-      </header>
+      </div>
+
+      {/* Premium hero — what the kid is about to create. Live preview
+          chip updates as they pick world / hero / lesson so the hero
+          itself reflects their choices in real time. */}
+      <section
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-6 text-white shadow-xl flex-shrink-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(135deg, #E96479 0%, #FF8F56 50%, #FFD93D 110%)",
+        }}
+      >
+        <div
+          className="absolute inset-0 opacity-20 pointer-events-none"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, white 1px, transparent 1px)",
+            backgroundSize: "18px 18px",
+          }}
+          aria-hidden
+        />
+        <div
+          className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/25 blur-3xl pointer-events-none"
+          aria-hidden
+        />
+
+        <div className="relative z-10 flex items-center gap-3 sm:gap-4">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center shrink-0">
+            <WonderOwl size={48} mood="celebrating" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur border border-white/30 rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.22em]">
+              <Sparkles size={10} /> AI Story Studio
+            </p>
+            <h1 className="font-black tracking-tight text-xl sm:text-2xl md:text-3xl leading-tight mt-1">
+              Start an Adventure
+            </h1>
+            <p
+              className="text-base sm:text-lg text-[#FFFDD0]/95 mt-0.5"
+              style={{
+                fontFamily: "var(--font-nastaliq), serif",
+                lineHeight: 1.5,
+              }}
+              dir="rtl"
+              lang="ur"
+            >
+              ایک نئی کہانی
+            </p>
+          </div>
+        </div>
+
+        {/* Live preview chip — updates as the kid picks */}
+        <div className="relative z-10 mt-3 sm:mt-4 inline-flex items-start gap-2 bg-white/15 backdrop-blur border border-white/25 rounded-2xl px-3 py-2 max-w-full">
+          <Wand2 size={14} className="shrink-0 mt-0.5 text-[#FFFDD0]" aria-hidden />
+          <p className="text-xs sm:text-sm font-bold leading-snug">
+            {mode === "custom" ? (
+              <>
+                Wonder will write a custom story
+                {customData.setting && <> set in <span className="font-black text-[#FFFDD0]">{customData.setting}</span></>}
+                {customData.characters && <> with <span className="font-black text-[#FFFDD0]">{customData.characters}</span></>}
+                {customData.lesson && <> teaching <span className="font-black text-[#FFFDD0]">{customData.lesson.toLowerCase()}</span></>}
+                {!customData.setting && !customData.characters && !customData.lesson && (
+                  <> — fill in your own setting, hero, and lesson below.</>
+                )}
+              </>
+            ) : (
+              <>
+                Wonder will write a story about a{" "}
+                <span className="font-black text-[#FFFDD0]">{formData.character}</span>
+                {" "}in{" "}
+                <span className="font-black text-[#FFFDD0]">{formData.theme}</span>
+                {" "}learning{" "}
+                <span className="font-black text-[#FFFDD0]">
+                  {formData.moral.toLowerCase()}
+                </span>
+                {" "}
+                <span className="text-[#FFFDD0]/80">
+                  ({formData.level} · {formData.language === "english" ? "English" : "اردو"})
+                </span>
+              </>
+            )}
+          </p>
+        </div>
+      </section>
 
       {voiceHint && (
         <div className="flex-shrink-0 bg-blue-50 border-2 border-blue-200 px-3 py-2 rounded-xl text-center font-bold text-blue-700 text-xs">

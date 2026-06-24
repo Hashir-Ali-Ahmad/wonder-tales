@@ -4,6 +4,7 @@ import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   Plus,
   CheckCircle2,
   Clock,
@@ -14,6 +15,7 @@ import {
   Star,
   Trophy,
   X,
+  FileText,
 } from "lucide-react";
 import axios from "axios";
 import type { Assignment } from "@/types/models";
@@ -184,6 +186,37 @@ export default function ChildDetailPage({
           </div>
         }
       />
+
+      {/* Monthly report CTA — printable PDF parents can email to family */}
+      <Link
+        href={`/parent/report/${id}`}
+        className="wt-card group relative overflow-hidden p-4 sm:p-5 flex items-center justify-between gap-3 hover:-translate-y-0.5 hover:shadow-xl transition-all"
+      >
+        <span
+          className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#FFD93D] via-[#FF9F66] to-[#E96479]"
+          aria-hidden
+        />
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-xl bg-[#FFD93D]/25 text-[#FFD93D] border border-[#FFD93D]/40 flex items-center justify-center shrink-0">
+            <FileText size={20} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.22em] text-[#FFD93D]">
+              New · Monthly report
+            </p>
+            <p className="font-black text-white text-sm sm:text-base leading-tight">
+              {child.name}&apos;s progress on one printable page
+            </p>
+            <p className="text-[11px] sm:text-xs font-bold text-white/65 leading-tight mt-0.5">
+              XP, streak, badges, modules · A4 landscape, save as PDF
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1 bg-[#FFD93D] text-[#2D2740] px-3 py-1.5 rounded-full font-black text-xs shadow group-hover:-translate-x-0.5 transition-transform shrink-0">
+          Open report
+          <ArrowRight size={12} />
+        </span>
+      </Link>
 
       {/* Date of birth — drives the once-a-year birthday takeover */}
       <div className="wt-card relative overflow-hidden p-4 sm:p-6 md:p-8">

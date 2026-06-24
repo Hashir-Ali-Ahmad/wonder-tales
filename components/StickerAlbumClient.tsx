@@ -175,6 +175,10 @@ export default function StickerAlbumClient({ earnedOrdered }: Props) {
             <EntranceStagger
               className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 gap-2 sm:gap-3"
               amount={20}
+              // The Urdu album reads right-to-left like a workbook —
+              // ا on the top-right, ے on the bottom-left. English +
+              // Numbers stay LTR.
+              dir={group.key === "urdu" ? "rtl" : undefined}
             >
               {group.items.map((sticker) => {
                 const isEarned = earned.has(sticker.glyph);

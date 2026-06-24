@@ -329,6 +329,26 @@ html body .themed-scrollbar::-webkit-scrollbar-thumb:active {
   outline: 3px solid #B84158;
   outline-offset: 2px;
 }
+/* Never print the skip-link — it's a keyboard-nav affordance only,
+   and previously leaked into saved PDFs when the link held focus at
+   print time (e.g. user tabbed there before tapping Print).
+   Multi-layer suppression: `display: none` is the primary fix; the
+   absolute positioning off-screen is a backup so even if a browser
+   ignores `display: none` in print mode, the link sits at top: -9999px
+   well off the printable area. */
+@media print {
+  .wt-skip-link,
+  .wt-skip-link:focus,
+  .wt-skip-link:focus-visible {
+    display: none !important;
+    position: absolute !important;
+    top: -9999px !important;
+    left: -9999px !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
 
 /* === Visible focus rings (WCAG 2.4.7) ===
    Default browser outlines are usually invisible / disabled by Tailwind.
