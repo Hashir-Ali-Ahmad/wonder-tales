@@ -124,7 +124,24 @@ export default function ChildDetailPage({
 
   if (loading) {
     return (
-      <div className="py-16 text-center text-white/65 animate-pulse">Loading child...</div>
+      <div className="space-y-4 sm:space-y-6 min-w-0">
+        {/* Hero placeholder */}
+        <div className="wt-card p-6 sm:p-8 min-w-0 animate-pulse">
+          <div className="h-4 bg-white/12 rounded w-32 mb-3" />
+          <div className="h-8 bg-white/15 rounded w-1/2 mb-2" />
+          <div className="h-4 bg-white/8 rounded w-3/4" />
+        </div>
+        {/* Content placeholder rows */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="wt-card p-4 sm:p-5 animate-pulse min-w-0">
+              <div className="h-4 bg-white/12 rounded w-2/5 mb-3" />
+              <div className="h-3 bg-white/8 rounded w-full mb-1.5" />
+              <div className="h-3 bg-white/8 rounded w-4/5" />
+            </div>
+          ))}
+        </div>
+      </div>
     );
   }
 

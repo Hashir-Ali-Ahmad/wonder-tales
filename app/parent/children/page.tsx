@@ -20,6 +20,7 @@ import AvatarBuilder from "@/components/AvatarBuilder";
 import AvatarDisplay from "@/components/AvatarDisplay";
 import ParentPageHero from "@/components/parent/ParentPageHero";
 import AdminPagination from "@/components/admin/AdminPagination";
+import { SkeletonListDark } from "@/components/Skeleton";
 
 const PAGE_SIZE = 8;
 
@@ -312,8 +313,8 @@ export default function ChildrenPage() {
       {/* Children List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {loading && !isAdding && (
-          <div className="md:col-span-2 py-12 text-center text-white/65 font-black animate-pulse">
-            Loading magical accounts...
+          <div className="md:col-span-2">
+            <SkeletonListDark count={4} />
           </div>
         )}
 
@@ -462,40 +463,83 @@ export default function ChildrenPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 bg-[#3D3548]/55 backdrop-blur-md z-[100] flex items-center justify-center p-4">
-          <div className="wt-card relative overflow-hidden p-5 sm:p-8 max-w-md w-full text-center">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-kid-title"
+          onClick={() => !deleting && setDeleteTarget(null)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !deleting) setDeleteTarget(null);
+          }}
+          className="fixed inset-0 bg-[#1a1523]/70 backdrop-blur-md z-[100] flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="wt-card relative overflow-hidden p-6 sm:p-8 max-w-md w-full text-center"
+            style={{
+              boxShadow:
+                "0 30px 60px -20px rgba(0,0,0,0.55), 0 8px 16px -4px rgba(0,0,0,0.3), 0 0 0 1px rgba(239,68,68,0.15) inset",
+            }}
+          >
+            {/* Top accent stripe with gradient */}
             <span
-              className="absolute top-0 left-0 right-0 h-1 bg-red-500"
+              className="absolute top-0 left-0 right-0 h-1"
+              style={{
+                background:
+                  "linear-gradient(90deg, #DC2626 0%, #EF4444 50%, #DC2626 100%)",
+              }}
               aria-hidden
             />
-            <div className="w-16 h-16 bg-red-500/15 border border-red-400/40 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <AlertTriangle size={32} className="text-red-500" />
-            </div>
-            <h3 className="text-xl font-black text-white mb-2">
-              Remove {deleteTarget.name}?
-            </h3>
-            <p className="text-sm font-bold text-white/65 mb-6 leading-relaxed">
-              This will permanently delete{" "}
-              <strong className="text-white">
-                {deleteTarget.name}&apos;s
-              </strong>{" "}
-              profile and all their stories. This action cannot be undone.
-            </p>
-            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 justify-center">
-              <button
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleting}
-                className="px-6 py-3 rounded-2xl font-bold text-white/65 hover:bg-white/10 transition-all w-full sm:w-auto"
+            {/* Ambient red glow behind the icon */}
+            <span
+              className="absolute -top-16 left-1/2 -translate-x-1/2 w-40 h-40 rounded-full bg-red-500/15 blur-3xl pointer-events-none"
+              aria-hidden
+            />
+
+            <div className="relative">
+              <div className="w-16 h-16 bg-red-500/20 border-2 border-red-400/50 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <AlertTriangle size={30} className="text-red-400" />
+              </div>
+              <p className="inline-flex items-center gap-1.5 bg-red-500/15 text-red-300 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.22em] mb-2 border border-red-400/30">
+                Permanent action
+              </p>
+              <h3
+                id="delete-kid-title"
+                className="text-xl sm:text-2xl font-black text-white leading-tight"
               >
-                Cancel
-              </button>
-              <button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold shadow-lg hover:bg-red-600 transition-all active:scale-95 disabled:opacity-50 w-full sm:w-auto"
-              >
-                {deleting ? "Deleting..." : "Yes, Remove"}
-              </button>
+                Remove {deleteTarget.name}?
+              </h3>
+              <p className="text-sm font-bold text-white/70 mt-2.5 max-w-sm mx-auto leading-relaxed">
+                This will permanently delete{" "}
+                <strong className="text-white">{deleteTarget.name}</strong>&apos;s
+                profile and every story they created. This cannot be undone.
+              </p>
+
+              <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 justify-center mt-6">
+                <button
+                  onClick={() => setDeleteTarget(null)}
+                  disabled={deleting}
+                  className="px-6 py-3 rounded-2xl font-black text-white/80 bg-white/8 border border-white/15 hover:bg-white/15 hover:text-white transition-all w-full sm:w-auto active:scale-95 disabled:opacity-50"
+                >
+                  Keep {deleteTarget.name}
+                </button>
+                <button
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="inline-flex items-center justify-center gap-2 bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-3 rounded-2xl font-black shadow-lg shadow-red-500/30 hover:-translate-y-0.5 transition-all active:scale-95 disabled:opacity-60 w-full sm:w-auto"
+                >
+                  {deleting ? (
+                    <>Deleting…</>
+                  ) : (
+                    <>
+                      <Trash2 size={16} /> Delete forever
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="text-[10px] font-bold text-white/40 mt-4">
+                Press <kbd className="bg-white/10 border border-white/15 rounded px-1.5 py-0.5 text-[9px]">Esc</kbd> or click outside to cancel
+              </p>
             </div>
           </div>
         </div>

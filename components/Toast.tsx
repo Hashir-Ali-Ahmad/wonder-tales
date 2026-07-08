@@ -50,21 +50,28 @@ export const toast = {
   dismiss,
 };
 
-const KIND_STYLE: Record<ToastKind, { bg: string; border: string; icon: React.ReactNode }> = {
+// Brand palette per kind. Kept as a single object so a future
+// addition (warning, achievement, loading) is a one-line change.
+// The accent drives the top strip, icon puck, "Done/Heads up/FYI"
+// label, and the countdown bar — so each toast reads as one unit.
+const KIND_STYLE: Record<
+  ToastKind,
+  { accent: string; iconEl: React.ReactNode; label: string }
+> = {
   success: {
-    bg: "#F0FDF4",
-    border: "#86EFAC",
-    icon: <CheckCircle2 size={20} className="text-green-600" />,
+    accent: "#34D399",
+    iconEl: <CheckCircle2 size={18} strokeWidth={2.5} />,
+    label: "Done",
   },
   error: {
-    bg: "#FEF2F2",
-    border: "#FCA5A5",
-    icon: <AlertCircle size={20} className="text-red-600" />,
+    accent: "#E96479",
+    iconEl: <AlertCircle size={18} strokeWidth={2.5} />,
+    label: "Heads up",
   },
   info: {
-    bg: "#EFF6FF",
-    border: "#93C5FD",
-    icon: <Info size={20} className="text-blue-600" />,
+    accent: "#FFD93D",
+    iconEl: <Info size={18} strokeWidth={2.5} />,
+    label: "FYI",
   },
 };
 
@@ -87,66 +94,181 @@ export function Toaster() {
   if (!mounted) return null;
 
   const node = (
-    <div
-      aria-live="polite"
-      aria-atomic="false"
-      style={{
-        position: "fixed",
-        bottom: 20,
-        right: 20,
-        zIndex: 10000,
-        display: "flex",
-        flexDirection: "column",
-        gap: 10,
-        pointerEvents: "none",
-        maxWidth: "calc(100vw - 40px)",
-      }}
-    >
-      {items.map((t) => {
-        const s = KIND_STYLE[t.kind];
-        return (
-          <div
-            key={t.id}
-            role="status"
-            style={{
-              pointerEvents: "auto",
-              background: s.bg,
-              border: `2px solid ${s.border}`,
-              borderRadius: 16,
-              padding: "12px 14px",
-              minWidth: 240,
-              maxWidth: 380,
-              boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 10,
-              fontWeight: 700,
-              color: "#3D3548",
-            }}
-          >
-            <div style={{ flexShrink: 0, marginTop: 1 }}>{s.icon}</div>
-            <p style={{ flex: 1, fontSize: 14, lineHeight: 1.4, margin: 0 }}>
-              {t.message}
-            </p>
-            <button
-              onClick={() => dismiss(t.id)}
-              aria-label="Dismiss"
+    <>
+      <div
+        aria-live="polite"
+        aria-atomic="false"
+        style={{
+          position: "fixed",
+          bottom: 20,
+          right: 20,
+          zIndex: 10000,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+          pointerEvents: "none",
+          maxWidth: "calc(100vw - 40px)",
+        }}
+      >
+        {items.map((t) => {
+          const s = KIND_STYLE[t.kind];
+          return (
+            <div
+              key={t.id}
+              role="status"
+              className="wt-toast-item"
               style={{
-                flexShrink: 0,
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                color: "#707070",
-                padding: 4,
-                marginLeft: 4,
+                pointerEvents: "auto",
+                position: "relative",
+                background: "rgba(45, 39, 64, 0.96)",
+                border: "1px solid rgba(255, 255, 255, 0.12)",
+                borderRadius: 18,
+                overflow: "hidden",
+                padding: "12px 12px 14px 14px",
+                minWidth: 280,
+                maxWidth: 400,
+                boxShadow:
+                  "0 20px 40px -12px rgba(0,0,0,0.45), 0 4px 12px -2px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06)",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 12,
+                color: "#F5F3FF",
+                backdropFilter: "blur(14px) saturate(140%)",
               }}
             >
-              <X size={14} />
-            </button>
-          </div>
-        );
-      })}
-    </div>
+              {/* Top accent strip in the kind's brand color */}
+              <span
+                aria-hidden
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 3,
+                  background: `linear-gradient(90deg, ${s.accent} 0%, ${s.accent}CC 100%)`,
+                }}
+              />
+
+              {/* Icon puck */}
+              <div
+                style={{
+                  flexShrink: 0,
+                  marginTop: 2,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  background: `${s.accent}22`,
+                  border: `1px solid ${s.accent}55`,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: s.accent,
+                }}
+              >
+                {s.iconEl}
+              </div>
+
+              {/* Message stack */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p
+                  style={{
+                    fontSize: 10,
+                    letterSpacing: "0.22em",
+                    textTransform: "uppercase",
+                    fontWeight: 900,
+                    color: s.accent,
+                    margin: 0,
+                  }}
+                >
+                  {s.label}
+                </p>
+                <p
+                  style={{
+                    fontSize: 13.5,
+                    lineHeight: 1.4,
+                    fontWeight: 700,
+                    margin: "2px 0 0",
+                    color: "rgba(255,255,255,0.92)",
+                  }}
+                >
+                  {t.message}
+                </p>
+              </div>
+
+              {/* Dismiss */}
+              <button
+                onClick={() => dismiss(t.id)}
+                aria-label="Dismiss"
+                style={{
+                  flexShrink: 0,
+                  background: "rgba(255,255,255,0.08)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  borderRadius: 10,
+                  cursor: "pointer",
+                  color: "rgba(255,255,255,0.7)",
+                  padding: "6px",
+                  marginLeft: 2,
+                  transition: "background 150ms, color 150ms",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.background =
+                    "rgba(255,255,255,0.15)";
+                  (e.currentTarget as HTMLButtonElement).style.color = "#fff";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.background =
+                    "rgba(255,255,255,0.08)";
+                  (e.currentTarget as HTMLButtonElement).style.color =
+                    "rgba(255,255,255,0.7)";
+                }}
+              >
+                <X size={12} strokeWidth={2.5} />
+              </button>
+
+              {/* Countdown progress bar visualising the auto-dismiss */}
+              <span
+                aria-hidden
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  left: 0,
+                  height: 2.5,
+                  background: s.accent,
+                  width: "100%",
+                  transformOrigin: "left",
+                  animation: `wt-toast-drain ${t.duration}ms linear forwards`,
+                }}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Scoped keyframes — kept co-located with the Toaster so this
+          component is fully self-contained (no globals.css coupling). */}
+      <style>{`
+        @keyframes wt-toast-drain {
+          from { transform: scaleX(1); }
+          to   { transform: scaleX(0); }
+        }
+        @keyframes wt-toast-in {
+          from {
+            opacity: 0;
+            transform: translate(24px, 8px) scale(0.96);
+          }
+          to {
+            opacity: 1;
+            transform: translate(0, 0) scale(1);
+          }
+        }
+        .wt-toast-item {
+          animation: wt-toast-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .wt-toast-item { animation: none !important; }
+        }
+      `}</style>
+    </>
   );
 
   return createPortal(node, document.body);

@@ -1,6 +1,12 @@
 /**
  * Reusable skeleton loading components for WonderTales.
  * Replaces all plain "Loading..." text with animated placeholders.
+ *
+ * Kid-portal surfaces use the light variants (`bg-white` cards with
+ * gray placeholder bars). Parent + admin surfaces use the dark
+ * variants — same shapes, but the card is `wt-card`-style dark glass
+ * and the placeholder bars are `bg-white/8` / `bg-white/12` so they
+ * animate against the deep slate without punching bright holes.
  */
 
 export function SkeletonCard() {
@@ -86,6 +92,57 @@ export function SkeletonProgressDots({ count = 10 }: { count?: number }) {
           key={i}
           className="w-2 h-2 rounded-full bg-gray-200 animate-pulse"
         />
+      ))}
+    </div>
+  );
+}
+
+/* ================================================================== */
+/*                        DARK VARIANTS                               */
+/*   Used on parent + admin surfaces where cards sit on dark slate.   */
+/* ================================================================== */
+
+/**
+ * Dark-glass equivalent of `SkeletonRow` — matches the `wt-card`
+ * chrome used by parent Family Members / kid rows / activity feed
+ * items so the layout doesn't jump when the real data arrives.
+ */
+export function SkeletonRowDark() {
+  return (
+    <div className="wt-card p-4 sm:p-5 flex items-center gap-3 sm:gap-4 animate-pulse min-w-0">
+      <div className="w-11 h-11 sm:w-12 sm:h-12 bg-white/12 rounded-2xl flex-shrink-0" />
+      <div className="flex-1 min-w-0">
+        <div className="h-4 bg-white/12 rounded-lg w-1/2 mb-2" />
+        <div className="h-3 bg-white/8 rounded-lg w-3/4" />
+      </div>
+      <div className="w-16 h-8 bg-white/8 rounded-full flex-shrink-0 hidden sm:block" />
+    </div>
+  );
+}
+
+/**
+ * Dark-glass stat-tile skeleton — matches the 4 StatCards on the
+ * parent dashboard. Kept a hair shorter than the real card so the
+ * transition into loaded data doesn't visually shrink the row.
+ */
+export function SkeletonStatDark() {
+  return (
+    <div className="wt-card p-3 sm:p-5 animate-pulse min-w-0">
+      <div className="w-8 h-8 sm:w-9 sm:h-9 bg-white/12 rounded-xl mb-3" />
+      <div className="h-6 sm:h-7 bg-white/15 rounded-lg w-14 mb-2" />
+      <div className="h-3 bg-white/8 rounded w-3/4" />
+    </div>
+  );
+}
+
+/**
+ * Grid of dark-glass row skeletons for parent list views.
+ */
+export function SkeletonListDark({ count = 4 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+      {Array.from({ length: count }).map((_, i) => (
+        <SkeletonRowDark key={i} />
       ))}
     </div>
   );
