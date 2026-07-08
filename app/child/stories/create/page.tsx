@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Sparkles, Wand2, Rocket, TreePine, Fish, Candy, Smile, Shield, Heart, Mic, MicOff, MapPin, Users2, BookHeart, PenLine } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -34,15 +34,27 @@ const CUSTOM_EXAMPLES: { setting: string; characters: string; lesson: string; ex
 export default function CreateStoryPage() {
   const { data: session } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [voiceHint, setVoiceHint] = useState<string | null>(null);
   const [mode, setMode] = useState<StoryMode>("quick");
+  // Initial picker state — accepts `?theme=...&character=...&moral=...`
+  // query params from the empty-shelf starter chips so a first-time
+  // kid lands here with the picker pre-filled instead of staring at
+  // a blank Brave-Lion-in-Space default.
+  const allowedThemes = ["Space", "Jungle", "Undersea", "Candy Land"];
+  const allowedChars = ["Brave Lion", "Clever Robot", "Magic Fairy", "Friendly Dragon"];
+  const allowedMorals = ["Kindness", "Bravery", "Sharing"];
+  const qpTheme = searchParams.get("theme");
+  const qpChar = searchParams.get("character");
+  const qpMoral = searchParams.get("moral");
   const [formData, setFormData] = useState({
-    theme: "Space",
-    character: "Brave Lion",
-    moral: "Kindness",
+    theme: qpTheme && allowedThemes.includes(qpTheme) ? qpTheme : "Space",
+    character:
+      qpChar && allowedChars.includes(qpChar) ? qpChar : "Brave Lion",
+    moral: qpMoral && allowedMorals.includes(qpMoral) ? qpMoral : "Kindness",
     level: "beginner",
     language: "english",
   });

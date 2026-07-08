@@ -83,6 +83,21 @@ export default async function ParentDashboard() {
   const firstName = (session?.user?.name || "Parent").split(" ")[0];
   const kidLabel = children.length === 1 ? "kid" : "kids";
 
+  // Dedicated empty state — a polished welcome screen that replaces the
+  // full dashboard when a parent has zero kids post-onboarding (e.g.
+  // they completed the wizard but later deleted all their kid profiles).
+  // The full dashboard with 0s everywhere reads as broken; this reads
+  // as inviting + actionable.
+  if (children.length === 0) {
+    return (
+      <EmptyParentDashboard
+        firstName={firstName}
+        greeting={greeting}
+        greetingUrdu={greetingUrdu}
+      />
+    );
+  }
+
   return (
     <div className="space-y-5 sm:space-y-7 min-w-0">
       {/* HERO GREETING — gradient panel with parent name + bilingual
@@ -280,6 +295,236 @@ export default async function ParentDashboard() {
         {/* LIVE ACTIVITY */}
         <LiveActivityFeed parentId={session?.user?.id!} />
       </div>
+
+      <PWAInstall />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                       EMPTY DASHBOARD                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Shown to a parent who completed onboarding but currently has zero
+ * kids on the account — usually because they deleted all profiles
+ * later. Replaces the full dashboard (which would otherwise read as
+ * "0 kids · 0 stories · 0 badges" — broken-looking) with a focused
+ * "Add your first kid" welcome that mirrors the onboarding tone.
+ */
+function EmptyParentDashboard({
+  firstName,
+  greeting,
+  greetingUrdu,
+}: {
+  firstName: string;
+  greeting: string;
+  greetingUrdu: string;
+}) {
+  const steps: Array<{
+    n: number;
+    title: string;
+    sub: string;
+    icon: React.ReactNode;
+    accent: string;
+  }> = [
+    {
+      n: 1,
+      title: "Add a kid profile",
+      sub: "Name, age, avatar. Each kid gets their own account.",
+      icon: <Plus size={18} />,
+      accent: "#FFD93D",
+    },
+    {
+      n: 2,
+      title: "Set screen-time rules",
+      sub: "Session limits, eye-break reminders, bedtime lock.",
+      icon: <ShieldCheck size={18} />,
+      accent: "#5C8A60",
+    },
+    {
+      n: 3,
+      title: "Hand them the tablet",
+      sub: "Live activity, badges + reports show up here.",
+      icon: <Star size={18} />,
+      accent: "#E96479",
+    },
+  ];
+
+  return (
+    <div className="space-y-5 sm:space-y-6 min-w-0">
+      {/* Welcoming hero — NO mention of "doing great" or stats since
+          there's nothing to celebrate yet. Frame is purely forward-
+          looking: this is day-one for the family. */}
+      <section
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 text-white shadow-2xl border border-white/10"
+        style={{
+          backgroundImage:
+            "linear-gradient(135deg, #4A3D6A 0%, #4D455D 50%, #3D3548 100%)",
+        }}
+      >
+        <div
+          className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#FFD93D]/22 blur-3xl pointer-events-none"
+          aria-hidden
+        />
+        <div
+          className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#E96479]/22 blur-3xl pointer-events-none"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 opacity-25 pointer-events-none"
+          style={{
+            backgroundImage:
+              "radial-gradient(1px 1px at 20% 30%, white, transparent), radial-gradient(1.5px 1.5px at 70% 20%, white, transparent), radial-gradient(1px 1px at 40% 75%, white, transparent), radial-gradient(2px 2px at 85% 55%, white, transparent)",
+            backgroundSize: "300px 300px",
+          }}
+          aria-hidden
+        />
+
+        <div className="relative grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 lg:gap-10 items-center">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.22em] text-white/80 mb-2">
+              <span>{greeting}, {firstName}</span>
+              <span
+                className="text-sm sm:text-base normal-case tracking-normal text-[#FFD93D]"
+                style={{ fontFamily: "var(--font-nastaliq), serif" }}
+                dir="rtl"
+                lang="ur"
+              >
+                {greetingUrdu}
+              </span>
+            </p>
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05]">
+              Let&apos;s add your{" "}
+              <span className="text-[#FFD93D]">first kid</span> 🎉
+            </h1>
+            <p className="mt-3 text-sm sm:text-base font-bold text-white/85 leading-relaxed max-w-2xl">
+              You&apos;re three short taps away from giving your family
+              bilingual stories, eye-safe screen time, and live progress
+              you can see from anywhere.
+            </p>
+            <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
+              <Link
+                href="/parent/children"
+                className="group inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#FFC107] text-[#2D2740] px-6 py-3.5 rounded-2xl font-black text-sm sm:text-base shadow-lg shadow-[#FFD93D]/40 hover:-translate-y-0.5 active:scale-95 transition-all"
+              >
+                <Plus size={18} />
+                Add your first kid
+                <ArrowRight
+                  size={16}
+                  className="group-hover:translate-x-0.5 transition-transform"
+                />
+              </Link>
+              <Link
+                href="/safety"
+                className="inline-flex items-center justify-center gap-2 bg-white/15 backdrop-blur border border-white/30 text-white hover:bg-white/25 px-6 py-3.5 rounded-2xl font-black text-sm sm:text-base transition-all active:scale-95"
+              >
+                <ShieldCheck size={16} />
+                Why WonderTales is safe
+              </Link>
+            </div>
+          </div>
+
+          <div className="relative shrink-0 hidden lg:flex items-center justify-center">
+            <div className="relative w-44 h-44 rounded-full bg-[#FFD93D]/20 backdrop-blur border-2 border-[#FFD93D]/40 flex items-center justify-center text-6xl shadow-2xl">
+              🦉
+              <span
+                className="absolute -top-3 -right-3 w-12 h-12 rounded-2xl bg-[#E96479] text-white flex items-center justify-center font-black text-xs uppercase tracking-widest rotate-12 shadow-lg"
+                aria-hidden
+              >
+                <span>New</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* THREE STEPS — clear, numbered, scannable */}
+      <section>
+        <div className="mb-3 sm:mb-4">
+          <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+            <Trophy size={18} className="text-[#FFD93D]" />
+            How to get started
+          </h2>
+          <p className="text-xs sm:text-sm font-bold text-white/65 mt-0.5">
+            Three quick steps. Should take you under five minutes.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          {steps.map((step) => (
+            <div
+              key={step.n}
+              className="wt-card relative overflow-hidden p-4 sm:p-5 min-w-0"
+              style={{ borderTop: `3px solid ${step.accent}` }}
+            >
+              <div className="flex items-center gap-2.5 mb-2">
+                <span
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm"
+                  style={{ background: step.accent }}
+                >
+                  {step.icon}
+                </span>
+                <span
+                  className="text-[10px] font-black uppercase tracking-[0.22em]"
+                  style={{ color: step.accent }}
+                >
+                  Step {step.n}
+                </span>
+              </div>
+              <h3 className="font-black text-white text-base sm:text-lg leading-tight">
+                {step.title}
+              </h3>
+              <p className="text-xs sm:text-sm font-bold text-white/70 leading-snug mt-1">
+                {step.sub}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* WHAT YOU UNLOCK — feature cards so the parent sees what's
+          coming, not just an empty shell. */}
+      <section>
+        <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2 mb-3 sm:mb-4">
+          <Star size={18} className="text-[#FFD93D] fill-[#FFD93D]" />
+          What you&apos;ll see here, once a kid is added
+        </h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            { label: "Live activity", sub: "What they're doing, right now", icon: <Flame size={18} />, accent: "#F97316" },
+            { label: "Stories", sub: "Every tale they create with Wonder", icon: <BookOpen size={18} />, accent: "#7C3AED" },
+            { label: "Badges + XP", sub: "Mastery milestones, automatic", icon: <Trophy size={18} />, accent: "#FFD93D" },
+            { label: "Screen-time", sub: "Eye-safe limits + bedtime lock", icon: <ShieldCheck size={18} />, accent: "#5C8A60" },
+          ].map((f) => (
+            <div
+              key={f.label}
+              className="wt-card relative overflow-hidden p-3 sm:p-4 min-w-0 opacity-90"
+              style={{
+                borderTop: `3px solid ${f.accent}`,
+              }}
+            >
+              <div
+                className="absolute -top-8 -right-8 w-20 h-20 rounded-full opacity-20 pointer-events-none blur-2xl"
+                style={{ background: f.accent }}
+                aria-hidden
+              />
+              <span
+                className="inline-flex items-center justify-center w-9 h-9 rounded-xl mb-2"
+                style={{ background: `${f.accent}22`, color: f.accent }}
+              >
+                {f.icon}
+              </span>
+              <p className="font-black text-white text-sm sm:text-base leading-tight">
+                {f.label}
+              </p>
+              <p className="text-[11px] sm:text-xs font-bold text-white/65 leading-tight mt-0.5">
+                {f.sub}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <PWAInstall />
     </div>

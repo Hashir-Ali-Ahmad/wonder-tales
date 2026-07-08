@@ -41,16 +41,30 @@ interface Props {
   totalBooks: number;
 }
 
-const COLORS = ["#E96479", "#4D96FF", "#6BCB77", "#FFD93D", "#9575CD", "#FF8F56"];
+// Palette tuned for readability on the dark slate parent dashboard.
+// Slightly bumped lightness on the greens + purples vs. the original
+// kid-portal palette so they don't muddy against the deep card bg.
+const COLORS = ["#E96479", "#60A5FA", "#34D399", "#FFD93D", "#A78BFA", "#FF8F56"];
+
+// Grid, axis, and tooltip styling reused across every chart in this
+// component. Centralised so the "dark parent" look stays consistent.
+const GRID_STROKE = "rgba(255, 255, 255, 0.08)";
+const AXIS_TICK_MUTED = { fontSize: 11, fill: "rgba(255,255,255,0.55)", fontWeight: 600 };
+// Bright + heavy so category labels (child names, module names) stay
+// legible against the dark card — semi-transparent white washes out
+// once the bar fill is near the axis.
+const AXIS_TICK_LABEL = { fontSize: 12, fill: "#F5F3FF", fontWeight: 800 };
 
 const CUSTOM_TOOLTIP_STYLE = {
-  backgroundColor: "#fff",
-  border: "2px solid #E5E5E5",
-  borderRadius: "16px",
-  padding: "12px 16px",
-  fontSize: "14px",
+  backgroundColor: "rgba(45, 39, 64, 0.97)",
+  backdropFilter: "blur(12px)",
+  border: "1px solid rgba(255, 255, 255, 0.15)",
+  borderRadius: "14px",
+  padding: "10px 14px",
+  fontSize: "13px",
   fontWeight: 700,
-  color: "#4D455D",
+  color: "#F5F3FF",
+  boxShadow: "0 12px 32px -8px rgba(0, 0, 0, 0.5)",
 };
 
 export default function AnalyticsCharts({
@@ -80,9 +94,9 @@ export default function AnalyticsCharts({
   // Module completion data for bar chart.
   const moduleData = [
     { module: "English ABC", short: "EN", color: "#E96479" },
-    { module: "Urdu ABC", short: "اردو", color: "#4D96FF" },
-    { module: "Numbers", short: "123", color: "#6BCB77" },
-    { module: "Colors", short: "Colors", color: "#9575CD" },
+    { module: "Urdu ABC", short: "اردو", color: "#60A5FA" },
+    { module: "Numbers", short: "123", color: "#34D399" },
+    { module: "Colors", short: "Colors", color: "#A78BFA" },
     { module: "Quiz", short: "Quiz", color: "#FFD93D" },
     { module: "Books", short: "Books", color: "#FF8F56" },
   ].map((m) => {
@@ -100,7 +114,7 @@ export default function AnalyticsCharts({
   const contentMix = [
     { name: "Stories", value: totalStories, color: "#E96479" },
     { name: "Quizzes", value: totalQuizzes, color: "#FFD93D" },
-    { name: "Books", value: totalBooks, color: "#4D96FF" },
+    { name: "Books", value: totalBooks, color: "#60A5FA" },
   ].filter((d) => d.value > 0);
 
   // Per-child XP bar chart.
@@ -121,13 +135,13 @@ export default function AnalyticsCharts({
             routes (XP from /progress, accuracy from /trace-attempt)
             so summing it produced numbers that didn't match the Total
             XP card. Counting events is the honest read. */}
-        <div className="lg:col-span-2 bg-white p-4 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
+        <div className="wt-card lg:col-span-2 p-4 sm:p-5 md:p-6 min-w-0">
           <div className="flex items-start justify-between gap-3 flex-wrap mb-1">
             <div className="min-w-0">
-              <h3 className="text-lg font-bold text-[#4D455D]">
+              <h3 className="text-lg font-black text-white">
                 Daily Learning Activity
               </h3>
-              <p className="text-xs text-[#A0A0A0] mt-0.5">
+              <p className="text-xs text-white/60 mt-0.5">
                 How many learning events your kid completed each day.
               </p>
             </div>
@@ -135,7 +149,7 @@ export default function AnalyticsCharts({
             <div
               role="group"
               aria-label="Activity time range"
-              className="inline-flex rounded-full bg-[#FFF6F8] border border-[#FFE0E6] p-0.5 flex-shrink-0"
+              className="inline-flex rounded-full bg-white/8 border border-white/15 p-0.5 flex-shrink-0"
             >
               {RANGE_OPTIONS.map((opt) => {
                 const active = opt.key === range;
@@ -147,7 +161,7 @@ export default function AnalyticsCharts({
                     className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-black transition-colors ${
                       active
                         ? "bg-[#E96479] text-white shadow"
-                        : "text-[#707070] hover:text-[#3D3548]"
+                        : "text-white/65 hover:text-white"
                     }`}
                     aria-pressed={active}
                   >
@@ -158,7 +172,7 @@ export default function AnalyticsCharts({
             </div>
           </div>
           {filteredTimeline.length === 0 ? (
-            <p className="text-[#A0A0A0] py-12 text-center">
+            <p className="text-white/50 py-12 text-center font-bold">
               No activity in this range.
             </p>
           ) : (
@@ -167,25 +181,26 @@ export default function AnalyticsCharts({
               <AreaChart data={filteredTimeline}>
                 <defs>
                   <linearGradient id="xpGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E96479" stopOpacity={0.3} />
+                    <stop offset="5%" stopColor="#E96479" stopOpacity={0.4} />
                     <stop offset="95%" stopColor="#E96479" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 12, fill: "#A0A0A0", fontWeight: 600 }}
+                  tick={AXIS_TICK_MUTED}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 12, fill: "#A0A0A0", fontWeight: 600 }}
+                  tick={AXIS_TICK_MUTED}
                   tickLine={false}
                   axisLine={false}
                 />
                 <Tooltip
                   contentStyle={CUSTOM_TOOLTIP_STYLE}
+                  cursor={{ stroke: "rgba(255,255,255,0.15)", strokeWidth: 1 }}
                   formatter={(value) => [`${value} events`, "Activity"]}
                 />
                 <Area
@@ -195,8 +210,8 @@ export default function AnalyticsCharts({
                   stroke="#E96479"
                   strokeWidth={3}
                   fill="url(#xpGradient)"
-                  dot={{ fill: "#E96479", r: 3, strokeWidth: 2, stroke: "#fff" }}
-                  activeDot={{ r: 6, fill: "#E96479", stroke: "#fff", strokeWidth: 3 }}
+                  dot={{ fill: "#E96479", r: 3, strokeWidth: 2, stroke: "#2D2740" }}
+                  activeDot={{ r: 6, fill: "#FFD93D", stroke: "#2D2740", strokeWidth: 3 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -205,10 +220,10 @@ export default function AnalyticsCharts({
         </div>
 
         {/* Content Mix — Pie Chart */}
-        <div className="bg-white p-4 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
-          <h3 className="text-base sm:text-lg font-bold text-[#4D455D] mb-3 sm:mb-4">Content Mix</h3>
+        <div className="wt-card p-4 sm:p-5 md:p-6 min-w-0">
+          <h3 className="text-base sm:text-lg font-black text-white mb-3 sm:mb-4">Content Mix</h3>
           {contentMix.length === 0 ? (
-            <p className="text-[#A0A0A0] py-12 text-center">No content yet.</p>
+            <p className="text-white/50 py-12 text-center font-bold">No content yet.</p>
           ) : (
             <div style={{ height: "clamp(220px, 32vh, 280px)" }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -221,7 +236,10 @@ export default function AnalyticsCharts({
                   outerRadius="68%"
                   paddingAngle={4}
                   dataKey="value"
-                  strokeWidth={0}
+                  // Thin dark-slate stroke separates slices without
+                  // washing them out on the dark card background.
+                  stroke="#2D2740"
+                  strokeWidth={2}
                 >
                   {contentMix.map((entry, i) => (
                     <Cell key={i} fill={entry.color} />
@@ -231,7 +249,7 @@ export default function AnalyticsCharts({
                 <Legend
                   verticalAlign="bottom"
                   formatter={(value) => (
-                    <span style={{ color: "#4D455D", fontWeight: 700, fontSize: 13 }}>{value}</span>
+                    <span style={{ color: "rgba(255,255,255,0.85)", fontWeight: 700, fontSize: 13 }}>{value}</span>
                   )}
                 />
               </PieChart>
@@ -244,27 +262,30 @@ export default function AnalyticsCharts({
       {/* Row 2: Module Activity + Child XP */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Module Activity — Bar Chart */}
-        <div className="bg-white p-4 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
-          <h3 className="text-base sm:text-lg font-bold text-[#4D455D] mb-3 sm:mb-4">Learning Activity by Module</h3>
+        <div className="wt-card p-4 sm:p-5 md:p-6 min-w-0">
+          <h3 className="text-base sm:text-lg font-black text-white mb-3 sm:mb-4">Learning Activity by Module</h3>
           <div style={{ height: "clamp(220px, 32vh, 280px)" }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={moduleData} barCategoryGap="20%">
-              <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
               <XAxis
                 dataKey="short"
-                tick={{ fontSize: 11, fill: "#707070", fontWeight: 700 }}
+                tick={AXIS_TICK_LABEL}
                 tickLine={false}
                 axisLine={false}
                 interval={0}
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fontSize: 11, fill: "#A0A0A0", fontWeight: 600 }}
+                tick={AXIS_TICK_MUTED}
                 tickLine={false}
                 axisLine={false}
                 width={30}
               />
-              <Tooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
+              <Tooltip
+                contentStyle={CUSTOM_TOOLTIP_STYLE}
+                cursor={{ fill: "rgba(255,255,255,0.05)" }}
+              />
               <Bar dataKey="count" radius={[12, 12, 0, 0]}>
                 {moduleData.map((entry, i) => (
                   <Cell key={i} fill={entry.color} />
@@ -276,30 +297,36 @@ export default function AnalyticsCharts({
         </div>
 
         {/* Per-Child XP — Bar Chart */}
-        <div className="bg-white p-4 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-[#E5E5E5] min-w-0">
-          <h3 className="text-base sm:text-lg font-bold text-[#4D455D] mb-3 sm:mb-4">XP per Child</h3>
+        <div className="wt-card p-4 sm:p-5 md:p-6 min-w-0">
+          <h3 className="text-base sm:text-lg font-black text-white mb-3 sm:mb-4">XP per Child</h3>
           {childXpData.length === 0 ? (
-            <p className="text-[#A0A0A0] py-12 text-center">No children data.</p>
+            <p className="text-white/50 py-12 text-center font-bold">No children data.</p>
           ) : (
             <div style={{ height: `clamp(${Math.max(180, childXpData.length * 56)}px, 36vh, ${Math.max(280, childXpData.length * 64)}px)` }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={childXpData} layout="vertical" barCategoryGap="25%" margin={{ left: 0, right: 12, top: 4, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" horizontal={false} />
+              <BarChart data={childXpData} layout="vertical" barCategoryGap="25%" margin={{ left: 8, right: 12, top: 4, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
                 <XAxis
                   type="number"
-                  tick={{ fontSize: 11, fill: "#A0A0A0", fontWeight: 600 }}
+                  tick={AXIS_TICK_MUTED}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
                   dataKey="name"
                   type="category"
-                  tick={{ fontSize: 12, fill: "#4D455D", fontWeight: 700 }}
+                  tick={AXIS_TICK_LABEL}
                   tickLine={false}
                   axisLine={false}
-                  width={64}
+                  // Wider lane so 10+ char names (hashurali, muhammad,
+                  // aisha khan, etc.) stay fully readable and have a
+                  // clear gap between the label and the pink bar fill.
+                  width={92}
                 />
-                <Tooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
+                <Tooltip
+                  contentStyle={CUSTOM_TOOLTIP_STYLE}
+                  cursor={{ fill: "rgba(255,255,255,0.05)" }}
+                />
                 <Bar dataKey="xp" radius={[0, 12, 12, 0]}>
                   {childXpData.map((entry, i) => (
                     <Cell key={i} fill={entry.color} />

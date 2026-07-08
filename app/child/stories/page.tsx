@@ -327,23 +327,72 @@ function BookshelfHero({
 /* ------------------------------------------------------------------ */
 
 function EmptyShelf() {
+  // Hand-picked starter prompts that map cleanly to the create-page
+  // theme + character choices. Tapping a chip routes to /create with
+  // the chosen params pre-selected via querystring.
+  const STARTERS: Array<{
+    label: string;
+    emoji: string;
+    theme: string;
+    character: string;
+    accent: string;
+  }> = [
+    { label: "A brave lion in space", emoji: "🦁", theme: "Space", character: "Brave Lion", accent: "#7C3AED" },
+    { label: "A magic fairy in candy land", emoji: "🧚", theme: "Candy Land", character: "Magic Fairy", accent: "#E96479" },
+    { label: "A clever robot in the jungle", emoji: "🤖", theme: "Jungle", character: "Clever Robot", accent: "#059669" },
+    { label: "A friendly dragon undersea", emoji: "🐉", theme: "Undersea", character: "Friendly Dragon", accent: "#2563EB" },
+  ];
+
   return (
-    <div className="mt-10">
+    <div className="mt-8 sm:mt-10">
       <EmptyState
         size="lg"
         mood="reading"
         title="Your shelf is empty!"
-        description="Every great adventurer needs a story. Wonder the Owl is ready to help you create your first one!"
+        description="Every great adventurer needs their first story. Pick a starter below — or tap “Start your first quest” for full control."
         action={
           <Link
             href="/child/stories/create"
             className="inline-flex items-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-8 py-4 rounded-2xl font-black text-base sm:text-lg shadow-xl shadow-[#E96479]/30 hover:-translate-y-0.5 transition-all active:scale-95"
           >
             <Plus size={20} />
-            Start Your First Quest
+            Start your first quest
           </Link>
         }
       />
+
+      {/* Starter prompt chips — quick-tap shortcuts that route into the
+          create flow with the theme + character pre-selected, so a
+          first-time kid doesn't face the full picker grid alone. */}
+      <div className="max-w-2xl mx-auto mt-6 sm:mt-7">
+        <p className="text-center text-[10px] sm:text-xs font-black uppercase tracking-[0.22em] text-[#707070] mb-3">
+          ⭐ Or start from a prompt
+        </p>
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+          {STARTERS.map((s) => (
+            <Link
+              key={s.label}
+              href={{
+                pathname: "/child/stories/create",
+                query: { theme: s.theme, character: s.character },
+              }}
+              className="group flex items-center gap-2.5 bg-white rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all"
+              style={{ border: `2px solid ${s.accent}33` }}
+            >
+              <span
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-xl sm:text-2xl shrink-0"
+                style={{ background: `${s.accent}15` }}
+                aria-hidden
+              >
+                {s.emoji}
+              </span>
+              <span className="font-black text-xs sm:text-sm text-[#3D3548] leading-tight flex-1 min-w-0">
+                {s.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

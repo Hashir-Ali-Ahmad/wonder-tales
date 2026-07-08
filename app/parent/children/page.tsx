@@ -318,11 +318,64 @@ export default function ChildrenPage() {
         )}
 
         {!loading && children.length === 0 && !isAdding && (
-          <div className="md:col-span-2 py-12 text-center text-white/65 wt-card border-dashed">
-            <p className="font-black text-white">No children added yet.</p>
-            <p className="text-sm font-bold text-white/65 mt-1">
-              Click &ldquo;Add a child&rdquo; in the hero above to start.
-            </p>
+          <div className="md:col-span-2 wt-card relative overflow-hidden p-6 sm:p-10 text-center">
+            {/* Soft golden glow blob behind the empty-state mascot */}
+            <div
+              className="absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-[#FFD93D]/20 blur-3xl pointer-events-none"
+              aria-hidden
+            />
+            <div className="relative">
+              {/* Owl avatar disc — same visual language as the dashboard
+                  empty state so the two surfaces feel like one journey. */}
+              <div
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#FFD93D]/20 backdrop-blur border-2 border-[#FFD93D]/50 flex items-center justify-center text-5xl sm:text-6xl mx-auto mb-4 shadow-lg"
+                aria-hidden
+              >
+                🦉
+              </div>
+              <p className="inline-flex items-center gap-1.5 bg-[#FFD93D]/20 text-[#FFD93D] px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-[0.22em] mb-3 border border-[#FFD93D]/40">
+                ★ Family setup
+              </p>
+              <h3 className="font-black text-white text-xl sm:text-2xl leading-tight">
+                Your family is about to start
+              </h3>
+              <p className="text-sm sm:text-base font-bold text-white/65 mt-2 max-w-md mx-auto leading-relaxed">
+                Add your first kid&apos;s profile to give them their own
+                bilingual story shelf, screen-time guardrails, and a
+                progress dashboard you can check from anywhere.
+              </p>
+
+              {/* Three things this kid is about to unlock */}
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-6 max-w-md mx-auto">
+                {[
+                  { emoji: "📚", label: "Stories" },
+                  { emoji: "🦉", label: "Wonder" },
+                  { emoji: "🏆", label: "Badges" },
+                ].map((it) => (
+                  <div
+                    key={it.label}
+                    className="bg-white/8 border border-white/15 rounded-2xl p-2.5 sm:p-3 text-center"
+                  >
+                    <div className="text-2xl sm:text-3xl mb-0.5" aria-hidden>
+                      {it.emoji}
+                    </div>
+                    <p className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-white/80">
+                      {it.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                onClick={() => setIsAdding(true)}
+                className="mt-6 inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#FFC107] text-[#2D2740] px-7 py-3.5 rounded-2xl font-black text-sm sm:text-base shadow-lg shadow-[#FFD93D]/40 hover:-translate-y-0.5 active:scale-95 transition-all"
+              >
+                <Plus size={18} /> Add your first kid
+              </button>
+              <p className="text-[10px] sm:text-[11px] font-bold text-white/45 mt-3">
+                Takes under a minute · No card needed
+              </p>
+            </div>
           </div>
         )}
 
