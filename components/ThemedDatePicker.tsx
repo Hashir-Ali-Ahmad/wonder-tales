@@ -177,11 +177,24 @@ export default function ThemedDatePicker({
       setPopupPos({ top, left, width: desiredWidth });
     }
     place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    // Close on outer scroll — matches native date-input behavior and
+    // prevents the popup from floating disconnected while the trigger
+    // scrolls away. Scrolls inside the popup itself (month grid, footer
+    // buttons) are allowed via a target-contains check.
+    function onOuterScroll(e: Event) {
+      if (popupRef.current && popupRef.current.contains(e.target as Node)) {
+        return;
+      }
+      setOpen(false);
+    }
+    function onResize() {
+      setOpen(false);
+    }
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onOuterScroll, true);
     return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onOuterScroll, true);
     };
   }, [open]);
 

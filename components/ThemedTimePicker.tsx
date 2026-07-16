@@ -154,11 +154,24 @@ export default function ThemedTimePicker({
       setPopupPos({ top, left, width });
     }
     place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    // Close on any outer scroll — matches native <input type="time">
+    // behavior. Scrolls inside the picker's own hour/minute columns
+    // are allowed via a target-contains check so the wheel-scroll
+    // gesture on the columns still lands correctly.
+    function onOuterScroll(e: Event) {
+      if (popupRef.current && popupRef.current.contains(e.target as Node)) {
+        return;
+      }
+      setOpen(false);
+    }
+    function onResize() {
+      setOpen(false);
+    }
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onOuterScroll, true);
     return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onOuterScroll, true);
     };
   }, [open]);
 

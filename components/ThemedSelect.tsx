@@ -154,11 +154,26 @@ export default function ThemedSelect<T extends string = string>({
       setPopupPos({ top, left, width, maxHeight });
     }
     place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    // Close on any outer scroll — matches native <select> behavior and
+    // is what users expect when the picker is anchored to a trigger
+    // that itself moves with the page. A scroll inside the popup's own
+    // options list is allowed (checked via target-contains). Resize
+    // also closes, since re-positioning during a resize gesture reads
+    // as the popup "jumping around".
+    function onOuterScroll(e: Event) {
+      if (listRef.current && listRef.current.contains(e.target as Node)) {
+        return; // scroll inside the popup's option list — keep open
+      }
+      setOpen(false);
+    }
+    function onResize() {
+      setOpen(false);
+    }
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onOuterScroll, true);
     return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onOuterScroll, true);
     };
   }, [open]);
 
