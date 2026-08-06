@@ -25,7 +25,7 @@ import { BADGES } from "@/lib/badges";
 import Link from "next/link";
 import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
-import type { Assignment } from "@/types/models";
+import type { Assignment, LearningHistoryEntry } from "@/types/models";
 import { getTodaysChallenge } from "@/lib/daily-challenge";
 import { updateStreak } from "@/lib/streak";
 import mongoose from "mongoose";
@@ -73,6 +73,37 @@ export default async function ChildDashboard() {
   const assignments = (child.assignments || []) as Assignment[];
   const pendingAssignment = assignments.find((a) => a.status === "pending");
   const dailyChallenge = getTodaysChallenge(session.user.id);
+
+  // Continue-where-you-left-off: pick the most recent learningHistory
+  // entry. Kids don't want to re-navigate a 3-level menu just to
+  // resume the reading blend they closed 2 minutes ago. Only surface
+  // if the entry is fresh (< 7 days) — a month-old prompt is noise.
+  const history = (child.learningHistory || []) as LearningHistoryEntry[];
+  const lastEntry = [...history]
+    .filter((h) => h.module && h.completedAt)
+    .sort((a, b) => {
+      const ta = a.completedAt ? new Date(a.completedAt).getTime() : 0;
+      const tb = b.completedAt ? new Date(b.completedAt).getTime() : 0;
+      return tb - ta;
+    })[0];
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+  const continueEntry =
+    lastEntry &&
+    lastEntry.completedAt &&
+    Date.now() - new Date(lastEntry.completedAt).getTime() < SEVEN_DAYS_MS
+      ? lastEntry
+      : null;
+  const continueLabel = continueEntry
+    ? (() => {
+        const parts = (continueEntry.module ?? "").split("/");
+        return parts[parts.length - 1]?.replace(/-/g, " ") ?? "activity";
+      })()
+    : null;
+  const continueHref = continueEntry
+    ? continueEntry.module?.startsWith("quiz/")
+      ? `/child/${continueEntry.module}`
+      : `/child/learn/${continueEntry.module}`
+    : null;
 
   // Time-of-day greeting. Pakistan is UTC+5 (no DST) so the server
   // hour offset is the kid's local hour for any deployment region —
@@ -149,6 +180,29 @@ export default async function ChildDashboard() {
           header's vertical center. The close X in the open panel uses
           the same coordinates so the buttons swap in place. */}
       <DashboardMenu xp={xp} streak={streak} />
+
+      {/* Continue-where-you-left-off chip — only when we have a fresh
+          history entry (< 7 days). Sits above the mission strip so the
+          resume tap is the very first interactive on the screen. */}
+      {continueHref && continueLabel && (
+        <Link
+          href={continueHref}
+          className="flex-shrink-0 relative z-10 inline-flex items-center gap-2 self-start bg-white/95 backdrop-blur border border-[#7C3AED]/25 shadow-sm rounded-full px-3 py-1.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#3D3548] hover:bg-white hover:-translate-y-0.5 active:scale-95 transition-all"
+          aria-label={`Continue ${continueLabel}`}
+        >
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-[#7C3AED] animate-pulse"
+            aria-hidden
+          />
+          <span className="text-[#7C3AED] normal-case tracking-normal font-bold">
+            Pick up where you left off:
+          </span>
+          <span className="truncate max-w-[8rem] sm:max-w-[12rem] capitalize">
+            {continueLabel}
+          </span>
+          <ArrowRight size={11} className="text-[#7C3AED]" aria-hidden />
+        </Link>
+      )}
 
       {/* Mission strip — slim premium cards. Daily challenge always on;
           parent mission slides in beside on sm+, stacks on phones. */}
@@ -271,15 +325,24 @@ function MissionCard({
   return (
     <Link
       href={href}
-      className={`group relative overflow-hidden rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all min-w-0 ${
+      className={`group relative overflow-hidden rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 shadow-md hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] transition-all min-w-0 ${
         isDaily
           ? "bg-gradient-to-r from-[#FFD93D] via-[#FFB347] to-[#FF8F56] text-[#3D3548]"
           : "bg-gradient-to-r from-[#E96479] to-[#D9536C] text-white"
       }`}
     >
-      {/* Glossy shimmer overlay */}
+      {/* Static gloss overlay — replaces the previous JS-driven
+          skew+translate shimmer. Lighthouse flagged the moving version
+          as a non-composited animation (10 offenders on this page).
+          A pure CSS linear-gradient sits on the GPU compositor layer,
+          costs zero main-thread work, and reads as the same "premium
+          card" texture at rest. */}
       <span
-        className="absolute inset-y-0 -left-1/4 w-1/3 -skew-x-12 bg-white/25 opacity-0 group-hover:opacity-100 group-hover:translate-x-[300%] transition-all duration-700 pointer-events-none"
+        className="absolute inset-0 opacity-70 pointer-events-none rounded-2xl"
+        style={{
+          backgroundImage:
+            "linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 45%, transparent 60%)",
+        }}
         aria-hidden
       />
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 relative z-10">
@@ -332,7 +395,7 @@ function HeroStoriesCard() {
   return (
     <Link
       href="/child/stories"
-      className="col-span-2 group relative block min-h-0 rounded-2xl lg:rounded-3xl overflow-hidden shadow-xl hover:-translate-y-1 transition-all border-2 border-white"
+      className="col-span-2 group relative block min-h-0 rounded-2xl lg:rounded-3xl overflow-hidden shadow-xl hover:-translate-y-1 active:scale-[0.98] transition-all border-2 border-white"
       style={{
         backgroundImage:
           "linear-gradient(135deg, #E96479 0%, #FF8F56 45%, #FFD93D 100%)",
@@ -516,7 +579,11 @@ function ModuleTile({ card }: { card: ModuleCard }) {
   return (
     <Link
       href={card.href}
-      className={`group relative rounded-2xl lg:rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-1.5 ${card.tilt === "-1" ? "hover:-rotate-1" : "hover:rotate-1"} transition-all cursor-pointer block min-h-0`}
+      // Touch devices never fire :hover — the entire pop-and-rotate
+      // effect goes unseen on tablets (our primary target). :active
+      // fires on tap-down so kids get a satisfying press feedback on
+      // real devices, mirroring the hover polish on desktop.
+      className={`group relative rounded-2xl lg:rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-1.5 ${card.tilt === "-1" ? "hover:-rotate-1 active:-rotate-1" : "hover:rotate-1 active:rotate-1"} active:scale-95 transition-all cursor-pointer block min-h-0`}
     >
       {/* Floating sticker emoji — smaller and more controlled than v1.
           Wrapped in a glassy chip with a thin coloured ring so it reads

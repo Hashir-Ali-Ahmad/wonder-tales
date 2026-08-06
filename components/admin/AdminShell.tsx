@@ -29,9 +29,14 @@ import {
   Crown,
 } from "lucide-react";
 
+import AdminHealthPills from "./AdminHealthPills";
+import AdminFilterBar from "./AdminFilterBar";
+
 interface Props {
   children: ReactNode;
   userEmail: string;
+  /** Server-computed health metrics from the (protected) layout. */
+  health?: { active: number; stories24h: number; flags: number };
 }
 
 interface NavItem {
@@ -152,7 +157,7 @@ function SidebarBody({
       <div className="px-5 pt-6 pb-5 border-b border-white/10">
         <div className="flex items-center gap-2.5">
           <span
-            className="w-10 h-10 rounded-2xl bg-[#FFD93D] text-[#2D2740] flex items-center justify-center shadow-md shrink-0"
+            className="w-10 h-10 rounded-2xl bg-[#B8860B] text-[#FFF7D6] flex items-center justify-center shadow-md shrink-0 border border-[#FFD93D]/25"
             aria-hidden
           >
             <Crown size={18} />
@@ -217,7 +222,7 @@ function SidebarBody({
   );
 }
 
-export default function AdminShell({ children, userEmail }: Props) {
+export default function AdminShell({ children, userEmail, health }: Props) {
   const pathname = usePathname() || "";
   const [open, setOpen] = useState(false);
 
@@ -339,7 +344,12 @@ export default function AdminShell({ children, userEmail }: Props) {
           subtitle={subtitle}
           onOpenMenu={() => setOpen(true)}
           menuOpen={open}
+          health={health}
         />
+        {/* Filter/date-range strip — data-dense dashboards should
+            always give the operator a way to narrow the view. State
+            syncs to URL search params so deep links preserve it. */}
+        <AdminFilterBar />
         <div className="p-4 sm:p-6 md:p-8">{children}</div>
       </main>
     </div>
@@ -355,11 +365,13 @@ function TopHeader({
   subtitle,
   onOpenMenu,
   menuOpen,
+  health,
 }: {
   title: string;
   subtitle: string;
   onOpenMenu: () => void;
   menuOpen: boolean;
+  health?: { active: number; stories24h: number; flags: number };
 }) {
   return (
     <header
@@ -389,7 +401,18 @@ function TopHeader({
         </div>
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        <div className="inline-flex items-center gap-1.5 bg-[#FFD93D] text-[#2D2740] px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap shadow-sm">
+        {health && (
+          <AdminHealthPills
+            active={health.active}
+            stories24h={health.stories24h}
+            flags={health.flags}
+          />
+        )}
+        {/* Muted gold — kid-brand #FFD93D at full saturation reads too
+            loud on the admin chrome. #B8860B (dark goldenrod) keeps the
+            "gold = elevated privilege" cue without competing with the
+            kids' vivid palette. */}
+        <div className="inline-flex items-center gap-1.5 bg-[#B8860B] text-[#FFF7D6] px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap shadow-sm border border-[#FFD93D]/25">
           <Crown size={11} />
           Admin
         </div>

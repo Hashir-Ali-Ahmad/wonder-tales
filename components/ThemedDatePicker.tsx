@@ -191,10 +191,19 @@ export default function ThemedDatePicker({
       setOpen(false);
     }
     window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onOuterScroll, true);
+    // passive + capture — see ThemedSelect for the full rationale.
+    // Scroll handler never preventDefaults, so passive:true lets the
+    // browser keep scroll on the compositor thread even while this
+    // popup is open.
+    window.addEventListener("scroll", onOuterScroll, {
+      passive: true,
+      capture: true,
+    });
     return () => {
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onOuterScroll, true);
+      window.removeEventListener("scroll", onOuterScroll, {
+        capture: true,
+      } as EventListenerOptions);
     };
   }, [open]);
 

@@ -170,10 +170,21 @@ export default function ThemedSelect<T extends string = string>({
       setOpen(false);
     }
     window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onOuterScroll, true);
+    // `passive: true` promises we won't preventDefault so the browser
+    // can keep the scroll on the compositor thread — otherwise Lenis
+    // (parent portal) sees a blocked scroll frame every time the
+    // picker is open. `capture: true` lets us see scroll events on
+    // inner containers, which is what the "close if scrolled outside
+    // the popup" behaviour relies on.
+    window.addEventListener("scroll", onOuterScroll, {
+      passive: true,
+      capture: true,
+    });
     return () => {
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onOuterScroll, true);
+      window.removeEventListener("scroll", onOuterScroll, {
+        capture: true,
+      } as EventListenerOptions);
     };
   }, [open]);
 

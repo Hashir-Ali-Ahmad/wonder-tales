@@ -168,10 +168,16 @@ export default function ThemedTimePicker({
       setOpen(false);
     }
     window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onOuterScroll, true);
+    // passive + capture — see ThemedSelect for the rationale.
+    window.addEventListener("scroll", onOuterScroll, {
+      passive: true,
+      capture: true,
+    });
     return () => {
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onOuterScroll, true);
+      window.removeEventListener("scroll", onOuterScroll, {
+        capture: true,
+      } as EventListenerOptions);
     };
   }, [open]);
 

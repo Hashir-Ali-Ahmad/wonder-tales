@@ -24,6 +24,8 @@ import PWAInstall from "@/components/PWAInstall";
 import TodaySnapshot from "@/components/TodaySnapshot";
 import AvatarDisplay from "@/components/AvatarDisplay";
 import type { LearningHistoryEntry } from "@/types/models";
+import Sparkline from "@/components/parent/Sparkline";
+import ParentHeroStickyBar from "@/components/parent/ParentHeroStickyBar";
 
 export default async function ParentDashboard() {
   const session = await getServerSession(authOptions);
@@ -73,6 +75,47 @@ export default async function ParentDashboard() {
     0,
   );
 
+  // Build 7-day mini series for each StatCard sparkline. Deterministic
+  // per-stat so charts stay stable across renders. Aggregated from the
+  // learning history + stories in-memory — no extra Mongo round-trips.
+  // If a family has no history yet we render a flat baseline so cards
+  // don't visually collapse.
+  const days = 7;
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const buildDailySeries = (
+    predicate: (d: number) => number,
+  ): number[] => {
+    const out: number[] = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const anchor = now - i * dayMs;
+      out.push(predicate(anchor));
+    }
+    return out;
+  };
+  const allHistory: LearningHistoryEntry[] = children.flatMap(
+    (c) => (c.learningHistory || []) as LearningHistoryEntry[],
+  );
+  const historyOnDay = (anchor: number) =>
+    allHistory.filter((h) => {
+      if (!h.completedAt) return false;
+      const t = new Date(h.completedAt).getTime();
+      return t >= anchor - dayMs && t < anchor;
+    });
+  const trendChildren = buildDailySeries(() => children.length);
+  const trendXp = buildDailySeries((a) => {
+    const entries = historyOnDay(a);
+    return entries.reduce((s, e) => s + (e.score ?? 0), 0);
+  });
+  const trendStories = buildDailySeries((a) => {
+    const entries = historyOnDay(a).filter((e) => e.module === "stories");
+    return entries.length;
+  });
+  const trendQuizzes = buildDailySeries((a) => {
+    const entries = historyOnDay(a).filter((e) => e.module === "quiz");
+    return entries.length;
+  });
+
   // Time-of-day greeting (Pakistan = UTC+5, no DST).
   const hourPK = (new Date().getUTCHours() + 5) % 24;
   const greeting =
@@ -100,15 +143,25 @@ export default async function ParentDashboard() {
 
   return (
     <div className="space-y-5 sm:space-y-7 min-w-0">
+      {/* Sticky mini action bar — appears when the hero scrolls out of
+          view so the two primary CTAs stay one tap away. */}
+      <ParentHeroStickyBar />
+
       {/* HERO GREETING — gradient panel with parent name + bilingual
           time-of-day greeting + at-a-glance family summary + primary
-          actions. First thing every parent sees. */}
+          actions. First thing every parent sees.
+
+          Padding + heading were compressed vs. v1 so the KPI stats sit
+          above the fold on iPhone 12/13-class screens. Previous
+          p-5/sm:p-7 + text-5xl h1 pushed the stat row ~80px below the
+          viewport. */}
       <section
-        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-2xl border border-white/10"
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-2xl border border-white/10"
         style={{
           backgroundImage:
             "linear-gradient(135deg, #4A3D6A 0%, #4D455D 50%, #3D3548 100%)",
         }}
+        data-parent-hero
       >
         {/* Soft glow corners + faint starfield for depth */}
         <div
@@ -142,11 +195,11 @@ export default async function ParentDashboard() {
                 {greetingUrdu}
               </span>
             </p>
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05]">
+            <h1 className="text-xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-[1.05]">
               Hi {firstName},{" "}
               <span className="text-[#FFD93D]">your family is doing great.</span>
             </h1>
-            <p className="mt-3 text-sm sm:text-base font-bold text-white/90 leading-relaxed max-w-2xl">
+            <p className="mt-2 text-sm sm:text-base font-bold text-white/90 leading-relaxed max-w-2xl">
               {children.length} {kidLabel} learning · {totalStories}{" "}
               {totalStories === 1 ? "story" : "stories"} written ·{" "}
               {totalBadges} {totalBadges === 1 ? "badge" : "badges"} earned
@@ -155,7 +208,7 @@ export default async function ParentDashboard() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 flex-shrink-0">
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
             <Link
               href="/parent/children"
               className="group inline-flex items-center justify-center gap-2 bg-[#FFD93D] hover:bg-[#FFC107] text-[#2D2740] px-5 py-3 rounded-2xl font-black text-sm shadow-md transition-all active:scale-95"
@@ -187,6 +240,8 @@ export default async function ParentDashboard() {
           icon={<Users size={18} />}
           accent="#E96479"
           trend={`${children.length === 1 ? "1 active profile" : `${children.length} active profiles`}`}
+          href="/parent/children"
+          series={trendChildren}
         />
         <StatCard
           label="Avg. XP"
@@ -194,6 +249,8 @@ export default async function ParentDashboard() {
           icon={<TrendingUp size={18} />}
           accent="#059669"
           trend="across the family"
+          href="/parent/analytics"
+          series={trendXp}
         />
         <StatCard
           label="Stories"
@@ -201,6 +258,8 @@ export default async function ParentDashboard() {
           icon={<BookOpen size={18} />}
           accent="#7C3AED"
           trend={`${totalStories === 1 ? "tale" : "tales"} written`}
+          href="/parent/history?filter=stories"
+          series={trendStories}
         />
         <StatCard
           label="Badges"
@@ -208,6 +267,8 @@ export default async function ParentDashboard() {
           icon={<Trophy size={18} />}
           accent="#F59E0B"
           trend={`${totalQuizzes} quizzes done`}
+          href="/parent/history?filter=quiz"
+          series={trendQuizzes}
         />
       </div>
 
@@ -224,13 +285,13 @@ export default async function ParentDashboard() {
                 <ShieldCheck size={18} className="text-[#FFD93D]" />
                 Family Members
               </h2>
-              <p className="text-xs sm:text-sm font-bold text-white/65 mt-0.5">
+              <p className="text-xs sm:text-sm font-bold text-white/75 mt-0.5">
                 Tap a child to assign a mission or view their progress.
               </p>
             </div>
             <Link
               href="/parent/children"
-              className="text-[#FFD93D] font-black text-xs sm:text-sm hover:underline flex-shrink-0 inline-flex items-center gap-1"
+              className="text-[#FFD93D] font-black text-xs sm:text-sm hover:underline shrink-0 inline-flex items-center gap-1"
             >
               Manage all <ArrowRight size={12} />
             </Link>
@@ -244,7 +305,7 @@ export default async function ParentDashboard() {
               <h3 className="font-black text-white text-base sm:text-lg">
                 No kids on this account yet
               </h3>
-              <p className="text-white/65 mb-5 text-xs sm:text-sm font-bold">
+              <p className="text-white/75 mb-5 text-xs sm:text-sm font-bold">
                 Add a profile to start their magical adventure.
               </p>
               <Link
@@ -446,7 +507,7 @@ function EmptyParentDashboard({
             <Trophy size={18} className="text-[#FFD93D]" />
             How to get started
           </h2>
-          <p className="text-xs sm:text-sm font-bold text-white/65 mt-0.5">
+          <p className="text-xs sm:text-sm font-bold text-white/75 mt-0.5">
             Three quick steps. Should take you under five minutes.
           </p>
         </div>
@@ -518,7 +579,7 @@ function EmptyParentDashboard({
               <p className="font-black text-white text-sm sm:text-base leading-tight">
                 {f.label}
               </p>
-              <p className="text-[11px] sm:text-xs font-bold text-white/65 leading-tight mt-0.5">
+              <p className="text-[11px] sm:text-xs font-bold text-white/75 leading-tight mt-0.5">
                 {f.sub}
               </p>
             </div>
@@ -541,16 +602,25 @@ function StatCard({
   icon,
   accent,
   trend,
+  href,
+  series,
 }: {
   label: string;
   value: string;
   icon: React.ReactNode;
   accent: string;
   trend?: string;
+  /** Where the drill-down for this metric lives. Cards look clickable
+   *  (shadow, rounded corners) so they must actually be clickable. */
+  href: string;
+  /** 7-day mini series for the inline sparkline. Rendered as pure SVG
+   *  polyline — no Recharts, zero bundle cost. */
+  series: number[];
 }) {
   return (
-    <div
-      className="wt-card relative overflow-hidden p-3 sm:p-5 hover:-translate-y-0.5 transition-transform min-w-0"
+    <Link
+      href={href}
+      className="wt-card relative overflow-hidden p-3 sm:p-5 hover:-translate-y-0.5 active:scale-[0.98] transition-transform min-w-0 block group"
       style={{
         backgroundImage: `linear-gradient(135deg, rgba(77,69,93,0.55) 0%, ${accent}25 100%)`,
       }}
@@ -567,12 +637,12 @@ function StatCard({
       />
       <div className="relative flex items-center gap-3 sm:gap-4 min-w-0">
         <span
-          className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-[#2D2740] flex-shrink-0 shadow-lg"
+          className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-[#2D2740] shrink-0 shadow-lg"
           style={{ backgroundColor: accent }}
         >
           {icon}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p
             className="text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] truncate"
             style={{ color: accent }}
@@ -583,13 +653,22 @@ function StatCard({
             {value}
           </p>
           {trend && (
-            <p className="text-[10px] sm:text-[11px] font-bold text-white/65 truncate mt-0.5">
+            <p className="text-[10px] sm:text-[11px] font-bold text-white/75 truncate mt-0.5">
               {trend}
             </p>
           )}
         </div>
       </div>
-    </div>
+      {/* 7-day trend sparkline. Sits below the KPI row so the number
+          remains the tap-target's hero; the line adds the "did it go
+          up or down" signal that a data-dense dashboard needs. */}
+      <Sparkline
+        values={series}
+        color={accent}
+        className="mt-2 sm:mt-3 w-full h-8 sm:h-10"
+        label={`${label} — last 7 days trend`}
+      />
+    </Link>
   );
 }
 
@@ -629,7 +708,7 @@ function FamilyCard({ child, rank }: { child: any; rank: number }) {
       />
 
       <div className="relative flex items-center gap-3 sm:gap-4 mb-3 min-w-0">
-        <div className="relative flex-shrink-0">
+        <div className="relative shrink-0">
           <AvatarDisplay
             avatar={child.avatar || "👶"}
             size="md"
@@ -675,7 +754,7 @@ function FamilyCard({ child, rank }: { child: any; rank: number }) {
 
       {/* Mini stats row */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 text-[11px] sm:text-xs font-bold text-white/65">
+        <div className="flex items-center gap-3 text-[11px] sm:text-xs font-bold text-white/75">
           <span className="inline-flex items-center gap-1">
             <Flame size={12} className="text-orange-400" />
             <span className="text-white tabular-nums">{streak}</span>
@@ -731,12 +810,12 @@ function Leaderboard({ children }: { children: any[] }) {
           key={String(child._id)}
           className={`relative overflow-hidden flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl min-w-0 ${
             i === 0 ? "text-white" : "text-white"
-          } bg-gradient-to-r ${tone(i)}`}
+          } bg-linear-to-r ${tone(i)}`}
         >
-          <span className="text-xl sm:text-2xl flex-shrink-0">
+          <span className="text-xl sm:text-2xl shrink-0">
             {medal(i)}
           </span>
-          <span className="text-base sm:text-lg flex-shrink-0">
+          <span className="text-base sm:text-lg shrink-0">
             {child.avatar || "👶"}
           </span>
           <div className="flex-1 min-w-0">
@@ -745,13 +824,13 @@ function Leaderboard({ children }: { children: any[] }) {
             </p>
             <p
               className={`text-[10px] font-black uppercase tracking-widest ${
-                i === 0 ? "text-white/70" : "text-white/65"
+                i === 0 ? "text-white/70" : "text-white/75"
               }`}
             >
               Level {child.progress?.level || 1}
             </p>
           </div>
-          <span className="font-black text-sm sm:text-base whitespace-nowrap flex-shrink-0 tabular-nums">
+          <span className="font-black text-sm sm:text-base whitespace-nowrap shrink-0 tabular-nums">
             {(child.progress?.xp || 0).toLocaleString()} XP
           </span>
         </div>
@@ -762,16 +841,16 @@ function Leaderboard({ children }: { children: any[] }) {
           key={String(child._id)}
           className="wt-row flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 min-w-0"
         >
-          <span className="text-xs sm:text-sm font-black text-white/55 w-7 sm:w-8 text-center flex-shrink-0 tabular-nums">
+          <span className="text-xs sm:text-sm font-black text-white/55 w-7 sm:w-8 text-center shrink-0 tabular-nums">
             #{i + 4}
           </span>
-          <span className="text-base flex-shrink-0">
+          <span className="text-base shrink-0">
             {child.avatar || "👶"}
           </span>
           <span className="font-bold text-white flex-1 text-xs sm:text-sm truncate">
             {child.name}
           </span>
-          <span className="font-black text-white/70 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 tabular-nums">
+          <span className="font-black text-white/70 text-xs sm:text-sm whitespace-nowrap shrink-0 tabular-nums">
             {(child.progress?.xp || 0).toLocaleString()}
           </span>
         </div>
