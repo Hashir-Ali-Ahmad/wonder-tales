@@ -294,7 +294,7 @@ export default function ThemedDatePicker({
           data-lenis-prevent
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
-          className="z-[100] rounded-2xl shadow-2xl overflow-hidden"
+          className="z-100 rounded-2xl shadow-2xl overflow-hidden"
           style={{
             position: "fixed",
             top: popupPos.top,

@@ -51,22 +51,46 @@ export default function WonderGreeter() {
     }
   }
 
-  // Attempt an auto-greet 1.2s after mount. Most browsers gate
-  // SpeechSynthesis behind a user gesture, but Chrome on desktop lets
-  // it through if the visit came from a click (e.g. another tab).
-  // Either way, the chip's button below works as a manual fallback.
+  // Chrome deprecated `speechSynthesis.speak()` without a preceding
+  // user activation — it prints a console warning today and will
+  // block the call outright in future versions. Instead of auto-
+  // firing on mount (which is what raised the deprecation), we now:
+  //   1. Listen for the FIRST user interaction on the page (click,
+  //      keydown, touchstart). Any of those satisfies "user
+  //      activation" for the speech API.
+  //   2. Then fire the greeting 400ms later, so it feels intentional
+  //      instead of stepping on the click that just happened.
+  // If the visitor never interacts, Wonder never speaks — but they
+  // can still tap the sound icon in the chip to unmute it manually.
   useEffect(() => {
     if (triedRef.current) return;
-    triedRef.current = true;
-    const t = window.setTimeout(() => {
-      speak();
-    }, 1200);
-    return () => window.clearTimeout(t);
-  }, []);
+    let cancelled = false;
+    let timerId: number | undefined;
 
-  // Stop speech if the visitor navigates away mid-utterance.
-  useEffect(() => {
+    function onFirstInteraction() {
+      if (triedRef.current || cancelled) return;
+      triedRef.current = true;
+      window.removeEventListener("pointerdown", onFirstInteraction);
+      window.removeEventListener("keydown", onFirstInteraction);
+      window.removeEventListener("touchstart", onFirstInteraction);
+      timerId = window.setTimeout(() => {
+        if (!cancelled) speak();
+      }, 400);
+    }
+
+    // `capture: true` + `once: false` — we want the first of any
+    // interaction, and we manage removal explicitly above so all
+    // three listeners tear down together.
+    window.addEventListener("pointerdown", onFirstInteraction, { capture: true });
+    window.addEventListener("keydown", onFirstInteraction, { capture: true });
+    window.addEventListener("touchstart", onFirstInteraction, { capture: true });
+
     return () => {
+      cancelled = true;
+      window.removeEventListener("pointerdown", onFirstInteraction, { capture: true });
+      window.removeEventListener("keydown", onFirstInteraction, { capture: true });
+      window.removeEventListener("touchstart", onFirstInteraction, { capture: true });
+      if (timerId !== undefined) window.clearTimeout(timerId);
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }

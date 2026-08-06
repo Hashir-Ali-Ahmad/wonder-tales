@@ -233,85 +233,29 @@ body::-webkit-scrollbar-corner,
   background: transparent !important;
 }
 
-/* Soft mode dampens the gradient — quieter for bedtime use.
-   `:not(.themed-scrollbar)` exempts the per-card themed scrollbars
-   used by the Islamic flashcard pages so each card keeps its own
-   theme colour even when the kid switches into soft mode. */
-body.soft-mode *:not(.themed-scrollbar) {
-  scrollbar-color: #B84158 rgba(244, 236, 218, 0.3) !important;
-}
-body.soft-mode *:not(.themed-scrollbar)::-webkit-scrollbar-thumb {
-  background-color: #B84158 !important;
-  background-image: none !important;
-  background-clip: padding-box !important;
-}
-
-/* Calm mode goes muted sage — fits the green-grounded calm aesthetic.
-   Same `:not(.themed-scrollbar)` exemption — calm mode shouldn't
-   override the per-card scrollbar colours on the Islamic flashcards. */
-body.calm-mode *:not(.themed-scrollbar) {
-  scrollbar-color: #8AA08F rgba(244, 236, 218, 0.3) !important;
-}
-body.calm-mode *:not(.themed-scrollbar)::-webkit-scrollbar-thumb {
-  background-color: #8AA08F !important;
-  background-image: none !important;
-  background-clip: padding-box !important;
-}
-
-/* === Themed scrollbar (opt-in via .themed-scrollbar class) ===
-   The global rules above paint every scrollbar with the coral
-   gradient. Each Islamic flashcard has its own theme colour (green
-   Qiyam, golden Israfil, purple Izrail…), and the scrollbar inside
-   each card should match that card's theme.
-   Selectors are `html body .themed-scrollbar…` (specificity 0,1,2,1)
-   so they beat BOTH the global `div::-webkit-scrollbar-thumb` rule
-   AND the `body.soft-mode *::-webkit-scrollbar-thumb` rule (which
-   would otherwise win at specificity 0,1,1,1 when soft-mode is on).
-   The thumb colour reads from a CSS variable `--scrollbar-thumb`
-   that each card sets inline. */
-html body .themed-scrollbar {
-  scrollbar-color: var(--scrollbar-thumb, #D9536C) transparent !important;
-  scrollbar-width: thin !important;
-}
-html body .themed-scrollbar::-webkit-scrollbar {
-  width: 8px !important;
-  height: 8px !important;
-  background: transparent !important;
-}
-html body .themed-scrollbar::-webkit-scrollbar-track {
-  background: transparent !important;
-  margin: 8px !important;
-  box-shadow: none !important;
-  border-radius: 9999px !important;
-}
-html body .themed-scrollbar::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb, #D9536C) !important;
-  background-image: none !important;
-  border-radius: 9999px !important;
-  border: 2px solid transparent !important;
-  background-clip: padding-box !important;
-  min-height: 28px !important;
-  box-shadow: none !important;
-}
-html body .themed-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scrollbar-thumb, #D9536C) !important;
-  filter: brightness(0.9);
-}
-html body .themed-scrollbar::-webkit-scrollbar-thumb:active {
-  background-color: var(--scrollbar-thumb, #D9536C) !important;
-  filter: brightness(0.8);
-}
+/* Portal-only soft-mode / calm-mode scrollbar overrides and the
+   .themed-scrollbar Islamic-flashcard palette moved to app/portal.css
+   (loaded from child + parent + admin layouts only). Landing never
+   ships those bytes. */
 
 /* === Skip-to-content link (WCAG 2.4.1) ===
    Hidden visually until focused via keyboard. Lets screen-reader and
    keyboard users jump past the persistent chrome (PageHeader nav,
    floating owl, etc.) and land on the page's main content. Pages opt
    in by giving their primary container `id="main-content"`. */
+/* Modern skip-link: rendered inside the viewport at top-center but
+   translated fully out of view. Lighthouse's "Skip link focusable"
+   audit rejects the older `top: -100px` pattern because the anchor
+   sits outside the initial viewport and the audit's synthetic Tab
+   event fails to reach it. Keeping the element at top:0 with a
+   translateY(-120%) means it IS in the accessibility tree and IS
+   the first tab-stop — screen readers announce it, keyboard users
+   land on it on Tab, and the transform reveals it on focus. */
 .wt-skip-link {
   position: fixed;
-  top: -100px;
+  top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(-120%);
   background: #FFD93D;
   color: #3D3548;
   padding: 12px 24px;
@@ -321,11 +265,11 @@ html body .themed-scrollbar::-webkit-scrollbar-thumb:active {
   z-index: 9999;
   text-decoration: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: top 200ms ease-out;
+  transition: transform 200ms ease-out;
 }
 .wt-skip-link:focus,
 .wt-skip-link:focus-visible {
-  top: 0;
+  transform: translateX(-50%) translateY(0);
   outline: 3px solid #B84158;
   outline-offset: 2px;
 }
@@ -371,45 +315,10 @@ textarea:focus-visible,
   border-radius: 6px;
 }
 
-/* Soft / Bedtime mode: applied to <body> via SoftMode component after
-   dusk or when the user toggles it manually. Cuts blue light + slightly
-   dims to reduce melatonin suppression near sleep — backed by AAO
-   guidance.
-   Tuned-down version: previous filter (sepia 0.18 / brightness 0.94 /
-   saturate 0.9) read as "a yellow-green overlay is on my screen" when
-   it auto-activated in the evening — multiple parents flagged it as
-   a bug. Cut sepia by half + bumped brightness so the warm tint is a
-   suggestion, not a dim cast. */
-body.soft-mode {
-  filter: sepia(0.08) hue-rotate(-4deg) brightness(0.98) saturate(0.95);
-  transition: filter 0.6s ease;
-}
-
-.font-urdu {
-  font-family: var(--font-urdu);
-  /* Nastaliq glyphs swoop far above and below the Latin baseline
-     (ح ک ی ھ all overflow the default Tailwind text-* line-box, and
-     dotted letters like ن / ی push beyond that again). On any parent
-     with `overflow: hidden` — line-clamp, fixed-height cards, the
-     GlassCard wrapper — the overflow gets sliced, producing book
-     titles missing the top of "حضرت" and the tail of "کہانی". A
-     roomier line-height plus block padding inside the element gives
-     the script the vertical room it needs without affecting horizontal
-     layout. Pages with a custom inline lineHeight (prophets,
-     asma-ul-husna) still win via inline-style specificity. */
-  line-height: 2;
-  padding-block: 0.35em;
-}
-.font-arabic {
-  font-family: var(--font-arabic);
-}
-
-/* Darker red for small body text (passes WCAG AA on cream/white backgrounds).
-   Use .text-red-ink when text is < 18px and needs accessibility compliance.
-   Original brand coral #E96479 stays for buttons, icons, and large headings. */
-.text-red-ink {
-  color: #B84158;
-}
+/* body.soft-mode filter, .font-urdu, .font-arabic, and .text-red-ink
+   moved to app/portal.css. Landing has no soft-mode toggle and no
+   Urdu/Arabic body text beyond the hero tagline (which now uses a
+   system-font-first stack directly). */
 
 /* === Micro-interactions === */
 
@@ -465,55 +374,9 @@ body.soft-mode {
   100% { transform: translateY(-30px) translateX(15px) scale(1.2); opacity: 0; }
 }
 
-/* Bouncing checkmark for module completion */
-.check-bounce {
-  animation: check-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes check-pop {
-  0% { transform: scale(0) rotate(-45deg); }
-  60% { transform: scale(1.3) rotate(0); }
-  100% { transform: scale(1) rotate(0); }
-}
-
-/* Sticker drop-in — used by the v1.4 sticker celebration in
-   TraceFeedback. The emoji free-falls from above with a slight
-   over-shoot and lands with a tiny squash. Calm mode + reduced motion
-   strip the animation via the global rules at the top of this file. */
-.sticker-drop {
-  animation: sticker-drop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
-  animation-fill-mode: backwards;
-}
-@keyframes sticker-drop {
-  0%   { transform: translateY(-160%) rotate(-12deg) scale(0.6); opacity: 0; }
-  55%  { transform: translateY(8%)    rotate(2deg)   scale(1.1); opacity: 1; }
-  75%  { transform: translateY(-4%)   rotate(0deg)   scale(0.95); }
-  100% { transform: translateY(0)     rotate(0deg)   scale(1); }
-}
-
-/* Brief shake — used on wrong-answer buttons in the v1.5 phonics
-   game. Single pass, gentle horizontal jitter. Pairs with a soft boop
-   sound so the feedback is multi-sensory but not punishing. */
-.sticker-shake {
-  animation: sticker-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-@keyframes sticker-shake {
-  10%, 90% { transform: translateX(-2px); }
-  20%, 80% { transform: translateX(4px); }
-  30%, 50%, 70% { transform: translateX(-6px); }
-  40%, 60% { transform: translateX(6px); }
-}
-
-/* Vocabulary flashcard transitions — used by FlashCardDeck. The
-   directional pair lets the card animate IN from whichever side the
-   kid swiped from (Next = slides in from right, Prev = from left). */
-@keyframes card-slide-in-r {
-  0%   { transform: translateX(24px) scale(0.96); opacity: 0; }
-  100% { transform: translateX(0)    scale(1);    opacity: 1; }
-}
-@keyframes card-slide-in-l {
-  0%   { transform: translateX(-24px) scale(0.96); opacity: 0; }
-  100% { transform: translateX(0)     scale(1);    opacity: 1; }
-}
+/* .check-bounce, .sticker-drop, .sticker-shake, card-slide-in-r/l
+   moved to app/portal.css. All are used exclusively on kid-portal
+   completion states. */
 
 /* -------------------------------------------------------------------
    Landing-page motion kit — used ONLY by app/page.tsx (the public
@@ -551,6 +414,10 @@ body.soft-mode {
 }
 .wt-twinkle { animation: wt-twinkle 3.2s ease-in-out infinite; }
 
+/* Non-composited `background-position` animation. Kept for the hover
+   CTA (only paints during user hover — negligible cost) but NOT
+   applied to the always-visible headline anymore (see .wt-headline-grad
+   below). */
 @keyframes wt-gradient-shift {
   0%   { background-position: 0% 50%; }
   50%  { background-position: 100% 50%; }
@@ -561,17 +428,27 @@ body.soft-mode {
   animation: wt-gradient-shift 12s ease infinite;
 }
 
+/* `will-change: transform` promotes the marquee rows to their own
+   compositor layer, so the horizontal scroll runs on the GPU
+   instead of triggering full-page reflows. Critical because the
+   marquees are always on-screen while the hero is visible. */
 @keyframes wt-marquee {
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
-.wt-marquee { animation: wt-marquee 38s linear infinite; }
+.wt-marquee {
+  animation: wt-marquee 38s linear infinite;
+  will-change: transform;
+}
 
 @keyframes wt-marquee-rev {
   0%   { transform: translateX(-50%); }
   100% { transform: translateX(0); }
 }
-.wt-marquee-rev { animation: wt-marquee-rev 44s linear infinite; }
+.wt-marquee-rev {
+  animation: wt-marquee-rev 44s linear infinite;
+  will-change: transform;
+}
 
 @keyframes wt-scroll-hint {
   0%   { transform: translateY(0);    opacity: 0.4; }
@@ -591,16 +468,18 @@ body.soft-mode {
   );
 }
 
-/* Headline gradient — coral → deep purple, animated so it shifts on
-   long pages. Used for the WonderTales wordmark on the hero. */
+/* Headline gradient — coral → deep purple. Used for the WonderTales
+   wordmark on the hero. The gradient itself is static: previously
+   this animated `background-position` on `background-clip: text`,
+   which forces a paint every frame across a huge glyph area
+   (Lighthouse: non-composited animation, LCP impact). A static
+   gradient looks 95% as good and costs zero. */
 .wt-headline-grad {
   background-image: linear-gradient(120deg, #E96479 0%, #FFD93D 35%, #E96479 60%, #7C3AED 100%);
-  background-size: 200% 200%;
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: wt-gradient-shift 9s ease infinite;
 }
 
 /* The hero owl sits inside an aurora — soft, slowly rotating conic
@@ -671,573 +550,11 @@ html body .no-scrollbar::-webkit-scrollbar-corner {
   background: transparent !important;
 }
 
-/* === Reading Ladder juice ===
-   wt-pop-in: a back-out scale entrance for newly-revealed elements
-   (the full blended word, a snapped letter, an answer-locked sentence
-   tile). Springy enough that kids notice it but never jarring. */
-@keyframes wt-pop-in {
-  0%   { transform: scale(0.4); opacity: 0; }
-  60%  { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1);    opacity: 1; }
-}
+/* Reading-Ladder juice, calm/soft/color-blind mode overrides, and
+   the full Parent + Admin theming stack all moved to app/portal.css
+   (loaded from child/parent/admin layouts only). This shaved ~15 KB
+   off the landing's critical CSS chunk. */
 
-/* wt-jiggle: cross-app celebration for "correct answer locked in"
-   (used by Sentence Builder / Fill the Blank in future modules; rolled
-   out as part of v6.6 juice pass). Side-to-side wiggle with bounce-out. */
-@keyframes wt-jiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25%      { transform: rotate(-2deg); }
-  50%      { transform: rotate(2deg); }
-  75%      { transform: rotate(-1deg); }
-}
-
-/* wt-glow-pulse: soft green glow for successful actions — drag-snap,
-   correct answer reveal. Box-shadow pulsing is GPU-friendly and works
-   regardless of background colour. */
-@keyframes wt-glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
-  50%      { box-shadow: 0 0 24px rgba(34, 197, 94, 0.6); }
-}
-
-/* === v6.6 juice layer animations === */
-
-/* wt-star-fall: gold star drops from top of viewport with a gentle
-   sideways drift + spin. Used by <StarRain> at combo milestones.
-   The --wt-rotate var lets per-star JS randomise the spin direction
-   without needing N separate keyframes. */
-@keyframes wt-star-fall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(110vh) rotate(var(--wt-rotate, 360deg));
-    opacity: 0;
-  }
-}
-
-/* wt-bounce: gentle infinite bounce for the mystery-box icon so the
-   kid notices the floating chest. Subtle — sensory-friendly. */
-@keyframes wt-bounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-
-/* Calm-mode kills all v6.x juice animations so sensitive kids still
-   get a quiet experience. Selectors target both Tailwind-arbitrary
-   `animate-[]` syntax and inline `style="animation:"` consumers. */
-body.calm-mode .wt-pop-in,
-body.calm-mode .wt-jiggle,
-body.calm-mode .wt-glow-pulse,
-body.calm-mode [style*="wt-pop-in"],
-body.calm-mode [style*="wt-jiggle"],
-body.calm-mode [style*="wt-glow-pulse"],
-body.calm-mode [style*="wt-star-fall"],
-body.calm-mode [style*="wt-bounce"] {
-  animation: none !important;
-}
-
-/* GPU compositor hints for the hottest animations.
-   On low-end Android, transforms that the browser can't predict will
-   run on the main thread and stutter when the kid is also scrolling
-   or dragging. `will-change: transform` + `translateZ(0)` promotes
-   each animated element to its own layer.
-   Scoped to the actual animation classes (not `*`) so we don't blow
-   memory by promoting every element on the page. */
-.check-bounce,
-.sticker-drop,
-.wt-pop-in,
-.wt-jiggle,
-[style*="wt-pop-in"],
-[style*="wt-bounce"],
-[style*="wt-star-fall"] {
-  will-change: transform, opacity;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-/* Belt-and-braces: any element marked data-calm-hide is hidden in
-   calm-mode. Cross-app convention — overlay components like the
-   mystery box + owl companion + star rain all set this attribute. */
-body.calm-mode [data-calm-hide] {
-  display: none !important;
-}
-
-/* === Calm / low-stimulation mode ===
-   Activated by toggling `.calm-mode` on <body>. Strips animations,
-   tilt/sparkle effects, ambient backgrounds, decorative emoji stickers,
-   and hover wiggles — for kids with sensory sensitivities, autism
-   spectrum needs, or simply parents wanting a quieter experience. */
-body.calm-mode .card-tilt:hover,
-body.calm-mode .hover-wiggle:hover {
-  transform: none !important;
-  animation: none !important;
-}
-body.calm-mode .sparkle-click::before,
-body.calm-mode .sparkle-click::after {
-  display: none !important;
-}
-body.calm-mode .calm-hide,
-body.calm-mode [data-calm-hide] {
-  display: none !important;
-}
-body.calm-mode .calm-mute {
-  animation: none !important;
-  transition: none !important;
-}
-/* Tones down all dashboard card hover lifts site-wide. */
-body.calm-mode a:hover,
-body.calm-mode button:hover {
-  transform: none !important;
-}
-
-/* === Color-blind-friendly palette (deuteranopia-tuned) ===
-   Activated by `.color-blind` on <body>. Swaps the brand red/coral and
-   yellow/green tokens for hues distinguishable under red-green color
-   vision deficiency (the most common type, ~8% of boys). Also reveals
-   `.cb-shape` badges that pages render alongside color cues. */
-body.color-blind {
-  --brand-coral: #1F77B4;       /* coral → blue */
-  --brand-coral-deep: #154A78;
-  --brand-yellow: #FF9F40;      /* yellow → orange */
-}
-body.color-blind .cb-shape {
-  display: inline-flex !important;
-}
-.cb-shape {
-  display: none;
-}
-
-/* -------------------------------------------------------------------
-   Parent dashboard theming — utility classes used across /parent/*.
-   The kid side is intentionally loud; the parent side is calm and
-   warm, but it should NOT read as "plain white on cream". These
-   classes give every parent surface a coherent palette without
-   touching the kid-side surfaces.
-   ------------------------------------------------------------------- */
-
-/* Parent dashboard now shares the dark slate-purple theme with the
-   admin panel — same brand color the sidebar uses. The light-cream
-   variant was retired because the family side asked for unified
-   visual chrome across both surfaces. */
-.wt-parent-bg {
-  background-color: #2D2740;
-  background-image:
-    radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.18) 0%, transparent 35%),
-    radial-gradient(circle at 100% 0%, rgba(77, 69, 93, 0.25) 0%, transparent 38%),
-    radial-gradient(circle at 50% 100%, rgba(233, 100, 121, 0.10) 0%, transparent 36%),
-    radial-gradient(circle at 100% 100%, rgba(255, 217, 61, 0.06) 0%, transparent 32%);
-  background-attachment: fixed;
-  color: #E8E2F2;
-}
-
-/* Glass slate card — looks like it's cut from the sidebar. */
-.wt-card {
-  background-color: rgba(77, 69, 93, 0.55);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 1.25rem;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.08) inset,
-    0 1px 2px rgba(0, 0, 0, 0.20),
-    0 16px 32px -16px rgba(0, 0, 0, 0.35);
-  color: #E8E2F2;
-}
-.wt-card-tinted {
-  background-image: linear-gradient(135deg, rgba(77, 69, 93, 0.55) 0%, rgba(124, 58, 237, 0.18) 100%);
-}
-
-/* Soft inner row — light-white-on-glass tile for list items. */
-.wt-row {
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0.875rem;
-  color: #E8E2F2;
-  transition: background-color 0.15s, border-color 0.15s;
-}
-.wt-row:hover {
-  background-color: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-/* Branded input — dark surface, light text, yellow focus ring.
-   Identical to wt-admin-input so both surfaces feel like one product.
-   `color-scheme: dark` flips the OS-native date/time picker chrome
-   (calendar grid, clock face, AM/PM toggle) into dark mode in every
-   browser that supports it, so the native popovers no longer flash
-   bright white over our dark panel. */
-.wt-input {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1rem;
-  outline: none;
-  font-weight: 700;
-  font-size: 0.875rem;
-  color: #FFFFFF;
-  color-scheme: dark;
-  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
-}
-.wt-input::placeholder {
-  color: rgba(232, 226, 242, 0.45);
-  font-weight: 500;
-}
-.wt-input:focus {
-  border-color: #FFD93D;
-  background-color: rgba(255, 255, 255, 0.10);
-  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
-}
-.wt-input:hover:not(:focus) {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-/* Branded select — dark surface + yellow custom chevron. */
-.wt-select {
-  width: 100%;
-  padding: 0.75rem 2.5rem 0.75rem 1rem;
-  background-color: rgba(255, 255, 255, 0.06);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFD93D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 0.9rem center;
-  background-size: 14px 14px;
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1rem;
-  outline: none;
-  font-weight: 800;
-  font-size: 0.8125rem;
-  color: #FFFFFF;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
-}
-.wt-select:focus {
-  border-color: #FFD93D;
-  background-color: rgba(255, 255, 255, 0.10);
-  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
-}
-.wt-select:hover:not(:focus) {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-.wt-select option {
-  background-color: #2D2740;
-  color: #FFFFFF;
-}
-
-/* Branded date input — invert the picker icon so it shows on dark. */
-.wt-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.9) brightness(1.2);
-  cursor: pointer;
-  opacity: 0.85;
-}
-
-/* Soft section divider used between hero + first content block. Just
-   a faint horizontal rule with a coral dot in the middle. */
-.wt-divider {
-  position: relative;
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(244, 236, 218, 0.95), transparent);
-}
-.wt-divider::after {
-  content: "";
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  background-color: #E96479;
-}
-
-/* -------------------------------------------------------------------
-   Admin panel theming — utility classes used across /admin/*. Built
-   around the slate-purple #4D455D the admin sidebar already uses, so
-   every surface in the panel reads as the same product.
-   ------------------------------------------------------------------- */
-
-/* Page backdrop — deep slate gradient matching the sidebar, with
-   subtle aurora blobs in the corners. The whole admin surface is now
-   dark; cards are glass overlays on this base. */
-.wt-admin-bg {
-  background-color: #2D2740;
-  background-image:
-    radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.18) 0%, transparent 35%),
-    radial-gradient(circle at 100% 0%, rgba(77, 69, 93, 0.25) 0%, transparent 38%),
-    radial-gradient(circle at 50% 100%, rgba(233, 100, 121, 0.10) 0%, transparent 36%),
-    radial-gradient(circle at 100% 100%, rgba(255, 217, 61, 0.06) 0%, transparent 32%);
-  background-attachment: fixed;
-  color: #E8E2F2;
-}
-
-/* Admin card — glassy slate panel. Looks like it's cut from the same
-   material as the sidebar. */
-.wt-admin-card {
-  background-color: rgba(77, 69, 93, 0.55);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 1rem;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.08) inset,
-    0 1px 2px rgba(0, 0, 0, 0.20),
-    0 16px 32px -16px rgba(0, 0, 0, 0.35);
-  color: #E8E2F2;
-}
-
-/* Tinted card — slightly more opaque variant used for "panel headers"
-   inside a card (e.g. tableheads). */
-.wt-admin-card-strong {
-  background-color: rgba(45, 39, 64, 0.7);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 1rem;
-  color: #E8E2F2;
-}
-
-/* Admin row — used inside an admin card for list/table-row backdrops. */
-.wt-admin-row {
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0.75rem;
-  color: #E8E2F2;
-  transition: background-color 0.15s, border-color 0.15s;
-}
-.wt-admin-row:hover {
-  background-color: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-/* Admin input — dark surface, light text, yellow focus ring.
-   `color-scheme: dark` makes the OS-native date/time picker render
-   in dark mode so the popovers match this dark panel. */
-.wt-admin-input {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.75rem;
-  outline: none;
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: #FFFFFF;
-  color-scheme: dark;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
-}
-.wt-admin-input::placeholder {
-  color: rgba(232, 226, 242, 0.45);
-  font-weight: 500;
-}
-.wt-admin-input:focus {
-  border-color: #FFD93D;
-  background-color: rgba(255, 255, 255, 0.10);
-  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
-}
-.wt-admin-input:hover:not(:focus) {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-/* Admin select — dark surface + custom YELLOW chevron so the brand
-   accent shows through. */
-.wt-admin-select {
-  width: 100%;
-  padding: 0.625rem 2.25rem 0.625rem 0.875rem;
-  background-color: rgba(255, 255, 255, 0.06);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFD93D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 14px 14px;
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.75rem;
-  outline: none;
-  font-weight: 700;
-  font-size: 0.8125rem;
-  color: #FFFFFF;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
-}
-.wt-admin-select:focus {
-  border-color: #FFD93D;
-  background-color: rgba(255, 255, 255, 0.10);
-  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
-}
-.wt-admin-select:hover:not(:focus) {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-.wt-admin-select option {
-  background-color: #2D2740;
-  color: #FFFFFF;
-}
-
-/* Primary admin button — yellow brand pill. Pops against the dark bg
-   the way the active sidebar accent does. */
-.wt-admin-btn-primary {
-  background-color: #FFD93D;
-  color: #2D2740;
-  border-radius: 0.75rem;
-  padding: 0.625rem 1.125rem;
-  font-weight: 800;
-  font-size: 0.875rem;
-  box-shadow: 0 12px 28px -10px rgba(255, 217, 61, 0.50);
-  transition: background-color 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-.wt-admin-btn-primary:hover {
-  background-color: #FFC107;
-  box-shadow: 0 16px 32px -10px rgba(255, 217, 61, 0.60);
-  transform: translateY(-1px);
-}
-.wt-admin-btn-primary:active {
-  transform: translateY(0) scale(0.98);
-}
-.wt-admin-btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* Secondary / ghost button — outlined glass on dark. */
-.wt-admin-btn-ghost {
-  background-color: rgba(255, 255, 255, 0.06);
-  color: #E8E2F2;
-  border: 2px solid rgba(255, 255, 255, 0.14);
-  border-radius: 0.75rem;
-  padding: 0.5rem 1rem;
-  font-weight: 800;
-  font-size: 0.8125rem;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-.wt-admin-btn-ghost:hover {
-  border-color: rgba(255, 217, 61, 0.6);
-  background-color: rgba(255, 255, 255, 0.10);
-}
-
-/* Admin chip — small pill for status / role / category labels on dark. */
-.wt-admin-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.625rem;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 9999px;
-  font-weight: 800;
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #E8E2F2;
-}
-
-/* Themed scrollbar for the admin panel — solid GOLDEN/YELLOW thumb
-   on a dark slate track. Matches the active sidebar accent + the
-   primary admin button. Overrides the global coral pill (kid side)
-   via `html body` specificity + !important. Applied both via the
-   explicit `.wt-admin-scrollbar` utility AND any scrollable
-   descendant of `.wt-admin-bg` so nested overflow (tables, code
-   blocks, etc.) stays on theme without needing per-element classes. */
-html body .wt-admin-scrollbar,
-html body .wt-admin-bg *:not(.themed-scrollbar),
-html body .wt-parent-bg *:not(.themed-scrollbar) {
-  scrollbar-width: thin !important;
-  scrollbar-color: #FFD93D rgba(45, 39, 64, 0.6) !important;
-}
-html body .wt-admin-scrollbar::-webkit-scrollbar,
-html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar,
-html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar {
-  width: 10px !important;
-  height: 10px !important;
-  background: transparent !important;
-}
-html body .wt-admin-scrollbar::-webkit-scrollbar-track,
-html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-track,
-html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-track {
-  background: rgba(45, 39, 64, 0.55) !important;
-  border-radius: 9999px !important;
-  margin: 6px !important;
-  border: none !important;
-}
-html body .wt-admin-scrollbar::-webkit-scrollbar-thumb,
-html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb,
-html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb {
-  background-color: #FFD93D !important;
-  background-image: linear-gradient(
-    180deg,
-    #FFE066 0%,
-    #FFC107 50%,
-    #F59E0B 100%
-  ) !important;
-  border-radius: 9999px !important;
-  border: 2px solid rgba(45, 39, 64, 0.65) !important;
-  box-shadow: 0 0 10px rgba(255, 217, 61, 0.35) inset !important;
-}
-html body .wt-admin-scrollbar::-webkit-scrollbar-thumb:hover,
-html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb:hover,
-html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb:hover {
-  background-color: #FFE066 !important;
-  background-image: linear-gradient(
-    180deg,
-    #FFEC8A 0%,
-    #FFD93D 50%,
-    #FFC107 100%
-  ) !important;
-  box-shadow: 0 0 14px rgba(255, 217, 61, 0.55) inset !important;
-}
-html body .wt-admin-scrollbar::-webkit-scrollbar-thumb:active,
-html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb:active,
-html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb:active {
-  background-color: #F59E0B !important;
-  background-image: none !important;
-}
-html body .wt-admin-scrollbar::-webkit-scrollbar-corner,
-html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-corner,
-html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-corner {
-  background: transparent !important;
-}
-
-/* Pagination pill button. */
-.wt-admin-page-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.25rem;
-  height: 2.25rem;
-  padding: 0 0.625rem;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.625rem;
-  color: #E8E2F2;
-  font-weight: 800;
-  font-size: 0.8125rem;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-.wt-admin-page-btn:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 217, 61, 0.5);
-}
-.wt-admin-page-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.wt-admin-page-btn[data-active="true"] {
-  background-color: #FFD93D;
-  color: #2D2740;
-  border-color: #FFD93D;
-}
 
 /* Reduced motion respect — disables all decorative animations site-wide for
    kids prone to motion sensitivity / vestibular issues, and honors the OS

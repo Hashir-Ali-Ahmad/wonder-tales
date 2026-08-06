@@ -52,6 +52,7 @@ export default function ChromeAwareMain({
   // scrollable region naturally caps at 100vh − 115px.
   return (
     <main
+      id="main-content"
       className={`flex-1 min-h-0 ${hasChrome ? "overflow-y-auto" : "overflow-hidden"}`}
       style={hasChrome ? { paddingBottom: "115px" } : undefined}
     >

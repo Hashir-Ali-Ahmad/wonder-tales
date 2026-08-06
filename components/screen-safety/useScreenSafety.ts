@@ -131,11 +131,20 @@ export function useScreenSafety(): ScreenSafety {
     // Live push: when the parent saves new settings, the server emits
     // "settings-changed" to this kid's room. We refresh immediately —
     // no 30s polling delay, no stale cooldown values at lock time.
-    const sock = getSocket();
+    // getSocket() is now async (lazy socket.io-client import) so we
+    // resolve to the singleton before subscribing.
+    let sock: Awaited<ReturnType<typeof getSocket>> | null = null;
     const onSettingsChanged = () => {
       refreshFromServer();
     };
-    sock.on("settings-changed", onSettingsChanged);
+    let subscribed = false;
+    void (async () => {
+      sock = await getSocket();
+      if (!subscribed) {
+        sock.on("settings-changed", onSettingsChanged);
+        subscribed = true;
+      }
+    })();
 
     // Polling fallback in case the socket disconnects. Tightened from
     // 30s → 8s so even without sockets the lag is small.
@@ -150,7 +159,8 @@ export function useScreenSafety(): ScreenSafety {
 
     return () => {
       listeners.delete(l);
-      sock.off("settings-changed", onSettingsChanged);
+      subscribed = false;
+      sock?.off?.("settings-changed", onSettingsChanged);
       clearInterval(pollId);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("focus", refreshFromServer);

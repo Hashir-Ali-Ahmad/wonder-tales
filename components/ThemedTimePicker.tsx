@@ -258,7 +258,7 @@ export default function ThemedTimePicker({
               onPick={(v) => commit(h12, v, isPM)}
             />
             {/* AM/PM column — short, no scroll needed. */}
-            <div className="flex flex-col gap-1 max-h-[180px]">
+            <div className="flex flex-col gap-1 max-h-45">
               {(["AM", "PM"] as const).map((label) => {
                 const isActive = (label === "PM") === isPM;
                 return (
@@ -334,7 +334,7 @@ function Column({
       // Lenis smooth-scroll instance, which would otherwise steal it
       // and scroll the whole dashboard instead of this column.
       onWheel={(e) => e.stopPropagation()}
-      className="max-h-[180px] overflow-y-auto wt-admin-scrollbar space-y-0.5 pr-1 overscroll-contain"
+      className="max-h-45 overflow-y-auto wt-admin-scrollbar space-y-0.5 pr-1 overscroll-contain"
     >
       {items.map((v) => {
         const isActive = v === active;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Sparkles, Wand2, Rocket, TreePine, Fish, Candy, Smile, Shield, Heart, Mic, MicOff, MapPin, Users2, BookHeart, PenLine } from "lucide-react";
 import Link from "next/link";
@@ -31,7 +31,39 @@ const CUSTOM_EXAMPLES: { setting: string; characters: string; lesson: string; ex
   },
 ];
 
+/**
+ * Suspense boundary required because the inner component calls
+ * `useSearchParams()`. Next 15+ won't statically prerender any
+ * client component that reads searchParams without an explicit
+ * boundary — this wraps the picker in one and shows a light
+ * skeleton while React hydrates the query string.
+ */
 export default function CreateStoryPage() {
+  return (
+    <Suspense fallback={<CreateStoryFallback />}>
+      <CreateStoryInner />
+    </Suspense>
+  );
+}
+
+function CreateStoryFallback() {
+  return (
+    <div className="min-h-full bg-[#FFFDD0] p-3 md:p-5 flex flex-col gap-3">
+      <div className="h-12 bg-white rounded-2xl animate-pulse" />
+      <div className="h-32 bg-white rounded-3xl animate-pulse" />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-40 bg-white rounded-2xl animate-pulse"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CreateStoryInner() {
   const { data: session } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -242,7 +274,7 @@ export default function CreateStoryPage() {
        end up clipped against the bottom of the viewport otherwise. */
     <div className="min-h-full bg-[#FFFDD0] p-3 md:p-5 flex flex-col gap-3">
       {/* Back row — slim, sits above the hero */}
-      <div className="flex-shrink-0 flex items-center justify-between gap-2">
+      <div className="shrink-0 flex items-center justify-between gap-2">
         <Link
           href="/child/stories"
           className="inline-flex items-center gap-1.5 bg-white border border-[#FFD93D] px-3 py-2 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-95 text-[#3D3548] font-black text-xs sm:text-sm"
@@ -268,7 +300,7 @@ export default function CreateStoryPage() {
           chip updates as they pick world / hero / lesson so the hero
           itself reflects their choices in real time. */}
       <section
-        className="relative overflow-hidden rounded-3xl p-4 sm:p-6 text-white shadow-xl flex-shrink-0"
+        className="relative overflow-hidden rounded-3xl p-4 sm:p-6 text-white shadow-xl shrink-0"
         style={{
           backgroundImage:
             "linear-gradient(135deg, #E96479 0%, #FF8F56 50%, #FFD93D 110%)",
@@ -348,21 +380,21 @@ export default function CreateStoryPage() {
       </section>
 
       {voiceHint && (
-        <div className="flex-shrink-0 bg-blue-50 border-2 border-blue-200 px-3 py-2 rounded-xl text-center font-bold text-blue-700 text-xs">
+        <div className="shrink-0 bg-blue-50 border-2 border-blue-200 px-3 py-2 rounded-xl text-center font-bold text-blue-700 text-xs">
           {voiceHint}
         </div>
       )}
 
       {generationError && (
-        <div className="flex-shrink-0 bg-red-50 border-2 border-red-200 px-3 sm:px-4 py-2 sm:py-3 rounded-xl flex items-start gap-2 sm:gap-3">
-          <span className="text-xl sm:text-2xl flex-shrink-0">😟</span>
+        <div className="shrink-0 bg-red-50 border-2 border-red-200 px-3 sm:px-4 py-2 sm:py-3 rounded-xl flex items-start gap-2 sm:gap-3">
+          <span className="text-xl sm:text-2xl shrink-0">😟</span>
           <div className="flex-1 min-w-0">
             <p className="font-black text-red-700 text-sm">Oops!</p>
             <p className="font-bold text-red-600 text-xs">{generationError}</p>
           </div>
           <button
             onClick={() => setGenerationError(null)}
-            className="flex-shrink-0 text-red-500 font-black text-xs px-2 py-1 hover:bg-red-100 rounded-lg"
+            className="shrink-0 text-red-500 font-black text-xs px-2 py-1 hover:bg-red-100 rounded-lg"
             aria-label="Dismiss error"
           >
             ✕
@@ -374,7 +406,7 @@ export default function CreateStoryPage() {
           there is no chance of an invisible-active-label bug. Active mode
           fills with its gradient and pops a soft shadow; inactive sits
           on a neutral surface with a thin border. */}
-      <div className="flex-shrink-0 grid grid-cols-2 gap-2 sm:gap-3">
+      <div className="shrink-0 grid grid-cols-2 gap-2 sm:gap-3">
         <ModeTile
           active={mode === "quick"}
           onClick={() => setMode("quick")}
@@ -440,7 +472,7 @@ export default function CreateStoryPage() {
                   >
                     <span className="[&_svg]:w-5 [&_svg]:h-5">{t.icon}</span>
                   </span>
-                  <span className="relative font-black text-[10px] sm:text-[11px] leading-tight text-center w-full break-words">
+                  <span className="relative font-black text-[10px] sm:text-[11px] leading-tight text-center w-full wrap-break-word">
                     {t.name}
                   </span>
                 </button>
@@ -569,7 +601,7 @@ export default function CreateStoryPage() {
 
         {/* Language picker — full width on desktop, single row on phone */}
         <section className="md:col-span-2 lg:col-span-2 bg-white rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 shadow-sm border border-[#F0F0F0]">
-          <h2 className="text-sm font-black text-[#4D455D] flex items-center gap-1.5 flex-shrink-0">
+          <h2 className="text-sm font-black text-[#4D455D] flex items-center gap-1.5 shrink-0">
             <Heart size={14} className="text-[#E96479] shrink-0" /> Language
           </h2>
           <div className="flex gap-2 flex-1 min-w-0">
@@ -644,7 +676,7 @@ export default function CreateStoryPage() {
       <button
         onClick={handleGenerate}
         disabled={loading}
-        className={`group flex-shrink-0 relative overflow-hidden w-full py-3.5 sm:py-4 rounded-2xl font-black text-base sm:text-lg md:text-xl transition-all shadow-xl flex items-center justify-center gap-2 sm:gap-3 active:scale-[0.98] ${
+        className={`group shrink-0 relative overflow-hidden w-full py-3.5 sm:py-4 rounded-2xl font-black text-base sm:text-lg md:text-xl transition-all shadow-xl flex items-center justify-center gap-2 sm:gap-3 active:scale-[0.98] ${
           loading
             ? "bg-gray-200 text-gray-400 cursor-not-allowed"
             : "text-white shadow-[#E96479]/40"

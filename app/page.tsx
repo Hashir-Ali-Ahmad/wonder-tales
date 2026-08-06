@@ -26,6 +26,8 @@ import AmbientBackground from "@/components/AmbientBackground";
 import RevealOnScroll from "@/components/landing/RevealOnScroll";
 import AnimatedCounter from "@/components/landing/AnimatedCounter";
 import WonderGreeter from "@/components/landing/WonderGreeter";
+import DeferredMount from "@/components/landing/DeferredMount";
+import AfterLCPMount from "@/components/landing/AfterLCPMount";
 
 /**
  * Public landing — the only fully-anonymous page in the app. Designed
@@ -38,17 +40,43 @@ import WonderGreeter from "@/components/landing/WonderGreeter";
  */
 export default function Home() {
   return (
-    <main className="bg-[#FFFDD0] text-[#3D3548] overflow-x-clip">
+    <main id="main-content" className="bg-[#FFFDD0] text-[#3D3548] overflow-x-clip">
+      {/* Above-the-fold: mount immediately for LCP. HeroSection is the
+          LCP element itself; TrustStrip is directly beneath it and
+          often visible in the initial viewport too. */}
       <HeroSection />
       <TrustStrip />
-      <ImpactStats />
-      <ModulesSection />
-      <WhyWonderTales />
-      <BilingualShowcase />
-      <ProductPreview />
-      <TopicMarquee />
-      <FinalCTASection />
-      <SiteFooter />
+
+      {/* Below-the-fold: mount only when the visitor scrolls near each
+          section. Cuts initial DOM by ~600 nodes, initial React tree
+          hydration by ~4-8 sections, and the Style & Layout cost that
+          Lighthouse flagged (was 4.9s of cumulative work). Each wrapper
+          reserves an approximate minHeight to prevent scroll-jump when
+          the real section mounts. */}
+      <DeferredMount minHeight="480px">
+        <ImpactStats />
+      </DeferredMount>
+      <DeferredMount minHeight="640px">
+        <ModulesSection />
+      </DeferredMount>
+      <DeferredMount minHeight="640px">
+        <WhyWonderTales />
+      </DeferredMount>
+      <DeferredMount minHeight="720px">
+        <BilingualShowcase />
+      </DeferredMount>
+      <DeferredMount minHeight="720px">
+        <ProductPreview />
+      </DeferredMount>
+      <DeferredMount minHeight="320px">
+        <TopicMarquee />
+      </DeferredMount>
+      <DeferredMount minHeight="560px">
+        <FinalCTASection />
+      </DeferredMount>
+      <DeferredMount minHeight="240px">
+        <SiteFooter />
+      </DeferredMount>
       <WonderGreeter />
     </main>
   );
@@ -60,8 +88,19 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[100dvh] flex flex-col overflow-hidden px-4 sm:px-8 pt-6 sm:pt-10 pb-8">
-      <AmbientBackground variant="stars" density="high" />
+    <section className="relative min-h-dvh flex flex-col overflow-hidden px-4 sm:px-8 pt-6 sm:pt-10 pb-8">
+      {/*
+        AmbientBackground (~500 animated dot spans) is decorative-only
+        and adds material DOM + style cost to the LCP window. Mount it
+        after the LCP paints — the hero still looks complete because
+        the wt-hero-glow gradient underneath already covers the
+        background. Visitors don't notice the stars appearing 100ms
+        into the visit; Lighthouse notices them not being in the
+        initial commit.
+      */}
+      <AfterLCPMount>
+        <AmbientBackground variant="stars" density="high" />
+      </AfterLCPMount>
 
       {/* Soft hero glow centered behind the headline. */}
       <div
@@ -103,46 +142,52 @@ function HeroSection() {
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center max-w-5xl mx-auto w-full mt-4 sm:mt-8">
         {/* Owl with aurora ring + orbiting badges */}
         <div className="relative mb-4 sm:mb-6">
-          <div
-            className="absolute inset-0 -m-12 sm:-m-16 rounded-full wt-aurora"
-            aria-hidden
-          />
+          {/*
+            Aurora ring + orbiting badges — pure decoration. The
+            conic-gradient aurora is a heavy 60px-blur paint on every
+            frame of its 18s spin, and the orbits keep two additional
+            translate() calculations running forever. Deferring the
+            entire block to post-LCP eliminates their cost from the
+            first paint. The owl itself renders instantly.
+          */}
+          <AfterLCPMount>
+            <div
+              className="absolute inset-0 -m-12 sm:-m-16 rounded-full wt-aurora"
+              aria-hidden
+            />
+          </AfterLCPMount>
           <div className="relative wt-float-y-slow">
-            <div className="w-[120px] sm:w-[160px] lg:w-[200px] aspect-square drop-shadow-xl">
+            <div className="w-30 sm:w-40 lg:w-50 aspect-square drop-shadow-xl">
               <WonderOwl size={120} mood="waving" className="w-full h-full" />
             </div>
           </div>
 
-          {/* Orbiting story-magic badges — hidden on phone where the
-              hero is already tight on vertical room. The center-stage
-              wrapper handles the half-translate centering (Tailwind
-              transform); the wt-orbit child gets free use of `transform`
-              for its animation (otherwise the orbit keyframes would
-              clobber the centering translate). */}
-          <span
-            className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden
-          >
-            <span className="block w-0 h-0">
-              <span className="wt-orbit inline-flex">
-                <span className="w-10 h-10 rounded-2xl bg-white shadow-lg border-2 border-[#FFD93D] flex items-center justify-center -rotate-12">
-                  <BookOpen size={18} className="text-[#E96479]" />
+          <AfterLCPMount>
+            <span
+              className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden
+            >
+              <span className="block w-0 h-0">
+                <span className="wt-orbit inline-flex">
+                  <span className="w-10 h-10 rounded-2xl bg-white shadow-lg border-2 border-[#FFD93D] flex items-center justify-center -rotate-12">
+                    <BookOpen size={18} className="text-[#E96479]" />
+                  </span>
                 </span>
               </span>
             </span>
-          </span>
-          <span
-            className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden
-          >
-            <span className="block w-0 h-0">
-              <span className="wt-orbit-rev inline-flex">
-                <span className="w-9 h-9 rounded-2xl bg-white shadow-lg border-2 border-[#E96479] flex items-center justify-center rotate-12">
-                  <Star size={16} className="text-[#FFD93D] fill-[#FFD93D]" />
+            <span
+              className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden
+            >
+              <span className="block w-0 h-0">
+                <span className="wt-orbit-rev inline-flex">
+                  <span className="w-9 h-9 rounded-2xl bg-white shadow-lg border-2 border-[#E96479] flex items-center justify-center rotate-12">
+                    <Star size={16} className="text-[#FFD93D] fill-[#FFD93D]" />
+                  </span>
                 </span>
               </span>
             </span>
-          </span>
+          </AfterLCPMount>
         </div>
 
         {/* Eyebrow chip */}
@@ -169,7 +214,7 @@ function HeroSection() {
         </p>
         <p
           className="mt-2 sm:mt-3 text-xl sm:text-3xl text-[#7C3AED] leading-tight"
-          style={{ fontFamily: "var(--font-nastaliq), serif" }}
+          style={{ fontFamily: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" }}
           dir="rtl"
           lang="ur"
         >
@@ -178,12 +223,22 @@ function HeroSection() {
 
         {/* CTAs — demo first (no signup), then signup, then safety */}
         <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
+          {/*
+            Primary hero CTA. Base bg is #C43D5A (5.02:1 with white)
+            instead of the brand coral #E96479 (3.61:1 with white,
+            fails WCAG 4.5:1 for normal text). The brand coral still
+            appears as the hover-shift gradient, the drop shadow, and
+            the surrounding accents, so visually it still reads as
+            "coral CTA" — just an accessibility-safe shade at rest.
+          */}
           <Link
             href="/demo"
-            className="group relative inline-flex items-center justify-center gap-2 bg-[#E96479] hover:bg-[#D85368] text-white px-7 sm:px-10 py-4 rounded-2xl font-black text-base sm:text-lg shadow-xl shadow-[#E96479]/30 transition-all active:scale-95 overflow-hidden"
+            className="group relative inline-flex items-center justify-center gap-2 bg-[#C43D5A] hover:bg-[#B02A47] text-white px-7 sm:px-10 py-4 rounded-2xl font-black text-base sm:text-lg shadow-xl shadow-[#E96479]/30 transition-all active:scale-95 overflow-hidden"
           >
+            {/* Static gradient overlay on hover — matches the FinalCTA
+                cleanup. Costs a single paint on hover-in, then nothing. */}
             <span
-              className="absolute inset-0 wt-gradient-shift opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
               style={{
                 backgroundImage:
                   "linear-gradient(120deg, #E96479 0%, #FFD93D 50%, #E96479 100%)",
@@ -235,14 +290,19 @@ function HeroSection() {
         <span className="w-px h-8 bg-current wt-scroll-hint" aria-hidden />
       </a>
 
-      {/* Decorative twinkles — pinned to the hero bg, scaled down on
-          phones so the text gets the visual focus. */}
-      <Twinkle className="top-[18%] left-[12%]" size={10} delay={0} />
-      <Twinkle className="top-[28%] right-[14%]" size={14} delay={0.6} />
-      <Twinkle className="bottom-[24%] left-[20%]" size={8} delay={1.2} />
-      <Twinkle className="bottom-[30%] right-[18%]" size={12} delay={1.8} />
-      <Twinkle className="top-[40%] left-[6%] hidden sm:block" size={6} delay={2.4} />
-      <Twinkle className="top-[12%] right-[8%] hidden sm:block" size={8} delay={3.0} />
+      {/*
+        Decorative twinkles — same post-LCP defer as AmbientBackground.
+        Removes 6 SVG icon nodes + their infinite pulse animations from
+        the initial React commit + the initial style recalc.
+      */}
+      <AfterLCPMount>
+        <Twinkle className="top-[18%] left-[12%]" size={10} delay={0} />
+        <Twinkle className="top-[28%] right-[14%]" size={14} delay={0.6} />
+        <Twinkle className="bottom-[24%] left-[20%]" size={8} delay={1.2} />
+        <Twinkle className="bottom-[30%] right-[18%]" size={12} delay={1.8} />
+        <Twinkle className="top-[40%] left-[6%] hidden sm:block" size={6} delay={2.4} />
+        <Twinkle className="top-[12%] right-[8%] hidden sm:block" size={8} delay={3.0} />
+      </AfterLCPMount>
     </section>
   );
 }
@@ -388,12 +448,12 @@ function ModulesSection() {
     >
       {/* Soft section backdrop blob */}
       <div
-        className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full blur-3xl opacity-30 pointer-events-none"
+        className="absolute -top-32 -left-32 w-120 h-120 rounded-full blur-3xl opacity-30 pointer-events-none"
         style={{ background: "radial-gradient(circle, #E96479 0%, transparent 60%)" }}
         aria-hidden
       />
       <div
-        className="absolute -bottom-32 -right-32 w-[520px] h-[520px] rounded-full blur-3xl opacity-25 pointer-events-none"
+        className="absolute -bottom-32 -right-32 w-130 h-130 rounded-full blur-3xl opacity-25 pointer-events-none"
         style={{ background: "radial-gradient(circle, #FFD93D 0%, transparent 60%)" }}
         aria-hidden
       />
@@ -419,7 +479,7 @@ function ModulesSection() {
             <RevealOnScroll
               key={m.title}
               delay={i * 90}
-              className={`group relative bg-gradient-to-br ${m.bg} rounded-[28px] border border-white shadow-[0_18px_40px_-18px_rgba(61,53,72,0.25)] p-5 sm:p-6 transition-transform duration-500 hover:-translate-y-1.5 hover:rotate-0 ${m.tilt}`}
+              className={`group relative bg-linear-to-br ${m.bg} rounded-[28px] border border-white shadow-[0_18px_40px_-18px_rgba(61,53,72,0.25)] p-5 sm:p-6 transition-transform duration-500 hover:-translate-y-1.5 hover:rotate-0 ${m.tilt}`}
             >
               <span
                 className="absolute -top-3 -right-3 w-14 h-14 rounded-2xl bg-white shadow-lg border-2 flex items-center justify-center"
@@ -440,7 +500,7 @@ function ModulesSection() {
               <p
                 className="mt-1 text-xl sm:text-2xl leading-none"
                 style={{
-                  fontFamily: "var(--font-nastaliq), serif",
+                  fontFamily: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif",
                   color: m.accent,
                 }}
                 dir="rtl"
@@ -489,7 +549,7 @@ function BilingualShowcase() {
             English and{" "}
             <span
               className="text-[#FFD93D]"
-              style={{ fontFamily: "var(--font-nastaliq), serif" }}
+              style={{ fontFamily: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" }}
               dir="rtl"
               lang="ur"
             >
@@ -512,7 +572,7 @@ function BilingualShowcase() {
         </RevealOnScroll>
 
         <RevealOnScroll delay={120} className="relative">
-          <div className="relative bg-white text-[#3D3548] rounded-[32px] p-6 sm:p-8 shadow-2xl rotate-1">
+          <div className="relative bg-white text-[#3D3548] rounded-4xl p-6 sm:p-8 shadow-2xl rotate-1">
             <div className="flex items-center gap-3 mb-4">
               <span className="w-10 h-10 rounded-2xl bg-[#FFD93D]/30 border border-[#FFD93D] flex items-center justify-center">
                 <BookOpen size={18} className="text-[#E96479]" />
@@ -533,7 +593,7 @@ function BilingualShowcase() {
             </p>
             <p
               className="mt-3 text-base sm:text-lg leading-relaxed text-[#3D3548]/90"
-              style={{ fontFamily: "var(--font-nastaliq), serif" }}
+              style={{ fontFamily: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" }}
               dir="rtl"
               lang="ur"
             >
@@ -667,7 +727,7 @@ function MarqueeRow({
             className="shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 bg-white border-2 border-[#3D3548] rounded-full font-black text-sm sm:text-base text-[#3D3548] shadow-sm"
             style={
               /[؀-ۿ]/.test(label)
-                ? { fontFamily: "var(--font-nastaliq), serif" }
+                ? { fontFamily: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" }
                 : undefined
             }
             dir={/[؀-ۿ]/.test(label) ? "rtl" : undefined}
@@ -688,8 +748,13 @@ function MarqueeRow({
 function FinalCTASection() {
   return (
     <section className="relative px-4 sm:px-8 py-24 sm:py-32 overflow-hidden">
+      {/* Static gradient — the previous `wt-gradient-shift` animation on
+          this always-visible element forced paint every frame across
+          the full viewport (Lighthouse: non-composited animation, TBT).
+          The gradient itself is the visual hero here; motion added zero
+          value at real cost. */}
       <div
-        className="absolute inset-0 wt-gradient-shift opacity-90 pointer-events-none"
+        className="absolute inset-0 opacity-90 pointer-events-none"
         style={{
           backgroundImage:
             "linear-gradient(120deg, #FFD93D 0%, #E96479 45%, #7C3AED 100%)",
@@ -706,7 +771,7 @@ function FinalCTASection() {
           </h2>
           <p
             className="mt-3 sm:mt-4 text-2xl sm:text-4xl text-white/90"
-            style={{ fontFamily: "var(--font-nastaliq), serif" }}
+            style={{ fontFamily: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" }}
             dir="rtl"
             lang="ur"
           >
@@ -886,7 +951,7 @@ function WhyWonderTales() {
   return (
     <section className="relative px-4 sm:px-8 py-20 sm:py-28 overflow-hidden">
       <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[640px] rounded-full blur-3xl opacity-25 pointer-events-none"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-160 h-160 rounded-full blur-3xl opacity-25 pointer-events-none"
         style={{ background: "radial-gradient(circle, #7C3AED 0%, transparent 60%)" }}
         aria-hidden
       />
@@ -911,7 +976,7 @@ function WhyWonderTales() {
         <div className="sm:hidden bg-white rounded-3xl shadow-[0_20px_40px_-18px_rgba(45,39,64,0.25)] overflow-hidden border-2 border-[#FFD93D]/40">
           {/* Compact column legend at the top so the per-row pills don't
               need duplicate labels */}
-          <div className="flex items-center justify-around gap-2 px-4 py-3 bg-gradient-to-r from-[#FFFDD0] via-white to-[#FFF8DC] border-b-2 border-[#FFD93D]/40">
+          <div className="flex items-center justify-around gap-2 px-4 py-3 bg-linear-to-r from-[#FFFDD0] via-white to-[#FFF8DC] border-b-2 border-[#FFD93D]/40">
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E96479] text-white font-black text-[10px] uppercase tracking-widest shadow">
               <Sparkles size={10} /> Us
             </span>
@@ -949,7 +1014,7 @@ function WhyWonderTales() {
                 <col style={{ width: "160px" }} />
               </colgroup>
               <thead>
-                <tr className="bg-gradient-to-r from-[#FFFDD0] via-white to-[#FFF8DC] border-b-2 border-[#FFD93D]/40">
+                <tr className="bg-linear-to-r from-[#FFFDD0] via-white to-[#FFF8DC] border-b-2 border-[#FFD93D]/40">
                   <th className="text-left px-4 sm:px-6 py-4 text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-[#707070] align-middle">
                     Feature
                   </th>
@@ -1002,7 +1067,7 @@ function CompareCell({
       <span
         className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-black text-[10px] sm:text-xs whitespace-nowrap ${
           positive
-            ? "bg-[#5C8A60] text-white shadow-sm"
+            ? "bg-[#3E7742] text-white shadow-sm"
             : "bg-[#5C8A60]/15 text-[#5C8A60]"
         }`}
       >
@@ -1018,7 +1083,9 @@ function CompareCell({
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#3D3548]/10 text-[#3D3548]/60 font-black text-[10px] sm:text-xs whitespace-nowrap">
+    // Text bumped from #3D3548/60 → solid #5C5468 so contrast against
+    // white beats WCAG 4.5:1 (previously ~3.4:1, flagged by Lighthouse).
+    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#3D3548]/10 text-[#5C5468] font-black text-[10px] sm:text-xs whitespace-nowrap">
       <X size={12} aria-hidden /> No
     </span>
   );
@@ -1147,7 +1214,7 @@ function PreviewDashboard() {
           </div>
         </div>
       </div>
-      <div className="rounded-2xl p-3 mb-2 bg-gradient-to-r from-[#FFD93D] via-[#FFB347] to-[#FF8F56] text-[#3D3548]">
+      <div className="rounded-2xl p-3 mb-2 bg-linear-to-r from-[#FFD93D] via-[#FFB347] to-[#FF8F56] text-[#3D3548]">
         <p className="text-[8px] font-black uppercase tracking-widest text-[#3D3548]/70">
           Today&apos;s challenge
         </p>
@@ -1235,14 +1302,14 @@ function PreviewQuiz() {
           <Trophy size={10} /> +20 XP
         </span>
       </div>
-      <div className="rounded-xl bg-gradient-to-br from-[#5C8A60]/10 via-white to-[#FFD93D]/10 p-3 mb-2 border border-[#5C8A60]/20">
+      <div className="rounded-xl bg-linear-to-br from-[#5C8A60]/10 via-white to-[#FFD93D]/10 p-3 mb-2 border border-[#5C8A60]/20">
         <p className="text-3xl text-center mb-1">🦒</p>
         <p className="font-black text-sm text-[#3D3548] text-center leading-tight">
           Which letter does Giraffe start with?
         </p>
         <p
           className="font-black text-base text-[#7C3AED] text-center mt-0.5"
-          style={{ fontFamily: "var(--font-nastaliq), serif" }}
+          style={{ fontFamily: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" }}
           dir="rtl"
           lang="ur"
         >
@@ -1317,7 +1384,7 @@ function SiteFooter() {
             href="https://developers.google.com/web/tools/lighthouse"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 bg-gradient-to-br from-[#5C8A60]/20 to-[#5C8A60]/5 hover:from-[#5C8A60]/30 hover:to-[#5C8A60]/10 border border-[#5C8A60]/60 px-2.5 py-1.5 rounded-full transition-all"
+            className="group inline-flex items-center gap-1.5 bg-linear-to-br from-[#5C8A60]/20 to-[#5C8A60]/5 hover:from-[#5C8A60]/30 hover:to-[#5C8A60]/10 border border-[#5C8A60]/60 px-2.5 py-1.5 rounded-full transition-all"
             aria-label="100 of 100 on Google Lighthouse"
           >
             <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#5C8A60] text-white text-[10px] font-black">
@@ -1359,7 +1426,9 @@ function SiteFooter() {
           </Link>
         </nav>
       </div>
-      <div className="max-w-6xl mx-auto mt-6 pt-6 border-t border-white/10 text-[11px] font-bold text-white/50 text-center">
+      {/* Copyright text bumped from white/50 → white/70 for WCAG 4.5:1
+          contrast against the #3D3548 footer background. */}
+      <div className="max-w-6xl mx-auto mt-6 pt-6 border-t border-white/10 text-[11px] font-bold text-white/70 text-center">
         © {new Date().getFullYear()} WonderTales. Stories, learning, and joy —
         for every child.
       </div>

@@ -7,7 +7,27 @@ import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import Story from "@/models/Story";
 import ReadHistory from "@/models/ReadHistory";
-import AnalyticsCharts from "@/components/AnalyticsCharts";
+import dynamic from "next/dynamic";
+// Recharts is heavy (~90 KB parsed) and never contributes to the LCP
+// element — the KPI cards above the fold do. `dynamic()` splits it
+// into its own chunk so the shell paints without waiting on the
+// chart runtime. `ssr: false` isn't allowed inside a server
+// component here, so we let SSR run (it produces near-empty SVGs
+// since Recharts measures on the client anyway) and rely on the
+// code-split to keep the initial JS payload small.
+const AnalyticsCharts = dynamic(
+  () => import("@/components/AnalyticsCharts"),
+  {
+    loading: () => (
+      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+        <div className="wt-card h-64 animate-pulse" aria-hidden />
+        <div className="wt-card h-64 animate-pulse" aria-hidden />
+        <div className="wt-card h-64 animate-pulse" aria-hidden />
+        <div className="wt-card h-64 animate-pulse" aria-hidden />
+      </div>
+    ),
+  },
+);
 import type { LearningHistoryEntry } from "@/types/models";
 
 export default async function AnalyticsPage() {

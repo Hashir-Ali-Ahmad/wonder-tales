@@ -400,7 +400,7 @@ export default function ParentShell({
       {/* Main content — own scroll container so the top header can be
           truly pinned. wt-admin-scrollbar applies the golden themed bar. */}
       <ParentSmoothScroll />
-      <main className="flex-1 overflow-y-auto min-w-0 h-screen wt-admin-scrollbar">
+      <main id="main-content" className="flex-1 overflow-y-auto min-w-0 h-screen wt-admin-scrollbar">
         <div data-lenis-content>
           <TopHeader
             title={title}

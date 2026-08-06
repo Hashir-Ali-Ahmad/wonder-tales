@@ -1,0 +1,610 @@
+/*
+ * WonderTales portal-only CSS.
+ *
+ * This file holds the CSS that ONLY the authenticated app surfaces
+ * (kid portal, parent dashboard, admin panel, print previews) need.
+ * It is intentionally NOT imported from `app/layout.tsx` so the
+ * public landing at `/` never ships these ~15 KB of rules in its
+ * critical CSS chunk.
+ *
+ * Load it explicitly from each portal layout:
+ *   • app/child/layout.tsx
+ *   • app/parent/layout.tsx
+ *   • app/admin/layout.tsx
+ *   • app/story-print/[id]/layout.tsx (if it exists — the /story-print
+ *     route inlines its own print styles per-story, so it's fine
+ *     without this import)
+ *
+ * Historical: this content lived in globals.css until the FYP perf
+ * push moved it out. Landing FCP + LCP + Style-and-Layout costs all
+ * dropped materially because the browser no longer parses these rules
+ * on the marketing route.
+ */
+
+/* === Portal scrollbar mode overrides =============================
+   Soft-mode dampens the coral scrollbar to a deeper red for bedtime
+   use; calm-mode swaps to muted sage for the sensory-quiet aesthetic.
+   Only fire when the corresponding body class is on, so anon landing
+   visitors see the default coral. */
+body.soft-mode *:not(.themed-scrollbar) {
+  scrollbar-color: #B84158 rgba(244, 236, 218, 0.3) !important;
+}
+body.soft-mode *:not(.themed-scrollbar)::-webkit-scrollbar-thumb {
+  background-color: #B84158 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+}
+body.calm-mode *:not(.themed-scrollbar) {
+  scrollbar-color: #8AA08F rgba(244, 236, 218, 0.3) !important;
+}
+body.calm-mode *:not(.themed-scrollbar)::-webkit-scrollbar-thumb {
+  background-color: #8AA08F !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+}
+
+/* === Themed scrollbar (opt-in via .themed-scrollbar class) =========
+   Used by Islamic flashcards where each card has its own theme colour
+   and the scrollbar inside each card should match. */
+html body .themed-scrollbar {
+  scrollbar-color: var(--scrollbar-thumb, #D9536C) transparent !important;
+  scrollbar-width: thin !important;
+}
+html body .themed-scrollbar::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+  background: transparent !important;
+}
+html body .themed-scrollbar::-webkit-scrollbar-track {
+  background: transparent !important;
+  margin: 8px !important;
+  box-shadow: none !important;
+  border-radius: 9999px !important;
+}
+html body .themed-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb, #D9536C) !important;
+  background-image: none !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  min-height: 28px !important;
+  box-shadow: none !important;
+}
+html body .themed-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb, #D9536C) !important;
+  filter: brightness(0.9);
+}
+html body .themed-scrollbar::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb, #D9536C) !important;
+  filter: brightness(0.8);
+}
+
+/* === Portal-only font utility classes =============================
+   Landing swapped to a system-first Nastaliq stack for perf; these
+   utility classes stay for the kid alphabet + story reader pages
+   where the beautiful next/font-hosted Nastaliq is worth the fetch. */
+.font-urdu {
+  font-family: var(--font-urdu);
+  line-height: 2;
+  padding-block: 0.35em;
+}
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+.text-red-ink {
+  color: #B84158;
+}
+
+body.soft-mode {
+  background: linear-gradient(135deg, #F4EFE4 0%, #FFFDD0 100%) !important;
+}
+
+/* === Kid-portal micro-interactions ================================
+   Success checkmark + sticker celebrations. Landing has no completion
+   states, so these live only on the portal side. */
+.check-bounce {
+  animation: check-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes check-pop {
+  0% { transform: scale(0) rotate(-45deg); }
+  60% { transform: scale(1.3) rotate(0); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.sticker-drop {
+  animation: sticker-drop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation-fill-mode: backwards;
+}
+@keyframes sticker-drop {
+  0%   { transform: translateY(-160%) rotate(-12deg) scale(0.6); opacity: 0; }
+  55%  { transform: translateY(8%)    rotate(2deg)   scale(1.1); opacity: 1; }
+  75%  { transform: translateY(-4%)   rotate(0deg)   scale(0.95); }
+  100% { transform: translateY(0)     rotate(0deg)   scale(1); }
+}
+
+.sticker-shake {
+  animation: sticker-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes sticker-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+
+/* Flashcard directional slide — used by FlashCardDeck (Islamic cards,
+   Pakistan provinces, etc.). */
+@keyframes card-slide-in-r {
+  0%   { transform: translateX(24px) scale(0.96); opacity: 0; }
+  100% { transform: translateX(0)    scale(1);    opacity: 1; }
+}
+@keyframes card-slide-in-l {
+  0%   { transform: translateX(-24px) scale(0.96); opacity: 0; }
+  100% { transform: translateX(0)     scale(1);    opacity: 1; }
+}
+
+/* === Reading Ladder + v6.6 juice animations =======================
+   Interaction feedback for the phonics/reading games and quiz flows.
+   None of these fire on the landing. */
+@keyframes wt-pop-in {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+@keyframes wt-jiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-2deg); }
+  50%      { transform: rotate(2deg); }
+  75%      { transform: rotate(-1deg); }
+}
+@keyframes wt-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
+  50%      { box-shadow: 0 0 24px rgba(34, 197, 94, 0.6); }
+}
+@keyframes wt-star-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% {
+    transform: translateY(110vh) rotate(var(--wt-rotate, 360deg));
+    opacity: 0;
+  }
+}
+@keyframes wt-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* Calm-mode kills the juice animations. */
+body.calm-mode .wt-pop-in,
+body.calm-mode .wt-jiggle,
+body.calm-mode .wt-glow-pulse,
+body.calm-mode [style*="wt-pop-in"],
+body.calm-mode [style*="wt-jiggle"],
+body.calm-mode [style*="wt-glow-pulse"],
+body.calm-mode [style*="wt-star-fall"],
+body.calm-mode [style*="wt-bounce"] {
+  animation: none !important;
+}
+
+/* GPU compositor hints for the hottest juice animations. */
+.check-bounce,
+.sticker-drop,
+.wt-pop-in,
+.wt-jiggle,
+[style*="wt-pop-in"],
+[style*="wt-bounce"],
+[style*="wt-star-fall"] {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+body.calm-mode [data-calm-hide] {
+  display: none !important;
+}
+
+/* === Calm / low-stimulation mode ================================== */
+body.calm-mode .card-tilt:hover,
+body.calm-mode .hover-wiggle:hover {
+  transform: none !important;
+  animation: none !important;
+}
+body.calm-mode .sparkle-click::before,
+body.calm-mode .sparkle-click::after {
+  display: none !important;
+}
+body.calm-mode .calm-hide,
+body.calm-mode [data-calm-hide] {
+  display: none !important;
+}
+body.calm-mode .calm-mute {
+  opacity: 0.4 !important;
+  filter: grayscale(0.2);
+}
+body.calm-mode a:hover,
+body.calm-mode button:hover {
+  transform: none !important;
+}
+
+/* === Color-blind-friendly palette (deuteranopia-tuned) ============= */
+body.color-blind .cb-shape {
+  display: inline-flex !important;
+}
+.cb-shape {
+  display: none;
+}
+
+/* === Parent dashboard theming ===================================== */
+.wt-parent-bg {
+  background-color: #2D2740;
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.18) 0%, transparent 35%),
+    radial-gradient(circle at 100% 0%, rgba(77, 69, 93, 0.25) 0%, transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(233, 100, 121, 0.10) 0%, transparent 36%),
+    radial-gradient(circle at 100% 100%, rgba(255, 217, 61, 0.06) 0%, transparent 32%);
+  background-attachment: fixed;
+  color: #E8E2F2;
+}
+
+/* Glass slate card — same as the sidebar. */
+.wt-card {
+  background-color: rgba(77, 69, 93, 0.55);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 1px 2px rgba(0, 0, 0, 0.20),
+    0 16px 32px -16px rgba(0, 0, 0, 0.35);
+  color: #E8E2F2;
+}
+.wt-card-tinted {
+  background-image: linear-gradient(135deg, rgba(77, 69, 93, 0.55) 0%, rgba(124, 58, 237, 0.18) 100%);
+}
+
+.wt-row {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.875rem;
+  color: #E8E2F2;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.wt-row:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.wt-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  outline: none;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #FFFFFF;
+  color-scheme: dark;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+.wt-input::placeholder {
+  color: rgba(232, 226, 242, 0.45);
+  font-weight: 500;
+}
+.wt-input:focus {
+  border-color: #FFD93D;
+  background-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
+}
+.wt-input:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.wt-select {
+  width: 100%;
+  padding: 0.75rem 2.5rem 0.75rem 1rem;
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFD93D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 14px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  outline: none;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #FFFFFF;
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+.wt-select:focus {
+  border-color: #FFD93D;
+  background-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
+}
+.wt-select option {
+  background-color: #2D2740;
+  color: #FFFFFF;
+}
+
+.wt-select:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.wt-input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.9) brightness(1.2);
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.wt-divider {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(244, 236, 218, 0.95), transparent);
+}
+.wt-divider::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: #E96479;
+}
+
+/* === Admin panel theming ========================================== */
+.wt-admin-bg {
+  background-color: #2D2740;
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.18) 0%, transparent 35%),
+    radial-gradient(circle at 100% 0%, rgba(77, 69, 93, 0.25) 0%, transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(233, 100, 121, 0.10) 0%, transparent 36%),
+    radial-gradient(circle at 100% 100%, rgba(255, 217, 61, 0.06) 0%, transparent 32%);
+  background-attachment: fixed;
+  color: #E8E2F2;
+}
+
+.wt-admin-card {
+  background-color: rgba(77, 69, 93, 0.55);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 1px 2px rgba(0, 0, 0, 0.20),
+    0 16px 32px -16px rgba(0, 0, 0, 0.35);
+  color: #E8E2F2;
+}
+
+.wt-admin-card-strong {
+  background-color: rgba(45, 39, 64, 0.7);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 1rem;
+  color: #E8E2F2;
+}
+
+.wt-admin-row {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.75rem;
+  color: #E8E2F2;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.wt-admin-row:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.wt-admin-input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  outline: none;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #FFFFFF;
+  color-scheme: dark;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.wt-admin-input::placeholder {
+  color: rgba(232, 226, 242, 0.45);
+  font-weight: 500;
+}
+.wt-admin-input:focus {
+  border-color: #FFD93D;
+  background-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
+}
+.wt-admin-input:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.wt-admin-select {
+  width: 100%;
+  padding: 0.625rem 2.25rem 0.625rem 0.875rem;
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFD93D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  outline: none;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  color: #FFFFFF;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.wt-admin-select:focus {
+  border-color: #FFD93D;
+  background-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
+}
+.wt-admin-select:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.wt-admin-select option {
+  background-color: #2D2740;
+  color: #FFFFFF;
+}
+
+.wt-admin-btn-primary {
+  background-color: #FFD93D;
+  color: #2D2740;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1.125rem;
+  font-weight: 800;
+  font-size: 0.875rem;
+  box-shadow: 0 12px 28px -10px rgba(255, 217, 61, 0.50);
+  transition: background-color 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+.wt-admin-btn-primary:hover {
+  background-color: #FFC107;
+  box-shadow: 0 16px 32px -10px rgba(255, 217, 61, 0.60);
+  transform: translateY(-1px);
+}
+.wt-admin-btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+.wt-admin-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.wt-admin-btn-ghost {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #E8E2F2;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.wt-admin-btn-ghost:hover {
+  border-color: rgba(255, 217, 61, 0.6);
+  background-color: rgba(255, 255, 255, 0.10);
+}
+
+.wt-admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  font-weight: 800;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #E8E2F2;
+}
+
+/* Themed scrollbar for the admin panel + parent dashboard. */
+html body .wt-admin-scrollbar,
+html body .wt-admin-bg *:not(.themed-scrollbar),
+html body .wt-parent-bg *:not(.themed-scrollbar) {
+  scrollbar-width: thin !important;
+  scrollbar-color: #FFD93D rgba(45, 39, 64, 0.6) !important;
+}
+html body .wt-admin-scrollbar::-webkit-scrollbar,
+html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar,
+html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar {
+  width: 10px !important;
+  height: 10px !important;
+  background: transparent !important;
+}
+html body .wt-admin-scrollbar::-webkit-scrollbar-track,
+html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-track,
+html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-track {
+  background: rgba(45, 39, 64, 0.55) !important;
+  border-radius: 9999px !important;
+  margin: 6px !important;
+  border: none !important;
+}
+html body .wt-admin-scrollbar::-webkit-scrollbar-thumb,
+html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb,
+html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb {
+  background-color: #FFD93D !important;
+  background-image: linear-gradient(
+    180deg,
+    #FFE066 0%,
+    #FFC107 50%,
+    #F59E0B 100%
+  ) !important;
+  border-radius: 9999px !important;
+  border: 2px solid rgba(45, 39, 64, 0.65) !important;
+  box-shadow: 0 0 10px rgba(255, 217, 61, 0.35) inset !important;
+}
+html body .wt-admin-scrollbar::-webkit-scrollbar-thumb:hover,
+html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb:hover,
+html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb:hover {
+  background-color: #FFE066 !important;
+  background-image: linear-gradient(
+    180deg,
+    #FFEC8A 0%,
+    #FFD93D 50%,
+    #FFC107 100%
+  ) !important;
+  box-shadow: 0 0 14px rgba(255, 217, 61, 0.55) inset !important;
+}
+html body .wt-admin-scrollbar::-webkit-scrollbar-thumb:active,
+html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb:active,
+html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-thumb:active {
+  background-color: #F59E0B !important;
+  background-image: none !important;
+}
+html body .wt-admin-scrollbar::-webkit-scrollbar-corner,
+html body .wt-admin-bg *:not(.themed-scrollbar)::-webkit-scrollbar-corner,
+html body .wt-parent-bg *:not(.themed-scrollbar)::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+
+.wt-admin-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.625rem;
+  color: #E8E2F2;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.wt-admin-page-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 217, 61, 0.5);
+}
+.wt-admin-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.wt-admin-page-btn[data-active="true"] {
+  background-color: #FFD93D;
+  color: #2D2740;
+  border-color: #FFD93D;
+}

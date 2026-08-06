@@ -14,7 +14,7 @@ export default function ChildSocketInit() {
   useEffect(() => {
     const id = session?.user?.id;
     if (!id || session?.user?.role !== "child") return;
-    joinChildRoom(id);
+    void joinChildRoom(id);
   }, [session?.user?.id, session?.user?.role]);
   return null;
 }

@@ -21,16 +21,23 @@ export default function LiveActivityFeed({ parentId }: { parentId: string }) {
   ]);
 
   useEffect(() => {
-    const socket = getSocket();
-
-    socket.emit("join-parent", parentId);
-
-    socket.on("activity-update", (data: Activity) => {
-      setActivities((prev) => [data, ...prev].slice(0, 20));
-    });
-
+    let cancelled = false;
+    let handler: ((data: unknown) => void) | null = null;
+    let socketRef: Awaited<ReturnType<typeof getSocket>> | null = null;
+    (async () => {
+      const socket = await getSocket();
+      if (cancelled) return;
+      socketRef = socket;
+      socket.emit("join-parent", parentId);
+      handler = (data) =>
+        setActivities((prev) =>
+          [data as Activity, ...prev].slice(0, 20),
+        );
+      socket.on("activity-update", handler);
+    })();
     return () => {
-      socket.off("activity-update");
+      cancelled = true;
+      if (socketRef && handler) socketRef.off?.("activity-update", handler);
     };
   }, [parentId]);
 

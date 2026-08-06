@@ -333,7 +333,7 @@ export default function AdminShell({ children, userEmail }: Props) {
       {/* Main content — its own scroll container so the top header
           can be `sticky top-0` and actually stay pinned. Uses the
           wt-admin-scrollbar utility for a slate-purple themed bar. */}
-      <main className="flex-1 overflow-y-auto min-w-0 h-screen wt-admin-scrollbar">
+      <main id="main-content" className="flex-1 overflow-y-auto min-w-0 h-screen wt-admin-scrollbar">
         <TopHeader
           title={title}
           subtitle={subtitle}
