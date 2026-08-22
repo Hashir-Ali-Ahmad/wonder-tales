@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net" modified="2026-06-23T15:45:00.000Z" agent="Claude" version="21.6.5" type="device">
+  <diagram id="wondertales-db-schema" name="Database Schema Design">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="USER" value="&lt;b&gt;User (users)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;_id&lt;/u&gt;: ObjectId&lt;br/&gt;      email: String (unique)&lt;br/&gt;      name: String&lt;br/&gt;      image: String&lt;br/&gt;      role: Enum(parent, admin)&lt;br/&gt;      googleId: String&lt;br/&gt;      onboardedAt: Date&lt;br/&gt;      createdAt: Date&lt;br/&gt;      updatedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="260" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="SESSIONLOG" value="&lt;b&gt;SessionLog (sessionlogs)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;_id&lt;/u&gt;: ObjectId&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt;  childId: ObjectId &amp;rarr; Child&lt;br/&gt;      date: String (&amp;quot;YYYY-MM-DD&amp;quot;)&lt;br/&gt;      activeMinutes: Number&lt;br/&gt;      breaksTaken: Number&lt;br/&gt;      sessionsCount: Number&lt;br/&gt;      eyeBreaksTaken: Number&lt;br/&gt;      createdAt: Date&lt;br/&gt;      updatedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="60" y="420" width="280" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="CHILD" value="&lt;b&gt;Child (children)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;_id&lt;/u&gt;: ObjectId&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt;  parentId: ObjectId &amp;rarr; User&lt;br/&gt;      username: String (unique)&lt;br/&gt;      password: String (bcrypt)&lt;br/&gt;      name: String&lt;br/&gt;      avatar: String&lt;br/&gt;      dob: String (YYYY-MM-DD)&lt;br/&gt;      lastBirthdayCelebrated: Number&lt;br/&gt;      progress: ProgressObject&lt;br/&gt;      assignments: Array&amp;lt;Assignment&amp;gt;&lt;br/&gt;      learningHistory: Array&amp;lt;HistoryLog&amp;gt;&lt;br/&gt;      favorites: FavoritesObject&lt;br/&gt;      screenSafety: SafetyObject&lt;br/&gt;      createdAt: Date&lt;br/&gt;      updatedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="60" width="280" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="ASSIGN" value="&lt;b&gt;Assignment (embedded)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;assignmentId&lt;/u&gt;: ObjectId&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt;  childId: ObjectId &amp;rarr; Child&lt;br/&gt;      module: String&lt;br/&gt;      title: String&lt;br/&gt;      status: Enum(pending, completed)&lt;br/&gt;      assignedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="420" width="300" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="STORY" value="&lt;b&gt;Story (stories)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;_id&lt;/u&gt;: ObjectId&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt;  childId: ObjectId &amp;rarr; Child&lt;br/&gt;      title: String&lt;br/&gt;      content: String&lt;br/&gt;      moral: String&lt;br/&gt;      theme: String&lt;br/&gt;      character: String&lt;br/&gt;      level: Enum(beginner, intermediate, advanced)&lt;br/&gt;      language: Enum(english, urdu)&lt;br/&gt;      audioUrl: String&lt;br/&gt;      imgUrl: String&lt;br/&gt;      createdAt: Date&lt;br/&gt;      updatedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="800" y="60" width="280" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="READHIST" value="&lt;b&gt;ReadHistory (readhistories)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;_id&lt;/u&gt;: ObjectId&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt;  childId: ObjectId &amp;rarr; Child&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt;  bookId: ObjectId &amp;rarr; Book&lt;br/&gt;      currentPage: Number&lt;br/&gt;      completed: Boolean&lt;br/&gt;      completedAt: Date&lt;br/&gt;      createdAt: Date&lt;br/&gt;      updatedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="800" y="420" width="280" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="WATCHHIST" value="&lt;b&gt;WatchHistory (watchhistories)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;_id&lt;/u&gt;: ObjectId&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt;  childId: ObjectId &amp;rarr; Child&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt;  cartoonId: ObjectId &amp;rarr; Cartoon&lt;br/&gt;      watchedAt: Date&lt;br/&gt;      completedPercent: Number&lt;br/&gt;      createdAt: Date&lt;br/&gt;      updatedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="800" y="640" width="280" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="BOOK" value="&lt;b&gt;Book (books)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;_id&lt;/u&gt;: ObjectId&lt;br/&gt;      title: String&lt;br/&gt;      author: String&lt;br/&gt;      language: Enum(english, urdu)&lt;br/&gt;      ageGroup: Enum(3-5, 5-8)&lt;br/&gt;      topic: Enum(animals, science, moral, ...)&lt;br/&gt;      coverImgUrl: String&lt;br/&gt;      pages: Array&amp;lt;PageObject&amp;gt;&lt;br/&gt;      createdAt: Date&lt;br/&gt;      updatedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="60" width="260" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="CARTOON" value="&lt;b&gt;Cartoon (cartoons)&lt;/b&gt;&lt;hr/&gt;&lt;b&gt;PK&lt;/b&gt;  &lt;u&gt;_id&lt;/u&gt;: ObjectId&lt;br/&gt;      title: String&lt;br/&gt;      category: Enum(moral, science, nature, ...)&lt;br/&gt;      videoUrl: String&lt;br/&gt;      thumbnailUrl: String&lt;br/&gt;      ageGroup: Enum(3-5, 5-8)&lt;br/&gt;      duration: Number&lt;br/&gt;      language: Enum(english, urdu)&lt;br/&gt;      createdAt: Date&lt;br/&gt;      updatedAt: Date" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="350" width="260" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_user_child" value="parentId" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;strokeColor=#000000;fontSize=10;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="USER" target="CHILD">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_child_session" value="childId" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;strokeColor=#000000;fontSize=10;fontFamily=Helvetica;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=1;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="CHILD" target="SESSIONLOG">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_child_story" value="childId" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;strokeColor=#000000;fontSize=10;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="CHILD" target="STORY">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_child_readhist" value="childId" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;strokeColor=#000000;fontSize=10;fontFamily=Helvetica;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="CHILD" target="READHIST">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_book_readhist" value="bookId" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;strokeColor=#000000;fontSize=10;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.2;entryDx=0;entryDy=0;" edge="1" parent="1" source="BOOK" target="READHIST">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_child_watchhist" value="childId" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;strokeColor=#000000;fontSize=10;fontFamily=Helvetica;exitX=1;exitY=0.95;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="CHILD" target="WATCHHIST">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_cartoon_watchhist" value="cartoonId" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;strokeColor=#000000;fontSize=10;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="CARTOON" target="WATCHHIST">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_child_assign" value="childId" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;strokeColor=#000000;fontSize=10;fontFamily=Helvetica;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="CHILD" target="ASSIGN">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

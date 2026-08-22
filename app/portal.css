@@ -250,11 +250,18 @@ body.color-blind .cb-shape {
   color: #E8E2F2;
 }
 
-/* Glass slate card — same as the sidebar. */
+/* Glass slate card — same as the sidebar.
+ *
+ * Deliberately NO `backdrop-filter`. There are 50+ of these on the
+ * parent portal and what sits behind them is `.wt-parent-bg`: a smooth
+ * radial-gradient wash pinned with `background-attachment: fixed`.
+ * Blurring a smooth gradient is visually a no-op, but because the
+ * backdrop is viewport-fixed while the cards scroll, every card sampled
+ * a *different* slice of it on every frame — so none of the blurs could
+ * ever be cached and the whole dashboard re-rasterised while scrolling.
+ * The translucency is kept, so the gradient still tints through. */
 .wt-card {
   background-color: rgba(77, 69, 93, 0.55);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 1.25rem;
   box-shadow:
@@ -374,10 +381,11 @@ body.color-blind .cb-shape {
   color: #E8E2F2;
 }
 
+/* No `backdrop-filter` — see the note on `.wt-card`. `.wt-admin-bg` is
+ * the same viewport-fixed gradient, so the same per-frame re-blur applied
+ * to every admin card. */
 .wt-admin-card {
   background-color: rgba(77, 69, 93, 0.55);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 1rem;
   box-shadow:
@@ -389,8 +397,6 @@ body.color-blind .cb-shape {
 
 .wt-admin-card-strong {
   background-color: rgba(45, 39, 64, 0.7);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 1rem;
   color: #E8E2F2;

@@ -96,7 +96,7 @@ function BackBar() {
       <Link
         href="/child/achievements"
         aria-label="Back to achievements"
-        className="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur border border-[#E5E5E5] px-3 py-2 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-95 text-[#3D3548] font-black text-xs sm:text-sm"
+        className="inline-flex items-center gap-1.5 bg-white/90 border border-[#E5E5E5] px-3 py-2 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-95 text-[#3D3548] font-black text-xs sm:text-sm"
       >
         <ArrowLeft size={14} /> Trophies
       </Link>

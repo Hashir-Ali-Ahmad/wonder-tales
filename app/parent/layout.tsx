@@ -9,6 +9,10 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import ParentShell from "@/components/parent/ParentShell";
+import dbConnect from "@/lib/mongoose";
+import User from "@/models/User";
+import { getEntitlements } from "@/lib/entitlements";
+import { getSystemSettings } from "@/lib/system-settings";
 
 // Nastaliq + Amiri registered on the parent portal so monthly report,
 // child names in Urdu, and any dua/kalima previews render with the
@@ -51,12 +55,21 @@ export default async function ParentLayout({ children }: { children: ReactNode }
     redirect("/auth/signin");
   }
 
+  // Resolve the plan here (server) so the header chip renders correct on
+  // first paint — no client fetch, no "Free Plan" flash for paid users.
+  await dbConnect();
+  const user = await User.findOne({ email: session.user.email }).select(
+    "plan planExpiresAt lifetimeMaxKids storiesUsedThisMonth storiesUsageResetAt",
+  );
+  const plan = user ? getEntitlements(user, await getSystemSettings()).plan : "free";
+
   return (
     <div className={`${nastaliq.variable} ${naskh.variable} contents`}>
       <ParentShell
         userName={session.user?.name || ""}
         userEmail={session.user?.email || ""}
         userImage={session.user?.image || ""}
+        plan={plan}
       >
         {children}
       </ParentShell>

@@ -5,6 +5,7 @@ import dbConnect from "@/lib/mongoose";
 import Child from "@/models/Child";
 import bcrypt from "bcryptjs";
 import { isParentOrAdmin } from "@/lib/auth-helpers";
+import { resolveEntitlementsForActor } from "@/lib/entitlements-server";
 
 export async function GET() {
   await dbConnect();
@@ -54,6 +55,29 @@ export async function POST(req: Request) {
         { error: "Username already taken" },
         { status: 400 },
       );
+    }
+
+    // Entitlement gate — enforce the plan's maxChildren.
+    // Free: 1 kid · Pro: 5 kids · Lifetime: 20 kids (or per-institution cap).
+    // Race note: same as story counter — two parallel POSTs at the cap
+    // could both pass. Acceptable at FYP scale.
+    const actor = await resolveEntitlementsForActor(session);
+    if (actor) {
+      const currentCount = await Child.countDocuments({
+        parentId: session.user.id,
+      });
+      if (currentCount >= actor.entitlements.maxChildren) {
+        return NextResponse.json(
+          {
+            error: `Your ${actor.entitlements.plan.replace("-", " ")} plan allows up to ${actor.entitlements.maxChildren} ${actor.entitlements.maxChildren === 1 ? "kid profile" : "kid profiles"}. Upgrade to add more.`,
+            code: "quota_exceeded",
+            upgradeRequired: true,
+            currentCount,
+            maxChildren: actor.entitlements.maxChildren,
+          },
+          { status: 402 },
+        );
+      }
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);

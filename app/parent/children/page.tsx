@@ -11,15 +11,16 @@ import {
   AlertTriangle,
   Target,
   Users,
-  Search,
   FileText,
 } from "lucide-react";
+import SearchField from "@/components/ui/SearchField";
 import axios from "axios";
 import Link from "next/link";
 import AvatarBuilder from "@/components/AvatarBuilder";
 import AvatarDisplay from "@/components/AvatarDisplay";
 import ParentPageHero from "@/components/parent/ParentPageHero";
-import AdminPagination from "@/components/admin/AdminPagination";
+import PlanCoverageBanner from "@/components/parent/PlanCoverageBanner";
+import Pagination from "@/components/ui/Pagination";
 import { SkeletonListDark } from "@/components/Skeleton";
 
 const PAGE_SIZE = 8;
@@ -133,6 +134,10 @@ export default function ChildrenPage() {
           )
         }
       />
+
+      {/* Plan coverage — makes it explicit that upgrading covers every
+          kid at once, and shows how many profile slots are left. */}
+      {!loading && <PlanCoverageBanner kidCount={children.length} />}
 
       {isAdding && (
         <div className="wt-card relative overflow-hidden p-4 sm:p-6 md:p-8 animate-in fade-in slide-in-from-top-4 duration-300">
@@ -286,23 +291,16 @@ export default function ChildrenPage() {
       {/* Search bar — only shows if there's more than a page worth */}
       {!loading && children.length > PAGE_SIZE && (
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-white/45 pointer-events-none"
-              aria-hidden
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search by name or username..."
-              className="wt-input pl-9"
-            />
-          </div>
+          <SearchField
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+            placeholder="Search by name or username..."
+            label="Search children"
+            className="flex-1 min-w-[200px]"
+          />
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/8 border border-white/12 text-white/75 whitespace-nowrap">
             {filtered.length}{" "}
             {filtered.length === 1 ? "match" : "matches"}
@@ -451,12 +449,13 @@ export default function ChildrenPage() {
           surface of the rest of the dashboard. */}
       {!loading && filtered.length > PAGE_SIZE && (
         <div className="wt-card overflow-hidden">
-          <AdminPagination
+          <Pagination
             page={page}
+            totalPages={Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))}
             total={filtered.length}
             pageSize={PAGE_SIZE}
             onChange={setPage}
-            label="Children pagination"
+            itemLabel="kid profiles"
           />
         </div>
       )}

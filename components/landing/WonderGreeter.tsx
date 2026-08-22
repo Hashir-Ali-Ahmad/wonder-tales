@@ -109,7 +109,7 @@ export default function WonderGreeter() {
       className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 pointer-events-none"
     >
       <div
-        className={`pointer-events-auto inline-flex items-center gap-3 bg-white/95 backdrop-blur border-2 border-[#FFD93D] rounded-full pl-2 pr-3.5 py-1.5 shadow-[0_18px_40px_-14px_rgba(45,39,64,0.35)] transition-all ${
+        className={`pointer-events-auto inline-flex items-center gap-3 bg-white/95 border-2 border-[#FFD93D] rounded-full pl-2 pr-3.5 py-1.5 shadow-[0_18px_40px_-14px_rgba(45,39,64,0.35)] transition-all ${
           speaking ? "scale-105" : ""
         }`}
       >

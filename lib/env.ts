@@ -18,6 +18,26 @@ const REQUIRED: RequiredVar[] = [
   { name: "GROQ_API_KEY", description: "Groq Cloud API key for story generation" },
 ];
 
+/**
+ * Optional vars: warned about at boot but don't crash the server. Payments
+ * routes check `hasStripe()` before firing calls, so the app can run
+ * (as a free-only build) without Stripe configured — useful for CI, local
+ * dev without a Stripe account, and preview deploys.
+ */
+const OPTIONAL: RequiredVar[] = [
+  { name: "STRIPE_SECRET_KEY", description: "Stripe API secret (payments disabled without it)" },
+  { name: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", description: "Stripe public key (checkout button disabled without it)" },
+  { name: "STRIPE_WEBHOOK_SECRET", description: "Stripe webhook signing secret (webhook rejects all requests without it)" },
+];
+
+export function hasStripe(): boolean {
+  return (
+    !!process.env.STRIPE_SECRET_KEY &&
+    !!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY &&
+    !!process.env.STRIPE_WEBHOOK_SECRET
+  );
+}
+
 export function validateEnv(): void {
   const missing = REQUIRED.filter(({ name }) => !process.env[name]);
 
@@ -32,5 +52,18 @@ export function validateEnv(): void {
       "",
     ];
     throw new Error(lines.join("\n"));
+  }
+
+  // Soft warnings for optional secrets — server still boots. Payment routes
+  // return 503 when Stripe isn't configured; this keeps free-only builds
+  // fully functional without paid infra.
+  const missingOptional = OPTIONAL.filter(({ name }) => !process.env[name]);
+  if (missingOptional.length > 0 && process.env.NODE_ENV !== "test") {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[env] Payments disabled — missing: ${missingOptional
+        .map((v) => v.name)
+        .join(", ")}. Add them to .env to enable Stripe checkout.`,
+    );
   }
 }

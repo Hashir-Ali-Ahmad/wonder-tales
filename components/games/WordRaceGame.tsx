@@ -329,7 +329,7 @@ export default function WordRaceGame() {
       {/* Target-word display */}
       {phase === "playing" && currentWord && (
         <div
-          className="absolute left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur px-3 sm:px-5 py-2 sm:py-3 rounded-3xl shadow-lg border-2"
+          className="absolute left-1/2 -translate-x-1/2 z-20 bg-white/95 px-3 sm:px-5 py-2 sm:py-3 rounded-3xl shadow-lg border-2"
           style={{
             top: "max(52px, calc(env(safe-area-inset-top, 0px) + 52px))",
             borderColor: currentWord.color,

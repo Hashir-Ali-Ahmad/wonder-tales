@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Trash2, BookOpen, Search } from "lucide-react";
+import { Plus, Trash2, BookOpen } from "lucide-react";
+import SearchField from "@/components/ui/SearchField";
 import ThemedSelect from "@/components/ThemedSelect";
 import axios from "axios";
-import AdminPagination from "@/components/admin/AdminPagination";
+import Pagination from "@/components/ui/Pagination";
 
 const PAGE_SIZE = 10;
 
@@ -258,23 +259,16 @@ export default function AdminBooksPage() {
 
       {/* Search bar — always shown so the toolbar matches the dark theme */}
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-white/45 pointer-events-none"
-            aria-hidden
-          />
-          <input
-            type="search"
+        <SearchField
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
+            onChange={(v) => {
+              setSearch(v);
               setPage(1);
             }}
             placeholder="Search by title, author, or topic..."
-            className="wt-admin-input pl-9"
+            label="Search books"
+            className="flex-1 min-w-[200px]"
           />
-        </div>
         <span className="wt-admin-chip whitespace-nowrap">
           {filtered.length.toLocaleString()} match
           {filtered.length === 1 ? "" : "es"}
@@ -376,12 +370,13 @@ export default function AdminBooksPage() {
             </table>
           </div>
 
-          <AdminPagination
+          <Pagination
             page={page}
+            totalPages={Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))}
             total={filtered.length}
             pageSize={PAGE_SIZE}
             onChange={setPage}
-            label="Books pagination"
+            itemLabel="books"
           />
         </div>
       )}

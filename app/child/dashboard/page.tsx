@@ -15,6 +15,8 @@ import {
 import AvatarDisplay from "@/components/AvatarDisplay";
 import InlineStarChip from "@/components/shop/InlineStarChip";
 import InlineStreakChip from "@/components/InlineStreakChip";
+import KidPlanChip from "@/components/child/KidPlanChip";
+import { resolveEntitlementsForActor } from "@/lib/entitlements-server";
 import DashboardMenu from "@/components/screen-safety/DashboardMenu";
 // The four celebration overlays (Badge/Streak/Birthday/KidsTour) are
 // bundled inside DashboardOverlays as ssr:false dynamic imports, so
@@ -39,10 +41,12 @@ export default async function ChildDashboard() {
 
   await dbConnect();
 
-  // Fire the three Mongo reads in parallel — they don't depend on
-  // each other. Previously they ran sequentially and added ~150ms to
-  // TTFB on cold connections. Promise.all halves the DB critical path.
-  const [child, birthdayDoc, presenceStreak] = await Promise.all([
+  // Fire the Mongo reads in parallel — they don't depend on each other.
+  // Previously they ran sequentially and added ~150ms to TTFB on cold
+  // connections. Promise.all halves the DB critical path.
+  // `actor` walks child → parent to resolve the account's plan (the
+  // plan lives on the parent User, never on the Child doc).
+  const [child, birthdayDoc, presenceStreak, actor] = await Promise.all([
     Child.findById(session.user.id),
     Child.collection.findOne(
       { _id: new mongoose.Types.ObjectId(session.user.id) },
@@ -52,11 +56,14 @@ export default async function ChildDashboard() {
       lastBirthdayCelebrated?: number;
     } | null>,
     updateStreak(session.user.id),
+    resolveEntitlementsForActor(session),
   ]);
 
   if (!child) {
     redirect("/auth/signin");
   }
+
+  const kidPlan = actor?.entitlements.plan ?? "free";
 
   const dob = birthdayDoc?.dob ?? "";
   const lastBirthdayCelebrated = birthdayDoc?.lastBirthdayCelebrated ?? 0;
@@ -171,6 +178,8 @@ export default async function ChildDashboard() {
             </span>
             <InlineStarChip />
             <InlineStreakChip streak={streak} shields={shields} />
+            {/* Renders nothing on Free — kids get no billing messaging. */}
+            <KidPlanChip plan={kidPlan} />
           </div>
         </div>
       </header>
@@ -187,7 +196,7 @@ export default async function ChildDashboard() {
       {continueHref && continueLabel && (
         <Link
           href={continueHref}
-          className="flex-shrink-0 relative z-10 inline-flex items-center gap-2 self-start bg-white/95 backdrop-blur border border-[#7C3AED]/25 shadow-sm rounded-full px-3 py-1.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#3D3548] hover:bg-white hover:-translate-y-0.5 active:scale-95 transition-all"
+          className="flex-shrink-0 relative z-10 inline-flex items-center gap-2 self-start bg-white/95 border border-[#7C3AED]/25 shadow-sm rounded-full px-3 py-1.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#3D3548] hover:bg-white hover:-translate-y-0.5 active:scale-95 transition-all"
           aria-label={`Continue ${continueLabel}`}
         >
           <span

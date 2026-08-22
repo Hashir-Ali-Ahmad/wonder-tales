@@ -41,12 +41,3 @@ yarn-error.log*
 next-env.d.ts
 
 .claude
-_create_docx.mjs
-_create_chapter2_docx.mjs
-*_docx.mjs
-*_diagrams.mjs
-*.drawio
-*.docx
-*.drawio.bkp
-_create_db_schema_diagram.mjs
-Database_shcema_design.png

@@ -210,8 +210,11 @@ export default function SafetyPage() {
 /* ------------------------------------------------------------------ */
 
 function SiteHeader() {
+  // Opaque, no `backdrop-filter` — a blurred sticky header re-blurs its
+  // backdrop on every scroll frame, and this page scrolls large `blur-3xl`
+  // decorations underneath it.
   return (
-    <header className="border-b border-[#F4ECDA] bg-white/70 backdrop-blur sticky top-0 z-30">
+    <header className="border-b border-[#F4ECDA] bg-[#FFFEF0] sticky top-0 z-30">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
         <Link
           href="/"

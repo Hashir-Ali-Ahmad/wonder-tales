@@ -30,15 +30,26 @@ import {
   X,
   Sparkles,
   Crown,
+  CreditCard,
 } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
 import ParentSmoothScroll from "@/components/premium/ParentSmoothScroll";
+
+export type ParentPlan =
+  | "free"
+  | "pro-monthly"
+  | "pro-onetime"
+  | "pro-canceled"
+  | "lifetime";
 
 interface Props {
   children: ReactNode;
   userName: string;
   userEmail: string;
   userImage: string;
+  /** Resolved server-side in app/parent/layout.tsx so the header chip is
+   *  correct on first paint. */
+  plan: ParentPlan;
 }
 
 interface NavItem {
@@ -85,6 +96,12 @@ const NAV_ITEMS: NavItem[] = [
 
 const SECONDARY_NAV: NavItem[] = [
   {
+    href: "/parent/billing",
+    icon: <CreditCard size={18} />,
+    label: "Billing",
+    accent: "#FFD93D",
+  },
+  {
     href: "/parent/settings",
     icon: <Settings size={18} />,
     label: "Settings",
@@ -109,6 +126,9 @@ function pageTitle(pathname: string): { title: string; subtitle: string } {
   }
   if (pathname.startsWith("/parent/settings/screen-time")) {
     return { title: "Screen Time", subtitle: "Eye-health guardrails" };
+  }
+  if (pathname.startsWith("/parent/billing")) {
+    return { title: "Billing", subtitle: "Plan & payment details" };
   }
   if (pathname.startsWith("/parent/settings")) {
     return { title: "Settings", subtitle: "Account, plan, privacy" };
@@ -277,6 +297,7 @@ export default function ParentShell({
   userName,
   userEmail,
   userImage,
+  plan,
 }: Props) {
   const pathname = usePathname() || "";
   const [open, setOpen] = useState(false);
@@ -407,6 +428,7 @@ export default function ParentShell({
             subtitle={subtitle}
             onOpenMenu={() => setOpen(true)}
             menuOpen={open}
+            plan={plan}
           />
           <div className="p-4 sm:p-6 md:p-8">{children}</div>
         </div>
@@ -424,17 +446,24 @@ function TopHeader({
   subtitle,
   onOpenMenu,
   menuOpen,
+  plan,
 }: {
   title: string;
   subtitle: string;
   onOpenMenu: () => void;
   menuOpen: boolean;
+  plan: ParentPlan;
 }) {
+  // Opaque on purpose — no `backdrop-filter`. A sticky blurred header over
+  // a Lenis-driven scroll container has to re-blur its whole backdrop on
+  // every animation frame, and the dashboard hero sitting underneath is
+  // full of large `blur-3xl` blobs, which makes that readback expensive.
+  // Solid fill keeps the sticky header compositor-only.
   return (
     <header
-      className="h-14 sm:h-16 flex items-center justify-between gap-3 px-3 sm:px-6 md:px-8 sticky top-0 z-40 border-b backdrop-blur-md"
+      className="h-14 sm:h-16 flex items-center justify-between gap-3 px-3 sm:px-6 md:px-8 sticky top-0 z-40 border-b"
       style={{
-        backgroundColor: "rgba(45, 39, 64, 0.85)",
+        backgroundColor: "#2F2943",
         borderColor: "rgba(255, 255, 255, 0.08)",
       }}
     >
@@ -458,11 +487,62 @@ function TopHeader({
         </div>
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        <div className="inline-flex items-center gap-1.5 bg-[#FFD93D] text-[#2D2740] px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap shadow-sm">
-          <Sparkles size={11} />
-          Free Plan
-        </div>
+        <PlanChip plan={plan} />
       </div>
     </header>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*                            PLAN CHIP                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Header chip showing the account's real plan. Links to /parent/billing
+ * so it doubles as the upgrade entry point for Free users.
+ *
+ * Was hardcoded to "Free Plan" before the payments layer shipped — a
+ * Lifetime customer would still see "FREE PLAN" in the header while the
+ * billing page correctly showed their institutional plan.
+ */
+function PlanChip({ plan }: { plan: ParentPlan }) {
+  const style: Record<ParentPlan, { label: string; cls: string; Icon: typeof Sparkles }> = {
+    free: {
+      label: "Free Plan",
+      cls: "bg-white/12 text-white/85 border border-white/20 hover:bg-white/20",
+      Icon: Sparkles,
+    },
+    "pro-monthly": {
+      label: "Pro",
+      cls: "bg-[#FFD93D] text-[#2D2740] hover:bg-[#FFC107]",
+      Icon: Sparkles,
+    },
+    "pro-onetime": {
+      label: "Pro",
+      cls: "bg-[#FFD93D] text-[#2D2740] hover:bg-[#FFC107]",
+      Icon: Sparkles,
+    },
+    "pro-canceled": {
+      label: "Pro · Ending",
+      cls: "bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:bg-amber-500/30",
+      Icon: Sparkles,
+    },
+    lifetime: {
+      label: "Lifetime",
+      cls: "bg-[#B8860B] text-[#FFF7D6] border border-[#FFD93D]/30 hover:bg-[#A0760A]",
+      Icon: Crown,
+    },
+  };
+  const { label, cls, Icon } = style[plan] ?? style.free;
+
+  return (
+    <Link
+      href="/parent/billing"
+      title={plan === "free" ? "You're on the Free plan — see upgrade options" : "Manage your plan"}
+      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap shadow-sm transition-colors active:scale-95 ${cls}`}
+    >
+      <Icon size={11} />
+      {label}
+    </Link>
   );
 }

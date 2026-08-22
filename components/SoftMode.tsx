@@ -105,7 +105,7 @@ export default function SoftMode() {
       onClick={cycle}
       title={label}
       aria-label={label}
-      className="fixed bottom-6 left-6 z-40 bg-white/90 backdrop-blur border-2 border-[#FFD93D] hover:border-[#D9536C] rounded-full p-3 shadow-lg text-[#3D3548] transition-colors"
+      className="fixed bottom-6 left-6 z-40 bg-white/90 border-2 border-[#FFD93D] hover:border-[#D9536C] rounded-full p-3 shadow-lg text-[#3D3548] transition-colors"
     >
       {isActive ? <Moon size={18} /> : <Sun size={18} />}
     </button>

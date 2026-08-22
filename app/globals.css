@@ -47,6 +47,73 @@
     "Noto Naskh Arabic", serif;
 }
 
+/* ------------------------------------------------------------------
+   Interactive cursors
+
+   Tailwind v3's Preflight shipped `button, [role="button"] { cursor:
+   pointer }`. v4 dropped it to match the raw browser default, which
+   means every one of the ~850 buttons and links in this app renders
+   with an arrow instead of a hand — it reads as "not clickable" to a
+   child who is still learning what is tappable.
+
+   Fixing this with a `cursor-pointer` class on each element would mean
+   ~850 edits that any new button would immediately fall out of sync
+   with. One base rule covers everything now and everything added
+   later.
+
+   `:not(:disabled)` matters: a disabled control must NOT claim to be
+   clickable. Those get `not-allowed` below so the affordance matches
+   reality. `aria-disabled` is included because several controls here
+   stay focusable (so screen readers can reach them) while refusing
+   input.
+   ------------------------------------------------------------------ */
+@layer base {
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not(:disabled):not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="option"],
+  [role="menuitem"],
+  a[href],
+  label[for],
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  input[type="color"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="reset"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  button[aria-disabled="true"],
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  fieldset:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Text inputs keep the I-beam — the blanket rule above must not
+     turn a typeable field into something that looks like a button. */
+  input:not([type]):not(:disabled),
+  input[type="text"]:not(:disabled),
+  input[type="email"]:not(:disabled),
+  input[type="password"]:not(:disabled),
+  input[type="search"]:not(:disabled),
+  input[type="number"]:not(:disabled),
+  input[type="tel"]:not(:disabled),
+  input[type="url"]:not(:disabled),
+  input[type="date"]:not(:disabled),
+  input[type="time"]:not(:disabled),
+  textarea:not(:disabled) {
+    cursor: text;
+  }
+}
+
 /* Apply the cream brand background to the html element too — covers
    any layout that forgets to set its own bg, prevents the browser's
    default white from flashing during route transitions, and ensures

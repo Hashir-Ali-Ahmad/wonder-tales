@@ -25,7 +25,6 @@ import TodaySnapshot from "@/components/TodaySnapshot";
 import AvatarDisplay from "@/components/AvatarDisplay";
 import type { LearningHistoryEntry } from "@/types/models";
 import Sparkline from "@/components/parent/Sparkline";
-import ParentHeroStickyBar from "@/components/parent/ParentHeroStickyBar";
 
 export default async function ParentDashboard() {
   const session = await getServerSession(authOptions);
@@ -142,11 +141,7 @@ export default async function ParentDashboard() {
   }
 
   return (
-    <div className="space-y-5 sm:space-y-7 min-w-0">
-      {/* Sticky mini action bar — appears when the hero scrolls out of
-          view so the two primary CTAs stay one tap away. */}
-      <ParentHeroStickyBar />
-
+    <div className="max-w-6xl mx-auto space-y-5 sm:space-y-7 min-w-0">
       {/* HERO GREETING — gradient panel with parent name + bilingual
           time-of-day greeting + at-a-glance family summary + primary
           actions. First thing every parent sees.
@@ -161,7 +156,6 @@ export default async function ParentDashboard() {
           backgroundImage:
             "linear-gradient(135deg, #4A3D6A 0%, #4D455D 50%, #3D3548 100%)",
         }}
-        data-parent-hero
       >
         {/* Soft glow corners + faint starfield for depth */}
         <div

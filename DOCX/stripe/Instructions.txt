@@ -1,0 +1,4 @@
+Order to follow:
+1. stripe.md
+2. stripe-seeding
+3. stripe-testing

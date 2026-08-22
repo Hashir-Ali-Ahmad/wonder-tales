@@ -27,10 +27,13 @@ import {
   X,
   Sparkles,
   Crown,
+  Building2,
+  Receipt,
+  DollarSign,
+  Settings,
 } from "lucide-react";
 
 import AdminHealthPills from "./AdminHealthPills";
-import AdminFilterBar from "./AdminFilterBar";
 
 interface Props {
   children: ReactNode;
@@ -77,6 +80,36 @@ const NAV_ITEMS: NavItem[] = [
     label: "Moderation",
     accent: "#E96479",
   },
+  {
+    href: "/admin/billing/customers",
+    icon: <Crown size={18} />,
+    label: "Customers",
+    accent: "#059669",
+  },
+  {
+    href: "/admin/billing/payments",
+    icon: <Receipt size={18} />,
+    label: "Payments",
+    accent: "#4D96FF",
+  },
+  {
+    href: "/admin/billing/pricing",
+    icon: <DollarSign size={18} />,
+    label: "Pricing",
+    accent: "#7C3AED",
+  },
+  {
+    href: "/admin/billing/requests",
+    icon: <Building2 size={18} />,
+    label: "Lifetime Requests",
+    accent: "#B8860B",
+  },
+  {
+    href: "/admin/billing/settings",
+    icon: <Settings size={18} />,
+    label: "Settings",
+    accent: "#A78BFA",
+  },
 ];
 
 function pageTitle(pathname: string): { title: string; subtitle: string } {
@@ -91,6 +124,24 @@ function pageTitle(pathname: string): { title: string; subtitle: string } {
   }
   if (pathname.startsWith("/admin/moderation")) {
     return { title: "Moderation Queue", subtitle: "Flagged content review" };
+  }
+  if (pathname.startsWith("/admin/billing/requests")) {
+    return { title: "Lifetime Requests", subtitle: "Approve, deny, or grant institutional plans" };
+  }
+  if (pathname.startsWith("/admin/billing/customers")) {
+    return { title: "Customers", subtitle: "Refund, cancel, extend, adjust caps" };
+  }
+  if (pathname.startsWith("/admin/billing/payments")) {
+    return { title: "Payments", subtitle: "Every charge, refund, and admin action" };
+  }
+  if (pathname.startsWith("/admin/billing/pricing")) {
+    return { title: "Pricing", subtitle: "Edit tier prices — Stripe stays in lockstep" };
+  }
+  if (pathname.startsWith("/admin/billing/settings")) {
+    return { title: "Settings", subtitle: "System guardrails & tier limits" };
+  }
+  if (pathname.startsWith("/admin/billing")) {
+    return { title: "Billing", subtitle: "Customers, payments, pricing" };
   }
   return { title: "Admin Dashboard", subtitle: "Platform-wide metrics" };
 }
@@ -346,10 +397,11 @@ export default function AdminShell({ children, userEmail, health }: Props) {
           menuOpen={open}
           health={health}
         />
-        {/* Filter/date-range strip — data-dense dashboards should
-            always give the operator a way to narrow the view. State
-            syncs to URL search params so deep links preserve it. */}
-        <AdminFilterBar />
+        {/* No global filter strip here.
+            It was a generic RANGE + Search bar that applied to nothing —
+            every page that actually needs filtering (payments, customers,
+            requests) ships its own bar wired to that page's real query
+            params. Two stacked filter rows read as one broken control. */}
         <div className="p-4 sm:p-6 md:p-8">{children}</div>
       </main>
     </div>
@@ -373,11 +425,15 @@ function TopHeader({
   menuOpen: boolean;
   health?: { active: number; stories24h: number; flags: number };
 }) {
+  // Opaque, no `backdrop-filter`. A sticky blurred header sitting over
+  // a scroll container has to re-sample its whole backdrop every frame,
+  // which is expensive over the gradient-heavy pages beneath. A solid
+  // fill keeps this compositor-only.
   return (
     <header
-      className="h-14 sm:h-16 flex items-center justify-between gap-3 px-3 sm:px-6 md:px-8 sticky top-0 z-40 border-b backdrop-blur-md"
+      className="h-14 sm:h-16 flex items-center justify-between gap-3 px-3 sm:px-6 md:px-8 sticky top-0 z-40 border-b"
       style={{
-        backgroundColor: "rgba(45, 39, 64, 0.85)",
+        backgroundColor: "#2F2943",
         borderColor: "rgba(255, 255, 255, 0.08)",
       }}
     >

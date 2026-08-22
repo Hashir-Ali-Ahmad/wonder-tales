@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import Pagination from "@/components/ui/Pagination";
 import ParentPageHero from "@/components/parent/ParentPageHero";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -240,144 +241,16 @@ export default async function StoryHistoryPage({
       {/* Server-side pagination — page param survives the child filter
           via a preserved searchParam so the parent doesn't lose their
           drill-down on every page click. */}
-      {totalStories > PAGE_SIZE && (
-        <ServerPagination
-          page={page}
-          total={totalStories}
-          pageSize={PAGE_SIZE}
-          baseHref="/parent/history"
-          preserved={childFilter ? { child: childFilter } : {}}
-        />
-      )}
+      <Pagination
+        page={page}
+        totalPages={Math.max(1, Math.ceil(totalStories / PAGE_SIZE))}
+        total={totalStories}
+        pageSize={PAGE_SIZE}
+        itemLabel="stories"
+        className="mt-6"
+      />
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*                       SERVER PAGINATION                            */
-/* ------------------------------------------------------------------ */
 
-function ServerPagination({
-  page,
-  total,
-  pageSize,
-  baseHref,
-  preserved,
-}: {
-  page: number;
-  total: number;
-  pageSize: number;
-  baseHref: string;
-  preserved: Record<string, string>;
-}) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  if (totalPages <= 1) return null;
-
-  const start = (page - 1) * pageSize + 1;
-  const end = Math.min(page * pageSize, total);
-
-  const windowSize = 5;
-  let windowStart = Math.max(1, page - Math.floor(windowSize / 2));
-  const windowEnd = Math.min(totalPages, windowStart + windowSize - 1);
-  windowStart = Math.max(1, windowEnd - windowSize + 1);
-  const pages: number[] = [];
-  for (let p = windowStart; p <= windowEnd; p++) pages.push(p);
-
-  function hrefFor(p: number) {
-    const params = new URLSearchParams({ ...preserved, page: String(p) });
-    return `${baseHref}?${params.toString()}`;
-  }
-
-  return (
-    <nav
-      aria-label="Story history pagination"
-      className="wt-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 px-4 py-3"
-    >
-      <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-white/60 tabular-nums">
-        Showing{" "}
-        <span className="text-white">{start.toLocaleString()}</span>–
-        <span className="text-white">{end.toLocaleString()}</span> of{" "}
-        <span className="text-white">{total.toLocaleString()}</span>
-      </p>
-      <div className="flex items-center gap-1.5 self-center sm:self-auto flex-wrap justify-center">
-        <PageBtn
-          href={page > 1 ? hrefFor(page - 1) : undefined}
-          aria="Previous page"
-        >
-          <ChevronLeft size={16} />
-        </PageBtn>
-        {windowStart > 1 && (
-          <>
-            <PageBtn href={hrefFor(1)} aria="Page 1" active={page === 1}>
-              1
-            </PageBtn>
-            {windowStart > 2 && (
-              <span className="text-white/40 font-black text-xs px-1">…</span>
-            )}
-          </>
-        )}
-        {pages.map((p) => (
-          <PageBtn
-            key={p}
-            href={hrefFor(p)}
-            aria={`Page ${p}`}
-            active={p === page}
-          >
-            {p}
-          </PageBtn>
-        ))}
-        {windowEnd < totalPages && (
-          <>
-            {windowEnd < totalPages - 1 && (
-              <span className="text-white/40 font-black text-xs px-1">…</span>
-            )}
-            <PageBtn
-              href={hrefFor(totalPages)}
-              aria={`Page ${totalPages}`}
-              active={page === totalPages}
-            >
-              {totalPages}
-            </PageBtn>
-          </>
-        )}
-        <PageBtn
-          href={page < totalPages ? hrefFor(page + 1) : undefined}
-          aria="Next page"
-        >
-          <ChevronRight size={16} />
-        </PageBtn>
-      </div>
-    </nav>
-  );
-}
-
-function PageBtn({
-  href,
-  active,
-  aria,
-  children,
-}: {
-  href?: string;
-  active?: boolean;
-  aria: string;
-  children: React.ReactNode;
-}) {
-  if (!href) {
-    return (
-      <span aria-label={aria} className="wt-admin-page-btn opacity-40">
-        {children}
-      </span>
-    );
-  }
-  return (
-    <Link
-      href={href}
-      aria-label={aria}
-      aria-current={active ? "page" : undefined}
-      data-active={active ? "true" : undefined}
-      className="wt-admin-page-btn"
-    >
-      {children}
-    </Link>
-  );
-}

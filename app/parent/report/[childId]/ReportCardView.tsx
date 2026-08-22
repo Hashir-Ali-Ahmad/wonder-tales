@@ -125,7 +125,7 @@ export default function ReportCardView({
       <div className="wt-report-toolbar max-w-[820px] mx-auto mb-6 flex items-center justify-between gap-3 print:hidden">
         <Link
           href="/parent/dashboard"
-          className="inline-flex items-center gap-2 bg-white/95 backdrop-blur border border-[#FFD93D] px-4 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-95 text-[#3D3548] font-black text-sm"
+          className="inline-flex items-center gap-2 bg-white/95 border border-[#FFD93D] px-4 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-95 text-[#3D3548] font-black text-sm"
         >
           <ArrowLeft size={16} /> Back to dashboard
         </Link>
