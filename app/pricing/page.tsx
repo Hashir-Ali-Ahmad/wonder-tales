@@ -15,6 +15,8 @@ import dbConnect from "@/lib/mongoose";
 import PricingConfig from "@/models/PricingConfig";
 import PricingCTA from "./PricingCTA";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Plans & Pricing · WonderTales",
   description:
@@ -48,17 +50,24 @@ interface PricingSnapshot {
 }
 
 async function loadPricing(): Promise<PricingSnapshot> {
-  await dbConnect();
-  const rows = await PricingConfig.find({
-    sku: { $in: ["pro-monthly-usd", "pro-onetime-usd"] },
-  })
-    .select("sku amountCents")
-    .lean();
-  const bySku = new Map(rows.map((r) => [r.sku, r.amountCents]));
-  return {
-    monthlyUsd: (bySku.get("pro-monthly-usd") ?? 499) / 100,
-    onetimeUsd: (bySku.get("pro-onetime-usd") ?? 599) / 100,
-  };
+  try {
+    await dbConnect();
+    const rows = await PricingConfig.find({
+      sku: { $in: ["pro-monthly-usd", "pro-onetime-usd"] },
+    })
+      .select("sku amountCents")
+      .lean();
+    const bySku = new Map(rows.map((r) => [r.sku, r.amountCents]));
+    return {
+      monthlyUsd: (bySku.get("pro-monthly-usd") ?? 499) / 100,
+      onetimeUsd: (bySku.get("pro-onetime-usd") ?? 599) / 100,
+    };
+  } catch {
+    return {
+      monthlyUsd: 4.99,
+      onetimeUsd: 5.99,
+    };
+  }
 }
 
 export default async function PricingPage() {
